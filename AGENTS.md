@@ -1,6 +1,6 @@
 # Agent & Workspace Guidelines
 
-This repository is a static website built with [Hugo](https://gohugo.io/) and the [Docsy](https://www.docsy.dev/) theme, deployed manually to Cloudflare Pages via GitHub Actions.
+This repository is a static website built with [Hugo](https://gohugo.io/) and the [Docsy](https://www.docsy.dev/) theme, deployed to Cloudflare Pages via GitHub Actions.
 
 ## Devcontainer-Only Execution
 

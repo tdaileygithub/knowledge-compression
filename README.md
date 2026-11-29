@@ -54,7 +54,7 @@ Static website generated from Markdown sources with [Hugo](https://gohugo.io/) a
 
 ## Deploying to Cloudflare Pages (Free Plan)
 
-Deployments are triggered **manually** via GitHub Actions (`.github/workflows/deploy.yml`) rather than automatically on `git push`.
+Deployments run **automatically** via GitHub Actions (`.github/workflows/deploy.yml`) whenever commits are pushed or merged into `main`, and can also be triggered manually via `workflow_dispatch`.
 
 ### One-time Setup
 
@@ -64,7 +64,7 @@ Deployments are triggered **manually** via GitHub Actions (`.github/workflows/de
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
 
-### Triggering a Deploy
+### Triggering a Manual Deploy
 
 1. Open the **Actions** tab in GitHub.
 2. Select **Deploy to Cloudflare Pages**.

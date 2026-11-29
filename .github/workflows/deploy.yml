@@ -1,12 +1,18 @@
 name: Deploy to Cloudflare Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       base_url:
         description: "Optional baseURL override (defaults to hugo.toml)"
         required: false
         default: ""
+
+concurrency:
+  group: deploy-cloudflare-pages
+  cancel-in-progress: false
 
 permissions:
   contents: read
