@@ -1,0 +1,41 @@
+{
+  "name": "Knowledge Compression (Hugo + Docsy)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "forwardPorts": [1313],
+  "portsAttributes": {
+    "1313": {
+      "label": "Hugo Dev Server",
+      "onAutoForward": "notify"
+    }
+  },
+  "postCreateCommand": "make deps",
+  "remoteEnv": {
+    "XDG_CACHE_HOME": "${containerWorkspaceFolder}/.cache",
+    "HUGO_CACHEDIR": "${containerWorkspaceFolder}/.cache/hugo",
+    "GOPATH": "${containerWorkspaceFolder}/.cache/go",
+    "GOMODCACHE": "${containerWorkspaceFolder}/.cache/go/pkg/mod",
+    "GOCACHE": "${containerWorkspaceFolder}/.cache/go-build",
+    "npm_config_cache": "${containerWorkspaceFolder}/.cache/npm"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "tamasfe.even-better-toml",
+        "rvben.rumdl",
+        "budparr.language-hugo-vscode"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[toml]": {
+          "editor.defaultFormatter": "tamasfe.even-better-toml"
+        }
+      }
+    }
+  },
+  "containerUser": "root",
+  "remoteUser": "root",
+  "updateRemoteUserUID": false
+}

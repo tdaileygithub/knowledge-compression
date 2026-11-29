@@ -1,0 +1,11 @@
+{
+  "name": "knowledge-compression",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "hugo": "hugo"
+  },
+  "workspaces": [
+    "packages/hugoautogen"
+  ]
+}

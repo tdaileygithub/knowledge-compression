@@ -1,0 +1,28 @@
+# Version control & CI
+.git
+.gitignore
+.github
+
+# Hugo build outputs
+public/
+resources/_gen/
+.hugo_build.lock
+
+# Node dependencies & logs
+node_modules/
+npm-debug.log*
+
+# Linter & tool caches
+.rumdl_cache/
+
+# Environment & secrets
+.env
+.env.*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

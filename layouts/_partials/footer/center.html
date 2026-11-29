@@ -1,0 +1,10 @@
+{{ partial "footer/copyright.html" . }}
+{{- $commit := os.Getenv "HUGO_GIT_COMMIT" -}}
+{{- if not $commit -}}
+  {{- with .GitInfo -}}
+    {{- $commit = .AbbreviatedHash -}}
+  {{- end -}}
+{{- end -}}
+<div class="td-footer__build-info small mt-1">
+  Built {{ time.Now.UTC.Format "2006-01-02 15:04 UTC" }}{{- with $commit }} ({{ . }}){{ end -}}
+</div>

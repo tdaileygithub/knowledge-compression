@@ -1,0 +1,107 @@
+name: Rust & Dependency Vulnerability Scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**/Cargo.lock"
+      - "go.mod"
+      - "go.sum"
+      - "package-lock.json"
+      - "package.json"
+      - ".devcontainer/Dockerfile"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/vuln-scan.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/Cargo.lock"
+      - "go.mod"
+      - "go.sum"
+      - "package-lock.json"
+      - "package.json"
+      - ".devcontainer/Dockerfile"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/vuln-scan.yml"
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUMDL_VERSION: "0.3.10"
+  RUMDL_SHA256: "21d03418add1dee37337fab0efd956db6797454c28626978d104219b946616fd"
+  LYCHEE_VERSION: "0.24.2"
+  LYCHEE_SHA256: "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5"
+  TAPLO_VERSION: "0.10.0"
+  TAPLO_SHA256: "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156"
+  CARGO_AUDIT_VERSION: "0.23.0"
+  CARGO_AUDIT_SHA256: "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59"
+  PAGEFIND_VERSION: "1.6.0"
+  PAGEFIND_SHA256: "004d40c9a644c995dadc42b8031196c6f17e7a6dacf9a6c15c63286dd6ead5f2"
+  TRIVY_VERSION: "0.76.2"
+  TRIVY_SHA256: "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf"
+
+jobs:
+  rust-audit:
+    name: Audit Rust Crates & Binaries (cargo-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust CLI tools & cargo-audit
+        run: |
+          set -euo pipefail
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "${tmpdir}"' EXIT
+          curl -fsSL "https://github.com/rvben/rumdl/releases/download/v${RUMDL_VERSION}/rumdl-v${RUMDL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" -o "${tmpdir}/rumdl.tar.gz"
+          echo "${RUMDL_SHA256}  ${tmpdir}/rumdl.tar.gz" | sha256sum -c -
+          sudo tar --no-same-owner -C /usr/local/bin -xzf "${tmpdir}/rumdl.tar.gz" rumdl
+
+          curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" -o "${tmpdir}/lychee.tar.gz"
+          echo "${LYCHEE_SHA256}  ${tmpdir}/lychee.tar.gz" | sha256sum -c -
+          mkdir -p "${tmpdir}/lychee"
+          tar --no-same-owner -C "${tmpdir}/lychee" -xzf "${tmpdir}/lychee.tar.gz"
+          find "${tmpdir}/lychee" -name lychee -type f -exec sudo install -m 755 {} /usr/local/bin/lychee \;
+
+          curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-x86_64.gz" -o "${tmpdir}/taplo.gz"
+          echo "${TAPLO_SHA256}  ${tmpdir}/taplo.gz" | sha256sum -c -
+          gzip -dc "${tmpdir}/taplo.gz" | sudo tee /usr/local/bin/taplo > /dev/null
+
+          curl -fsSL "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv${CARGO_AUDIT_VERSION}/cargo-audit-x86_64-unknown-linux-gnu-v${CARGO_AUDIT_VERSION}.tgz" -o "${tmpdir}/cargo-audit.tgz"
+          echo "${CARGO_AUDIT_SHA256}  ${tmpdir}/cargo-audit.tgz" | sha256sum -c -
+          mkdir -p "${tmpdir}/cargo-audit"
+          tar --no-same-owner -C "${tmpdir}/cargo-audit" -xzf "${tmpdir}/cargo-audit.tgz"
+          find "${tmpdir}/cargo-audit" -name cargo-audit -type f -exec sudo install -m 755 {} /usr/local/bin/cargo-audit \;
+
+          curl -fsSL "https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/pagefind-v${PAGEFIND_VERSION}-x86_64-unknown-linux-musl.tar.gz" -o "${tmpdir}/pagefind.tar.gz"
+          echo "${PAGEFIND_SHA256}  ${tmpdir}/pagefind.tar.gz" | sha256sum -c -
+          sudo tar --no-same-owner -C /usr/local/bin -xzf "${tmpdir}/pagefind.tar.gz" pagefind
+
+          sudo chmod 0755 /usr/local/bin/rumdl /usr/local/bin/lychee /usr/local/bin/taplo /usr/local/bin/cargo-audit /usr/local/bin/pagefind
+
+      - name: Run cargo-audit
+        run: make vuln-rust
+
+  trivy-fs:
+    name: Scan Dependencies & Dockerfile (Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Trivy
+        run: |
+          set -euo pipefail
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "${tmpdir}"' EXIT
+          curl -fsSL "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz" -o "${tmpdir}/trivy.tar.gz"
+          echo "${TRIVY_SHA256}  ${tmpdir}/trivy.tar.gz" | sha256sum -c -
+          sudo tar --no-same-owner -C /usr/local/bin -xzf "${tmpdir}/trivy.tar.gz" trivy
+          sudo chmod 0755 /usr/local/bin/trivy
+
+      - name: Run Trivy filesystem scan
+        run: make vuln-deps

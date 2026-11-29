@@ -1,0 +1,4 @@
+# Disallow AI training, scraping, and automated dataset collection
+User-Agent: *
+Disallow: /
+Disallow: *

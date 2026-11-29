@@ -1,0 +1,28 @@
+{{- $u := urls.Parse .Destination -}}
+{{- $src := .Destination | safeURL -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- if not $u.IsAbs -}}
+  {{- $path := strings.TrimPrefix "./" $u.Path -}}
+  {{- with or (.PageInner.Resources.Get $path) (resources.Get $path) -}}
+    {{- $img := . -}}
+    {{- if and (ne $img.MediaType.SubType "svg") (ne $img.MediaType.SubType "gif") (ne $img.MediaType.SubType "webp") -}}
+      {{- $img = $img.Process "webp" -}}
+    {{- end -}}
+    {{- $src = $img.RelPermalink -}}
+    {{- if ne $img.MediaType.SubType "svg" -}}
+      {{- $width = $img.Width -}}
+      {{- $height = $img.Height -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+<img
+  src="{{ $src }}"
+  alt="{{ .Text }}"
+  {{- with .Title }} title="{{ . }}"{{ end -}}
+  {{- with $width }} width="{{ . }}"{{ end -}}
+  {{- with $height }} height="{{ . }}"{{ end }}
+  loading="lazy"
+  decoding="async"
+>
+{{- /* chomp trailing newline */ -}}

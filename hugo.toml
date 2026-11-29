@@ -1,0 +1,78 @@
+baseURL = "https://knowledge-compression.pages.dev/"
+title = "Knowledge Compression"
+languageCode = "en-us"
+enableRobotsTXT = true
+enableGitInfo = true
+capitalizeListTitles = false
+cacheDir = ".cache/hugo"
+
+[minify]
+minifyOutput = true
+
+[imaging]
+quality = 80
+resampleFilter = "Lanczos"
+hint = "photo"
+
+[imaging.exif]
+disableDate = true
+disableLatLong = true
+
+[module]
+proxy = "direct"
+
+[module.hugoVersion]
+extended = true
+min = "0.160.1"
+
+[[module.imports]]
+path = "github.com/docsy/docsy/theme"
+disable = false
+
+[markup]
+[markup.goldmark]
+[markup.goldmark.renderer]
+unsafe = false
+
+[markup.goldmark.extensions.passthrough]
+enable = true
+
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['\[', '\]'], ['$$', '$$']]
+inline = [['\(', '\)']]
+
+[taxonomies]
+domain = "domains"
+tag = "tags"
+
+[params]
+description = "Knowledge Compression"
+copyright = "Knowledge Compression"
+
+[params.taxonomy]
+taxonomyCloud = ["domains", "tags"]
+taxonomyCloudTitle = ["Domains", "Tags"]
+taxonomyPageHeader = ["domains", "tags"]
+
+[params.ui]
+navbar_translucent_over_cover_disable = true
+sidebar_menu_foldable = true
+showLightDarkModeMenu = true
+sidebar_search_disable = true
+
+[params.docsy.plugins.mermaid]
+enable = true
+
+[params.docsy.plugins.markmap]
+enable = true
+
+[params.plantuml]
+enable = true
+svg = true
+svg_image_url = "https://www.plantuml.com/plantuml/svg/"
+
+[params.drawio]
+enable = true
+
+[[cascade]]
+type = "docs"

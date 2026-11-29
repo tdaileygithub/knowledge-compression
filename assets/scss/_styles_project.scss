@@ -1,0 +1,21 @@
+// Keep navbar search trigger visible on all viewport sizes (navbar-only search)
+.td-navbar .td-navbar__search {
+  display: flex !important;
+  align-items: center;
+  margin-left: 0.5rem;
+
+  // Match the Component UI trigger button to Docsy's theme-aware navbar surface
+  --pf-text: var(--bs-body-color);
+  --pf-text-secondary: var(--bs-secondary-color);
+  --pf-text-muted: var(--bs-secondary-color);
+  --pf-background: var(--bs-tertiary-bg);
+  --pf-hover: var(--bs-secondary-bg);
+  --pf-border: var(--bs-border-color);
+  --pf-border-focus: var(--bs-secondary-color);
+  --pf-input-height: 32px;
+}
+
+// Always display tag names in all lowercase
+.taxo-tags .taxonomy-label {
+  text-transform: lowercase;
+}

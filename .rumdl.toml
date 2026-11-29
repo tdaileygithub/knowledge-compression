@@ -1,0 +1,6 @@
+[global]
+exclude = ["node_modules", "public", "resources", ".cache"]
+disable = [
+  "MD013", # Line length
+  "MD041", # First line in file should be a top-level heading (Hugo pages use front matter title)
+]

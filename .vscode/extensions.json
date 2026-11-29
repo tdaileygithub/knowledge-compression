@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "tamasfe.even-better-toml",
+    "rvben.rumdl",
+    "budparr.language-hugo-vscode",
+    "ms-vscode-remote.remote-containers"
+  ]
+}

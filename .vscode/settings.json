@@ -1,0 +1,45 @@
+{
+  "editor.formatOnSave": true,
+  "[toml]": {
+    "editor.defaultFormatter": "tamasfe.even-better-toml"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "rvben.rumdl"
+  },
+  "search.exclude": {
+    "public/**": true,
+    "resources/_gen/**": true,
+    ".rumdl_cache/**": true,
+    "node_modules/**": true
+  },
+  "files.watcherExclude": {
+    "**/public/**": true,
+    "**/resources/_gen/**": true,
+    "**/.rumdl_cache/**": true,
+    "**/node_modules/**": true
+  },
+  "task.allowAutomaticTasks": "off",
+  "chat.tools.global.autoApprove": false,
+  "chat.tools.terminal.enableAutoApprove": true,
+  "chat.tools.terminal.ignoreDefaultAutoApproveRules": true,
+  "chat.tools.terminal.autoApprove": {
+    "/^make\\s+(help|build|serve|clean|lint|fmt|check-links)$/": {
+      "approve": true,
+      "matchCommandLine": true
+    },
+    "rm": false,
+    "rmdir": false,
+    "del": false,
+    "kill": false,
+    "curl": false,
+    "wget": false,
+    "chmod": false,
+    "chown": false,
+    "eval": false,
+    "hugo": false,
+    "npm": false,
+    "npx": false,
+    "go": false,
+    "git": false
+  }
+}

@@ -1,0 +1,228 @@
+name: Rust Dev-Tool Audit Report
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".devcontainer/Dockerfile"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/vuln-scan.yml"
+      - ".github/workflows/tool-audit-report.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".devcontainer/Dockerfile"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/vuln-scan.yml"
+      - ".github/workflows/tool-audit-report.yml"
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUMDL_VERSION: "0.3.10"
+  RUMDL_SHA256: "21d03418add1dee37337fab0efd956db6797454c28626978d104219b946616fd"
+  LYCHEE_VERSION: "0.24.2"
+  LYCHEE_SHA256: "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5"
+  TAPLO_VERSION: "0.10.0"
+  TAPLO_SHA256: "8fe196b894ccf9072f98d4e1013a180306e17d244830b03986ee5e8eabeb6156"
+  CARGO_AUDIT_VERSION: "0.23.0"
+  CARGO_AUDIT_SHA256: "b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59"
+  PAGEFIND_VERSION: "1.6.0"
+  PAGEFIND_SHA256: "004d40c9a644c995dadc42b8031196c6f17e7a6dacf9a6c15c63286dd6ead5f2"
+
+jobs:
+  audit-report:
+    name: Generate Rust Dev-Tool Audit Summary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install pinned Rust CLI binaries
+        run: |
+          set -euo pipefail
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "${tmpdir}"' EXIT
+
+          curl -fsSL "https://github.com/rvben/rumdl/releases/download/v${RUMDL_VERSION}/rumdl-v${RUMDL_VERSION}-x86_64-unknown-linux-gnu.tar.gz" -o "${tmpdir}/rumdl.tar.gz"
+          echo "${RUMDL_SHA256}  ${tmpdir}/rumdl.tar.gz" | sha256sum -c -
+          sudo tar --no-same-owner -C /usr/local/bin -xzf "${tmpdir}/rumdl.tar.gz" rumdl
+
+          curl -fsSL "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-musl.tar.gz" -o "${tmpdir}/lychee.tar.gz"
+          echo "${LYCHEE_SHA256}  ${tmpdir}/lychee.tar.gz" | sha256sum -c -
+          mkdir -p "${tmpdir}/lychee"
+          tar --no-same-owner -C "${tmpdir}/lychee" -xzf "${tmpdir}/lychee.tar.gz"
+          find "${tmpdir}/lychee" -name lychee -type f -exec sudo install -m 755 {} /usr/local/bin/lychee \;
+
+          curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-x86_64.gz" -o "${tmpdir}/taplo.gz"
+          echo "${TAPLO_SHA256}  ${tmpdir}/taplo.gz" | sha256sum -c -
+          gzip -dc "${tmpdir}/taplo.gz" | sudo tee /usr/local/bin/taplo > /dev/null
+
+          curl -fsSL "https://github.com/rustsec/rustsec/releases/download/cargo-audit%2Fv${CARGO_AUDIT_VERSION}/cargo-audit-x86_64-unknown-linux-gnu-v${CARGO_AUDIT_VERSION}.tgz" -o "${tmpdir}/cargo-audit.tgz"
+          echo "${CARGO_AUDIT_SHA256}  ${tmpdir}/cargo-audit.tgz" | sha256sum -c -
+          mkdir -p "${tmpdir}/cargo-audit"
+          tar --no-same-owner -C "${tmpdir}/cargo-audit" -xzf "${tmpdir}/cargo-audit.tgz"
+          find "${tmpdir}/cargo-audit" -name cargo-audit -type f -exec sudo install -m 755 {} /usr/local/bin/cargo-audit \;
+
+          curl -fsSL "https://github.com/Pagefind/pagefind/releases/download/v${PAGEFIND_VERSION}/pagefind-v${PAGEFIND_VERSION}-x86_64-unknown-linux-musl.tar.gz" -o "${tmpdir}/pagefind.tar.gz"
+          echo "${PAGEFIND_SHA256}  ${tmpdir}/pagefind.tar.gz" | sha256sum -c -
+          sudo tar --no-same-owner -C /usr/local/bin -xzf "${tmpdir}/pagefind.tar.gz" pagefind
+
+          sudo chmod 0755 /usr/local/bin/rumdl /usr/local/bin/lychee /usr/local/bin/taplo /usr/local/bin/cargo-audit /usr/local/bin/pagefind
+
+      - name: Audit binaries and render Job Summary report
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json
+          import os
+          import re
+          import subprocess
+          import urllib.request
+
+          tools = [
+              ("rumdl", os.environ["RUMDL_VERSION"], "rvben/rumdl"),
+              ("lychee", os.environ["LYCHEE_VERSION"], "lycheeverse/lychee"),
+              ("taplo", os.environ["TAPLO_VERSION"], "tamasfe/taplo"),
+              ("cargo-audit", os.environ["CARGO_AUDIT_VERSION"], "rustsec/rustsec"),
+              ("pagefind", os.environ["PAGEFIND_VERSION"], "Pagefind/pagefind"),
+          ]
+
+          gh_token = os.environ.get("GH_TOKEN", "")
+
+          def fetch_latest_tag(repo: str, tool_name: str) -> str:
+              headers = {"Accept": "application/vnd.github+json", "User-Agent": "tool-audit-report"}
+              if gh_token:
+                  headers["Authorization"] = f"Bearer {gh_token}"
+              url = f"https://api.github.com/repos/{repo}/releases?per_page=15"
+              try:
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      releases = json.loads(resp.read().decode("utf-8"))
+                  for rel in releases:
+                      if rel.get("draft") or rel.get("prerelease"):
+                          continue
+                      tag = rel.get("tag_name", "")
+                      if tool_name == "cargo-audit" and not tag.startswith("cargo-audit/"):
+                          continue
+                      if tool_name == "lychee" and not tag.startswith("lychee-"):
+                          continue
+                      return tag
+              except Exception:
+                  pass
+              return "unknown"
+
+          def normalize_version(tag: str) -> str:
+              m = re.search(r"(\d+\.\d+\.\d+)", tag)
+              return m.group(1) if m else tag
+
+          def audit_binary(tool_name: str):
+              proc = subprocess.run(
+                  ["cargo-audit", "audit", "bin", "--json", f"/usr/local/bin/{tool_name}"],
+                  capture_output=True,
+                  text=True,
+              )
+              if not proc.stdout.strip():
+                  return [], []
+              try:
+                  data = json.loads(proc.stdout)
+              except json.JSONDecodeError:
+                  return [], []
+
+              vulns = data.get("vulnerabilities", {}).get("list", [])
+              warnings = []
+              for kind, items in data.get("warnings", {}).items():
+                  for item in items:
+                      warnings.append((kind, item))
+              return vulns, warnings
+
+          def md_escape(text: str) -> str:
+              return (text or "").replace("|", "\\|").replace("\n", " ").strip()
+
+          summary_lines = [
+              "# Rust Dev-Tool Security & Version Report",
+              "",
+              "> Precompiled build/lint-time CLI tools installed in `.devcontainer/Dockerfile` and CI. None of these binaries are deployed in `public/`.",
+              "",
+              "| Tool | Pinned | Latest Upstream | Release Status | Vulnerabilities | Warnings |",
+              "| --- | --- | --- | --- | ---: | ---: |",
+          ]
+
+          detail_sections = []
+
+          for name, pinned, repo in tools:
+              latest_tag = fetch_latest_tag(repo, name)
+              latest_ver = normalize_version(latest_tag)
+              if latest_tag == "unknown":
+                  rel_status = "Unknown"
+              elif latest_ver == pinned:
+                  rel_status = "Up to date"
+              else:
+                  rel_status = f"Update available (`{latest_ver}`)"
+
+              vulns, warnings = audit_binary(name)
+              releases_url = f"https://github.com/{repo}/releases"
+              latest_cell = f"[`{latest_tag}`]({releases_url})" if latest_tag != "unknown" else "unknown"
+
+              summary_lines.append(
+                  f"| `{name}` | `{pinned}` | {latest_cell} | {rel_status} | {len(vulns)} | {len(warnings)} |"
+              )
+
+              section = [
+                  f"<details>",
+                  f"<summary><strong>{name}</strong> (<code>{pinned}</code>) — {len(vulns)} vulnerabilities, {len(warnings)} warnings</summary>",
+                  "",
+              ]
+
+              if vulns:
+                  section.extend([
+                      "### Vulnerabilities",
+                      "",
+                      "| Advisory | Crate | Version | Date | Title | Patched |",
+                      "| --- | --- | --- | --- | --- | --- |",
+                  ])
+                  for entry in vulns:
+                      adv = entry.get("advisory", {})
+                      pkg = entry.get("package", {})
+                      vers = entry.get("versions", {})
+                      adv_id = adv.get("id", "unknown")
+                      adv_url = adv.get("url") or f"https://rustsec.org/advisories/{adv_id}"
+                      patched = ", ".join(vers.get("patched", [])) or "No patch"
+                      section.append(
+                          f"| [{adv_id}]({adv_url}) | `{pkg.get('name', '')}` | `{pkg.get('version', '')}` | {adv.get('date', '')} | {md_escape(adv.get('title', ''))} | `{md_escape(patched)}` |"
+                      )
+                  section.append("")
+              else:
+                  section.extend(["No known vulnerabilities found.", ""])
+
+              if warnings:
+                  section.extend([
+                      "### Warnings",
+                      "",
+                      "| Kind | Advisory | Crate | Version | Title |",
+                      "| --- | --- | --- | --- | --- |",
+                  ])
+                  for kind, item in warnings:
+                      adv = item.get("advisory") or {}
+                      pkg = item.get("package", {})
+                      adv_id = adv.get("id", "-")
+                      adv_url = adv.get("url") or (f"https://rustsec.org/advisories/{adv_id}" if adv_id != "-" else "")
+                      adv_cell = f"[{adv_id}]({adv_url})" if adv_url else adv_id
+                      section.append(
+                          f"| `{kind}` | {adv_cell} | `{pkg.get('name', '')}` | `{pkg.get('version', '')}` | {md_escape(adv.get('title', ''))} |"
+                      )
+                  section.append("")
+
+              section.extend(["</details>", ""])
+              detail_sections.extend(section)
+
+          report = "\n".join(summary_lines + ["", "## Per-Tool Details", ""] + detail_sections)
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(report + "\n")
+          print(report)
+          PYEOF

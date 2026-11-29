@@ -1,0 +1,4 @@
+# Lychee link checker configuration for generated Hugo site
+offline = true
+root_dir = "public"
+exclude_path = ["public/index.xml", "public/sitemap.xml", "public/pagefind"]
