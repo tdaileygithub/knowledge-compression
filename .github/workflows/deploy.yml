@@ -43,7 +43,7 @@ jobs:
           fetch-depth: 0
 
       - name: Cache Hugo resources
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .cache/hugo
           key: hugo-${{ runner.os }}-${{ env.HUGO_VERSION }}-${{ hashFiles('go.sum', 'hugo.toml', 'package-lock.json') }}
