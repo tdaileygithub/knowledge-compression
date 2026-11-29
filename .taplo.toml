@@ -1,0 +1,6 @@
+exclude = [
+  "**/.cache/**",
+  "**/node_modules/**",
+  "**/public/**",
+  "**/resources/**",
+]
