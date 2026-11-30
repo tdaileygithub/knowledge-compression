@@ -1,0 +1,227 @@
+{{- $src := .Get "src" | default (.Get 0) -}}
+{{- $title := .Get "title" | default "Presentation Slides" -}}
+{{- $aspect := .Get "aspect" | default "4/3" -}}
+{{- $id := printf "pdf-slides-%d" .Ordinal -}}
+{{- $resolvedSrc := $src -}}
+{{- if and (not (hasPrefix $src "http://")) (not (hasPrefix $src "https://")) -}}
+  {{- $resolvedSrc = $src | relURL -}}
+{{- end -}}
+
+<div
+  id="{{ $id }}"
+  class="pdf-slides"
+  data-pdf-src="{{ $resolvedSrc }}"
+  tabindex="0"
+  role="region"
+  aria-label="{{ $title }}"
+>
+  <div class="pdf-slides__stage" style="aspect-ratio: {{ $aspect }};">
+    <canvas class="pdf-slides__canvas"></canvas>
+    <div class="pdf-slides__status" aria-live="polite">Loading slides…</div>
+    <button
+      type="button"
+      class="pdf-slides__hit pdf-slides__hit--prev"
+      aria-label="Previous slide"
+      title="Previous slide (←)"
+    ></button>
+    <button
+      type="button"
+      class="pdf-slides__hit pdf-slides__hit--next"
+      aria-label="Next slide"
+      title="Next slide (→)"
+    ></button>
+  </div>
+
+  <div class="pdf-slides__progress" aria-hidden="true">
+    <div class="pdf-slides__progress-bar"></div>
+  </div>
+
+  <div class="pdf-slides__toolbar">
+    <div class="pdf-slides__nav">
+      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-prev" aria-label="Previous slide" disabled>
+        &#8592; Prev
+      </button>
+      <span class="pdf-slides__counter" aria-live="polite">– / –</span>
+      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-next" aria-label="Next slide" disabled>
+        Next &#8594;
+      </button>
+    </div>
+
+    <div class="pdf-slides__actions">
+      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-fs" aria-label="Toggle fullscreen">
+        Fullscreen
+      </button>
+      <a class="btn btn-sm btn-outline-secondary" href="{{ $resolvedSrc }}" target="_blank" rel="noopener">
+        Open PDF
+      </a>
+    </div>
+  </div>
+</div>
+
+{{- if not (.Page.Scratch.Get "pdfSlidesScriptLoaded") -}}
+  {{- .Page.Scratch.Set "pdfSlidesScriptLoaded" true -}}
+  <script type="module">
+    const PDFJS_CDN = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build";
+
+    async function initDeck(root, pdfjsLib) {
+      const src = root.dataset.pdfSrc;
+      const stage = root.querySelector(".pdf-slides__stage");
+      const canvas = root.querySelector(".pdf-slides__canvas");
+      const ctx = canvas.getContext("2d");
+      const status = root.querySelector(".pdf-slides__status");
+      const counter = root.querySelector(".pdf-slides__counter");
+      const progressBar = root.querySelector(".pdf-slides__progress-bar");
+      const btnPrev = root.querySelector(".pdf-slides__btn-prev");
+      const btnNext = root.querySelector(".pdf-slides__btn-next");
+      const hitPrev = root.querySelector(".pdf-slides__hit--prev");
+      const hitNext = root.querySelector(".pdf-slides__hit--next");
+      const btnFs = root.querySelector(".pdf-slides__btn-fs");
+
+      let pdfDoc = null;
+      let pageNum = 1;
+      let renderTask = null;
+      let pendingPage = null;
+
+      function updateControls() {
+        if (!pdfDoc) return;
+        counter.textContent = `${pageNum} / ${pdfDoc.numPages}`;
+        btnPrev.disabled = pageNum <= 1;
+        btnNext.disabled = pageNum >= pdfDoc.numPages;
+        const pct = pdfDoc.numPages > 1 ? ((pageNum - 1) / (pdfDoc.numPages - 1)) * 100 : 100;
+        progressBar.style.width = `${pct}%`;
+      }
+
+      async function renderPage(num) {
+        if (!pdfDoc) return;
+        if (renderTask) {
+          pendingPage = num;
+          return;
+        }
+        try {
+          const page = await pdfDoc.getPage(num);
+          const unscaled = page.getViewport({ scale: 1 });
+          const rect = stage.getBoundingClientRect();
+          const fitScale = Math.min(rect.width / unscaled.width, rect.height / unscaled.height);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const viewport = page.getViewport({ scale: Math.max(fitScale, 0.1) * dpr });
+
+          canvas.width = Math.floor(viewport.width);
+          canvas.height = Math.floor(viewport.height);
+          canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
+          canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+
+          renderTask = page.render({ canvasContext: ctx, viewport });
+          await renderTask.promise;
+          renderTask = null;
+          status.hidden = true;
+          updateControls();
+
+          if (pendingPage !== null) {
+            const next = pendingPage;
+            pendingPage = null;
+            renderPage(next);
+          }
+        } catch (err) {
+          renderTask = null;
+          if (err && err.name !== "RenderingCancelledException") {
+            status.hidden = false;
+            status.textContent = "Unable to render slide.";
+          }
+        }
+      }
+
+      function goTo(target) {
+        if (!pdfDoc) return;
+        const clamped = Math.max(1, Math.min(pdfDoc.numPages, target));
+        if (clamped === pageNum) return;
+        pageNum = clamped;
+        updateControls();
+        renderPage(pageNum);
+      }
+
+      btnPrev.addEventListener("click", () => goTo(pageNum - 1));
+      btnNext.addEventListener("click", () => goTo(pageNum + 1));
+      hitPrev.addEventListener("click", () => goTo(pageNum - 1));
+      hitNext.addEventListener("click", () => goTo(pageNum + 1));
+
+      btnFs.addEventListener("click", () => {
+        if (document.fullscreenElement === root) {
+          document.exitFullscreen();
+        } else if (root.requestFullscreen) {
+          root.requestFullscreen();
+        }
+      });
+
+      document.addEventListener("fullscreenchange", () => {
+        const isFs = document.fullscreenElement === root;
+        btnFs.textContent = isFs ? "Exit Fullscreen" : "Fullscreen";
+        setTimeout(() => renderPage(pageNum), 60);
+      });
+
+      root.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(pageNum + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(pageNum - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(1);
+        } else if (e.key === "End" && pdfDoc) {
+          e.preventDefault();
+          goTo(pdfDoc.numPages);
+        }
+      });
+
+      let touchStartX = null;
+      stage.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener("touchend", (e) => {
+        if (touchStartX === null || e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        touchStartX = null;
+        if (Math.abs(dx) > 40) goTo(pageNum + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      const resizeObserver = new ResizeObserver(() => {
+        if (pdfDoc) renderPage(pageNum);
+      });
+      resizeObserver.observe(stage);
+
+      try {
+        pdfDoc = await pdfjsLib.getDocument(src).promise;
+        updateControls();
+        await renderPage(pageNum);
+      } catch (err) {
+        status.hidden = false;
+        status.textContent = "Could not load PDF slides. Use Open PDF below to view directly.";
+      }
+    }
+
+    async function boot() {
+      const decks = document.querySelectorAll(".pdf-slides[data-pdf-src]");
+      if (!decks.length) return;
+      try {
+        const pdfjsLib = await import(`${PDFJS_CDN}/pdf.min.mjs`);
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}/pdf.worker.min.mjs`;
+        decks.forEach((deck) => initDeck(deck, pdfjsLib));
+      } catch (err) {
+        decks.forEach((deck) => {
+          const status = deck.querySelector(".pdf-slides__status");
+          if (status) {
+            status.hidden = false;
+            status.textContent = "PDF viewer failed to load. Use Open PDF below.";
+          }
+        });
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot, { once: true });
+    } else {
+      boot();
+    }
+  </script>
+{{- end -}}

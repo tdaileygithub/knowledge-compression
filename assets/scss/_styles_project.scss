@@ -19,3 +19,124 @@
 .taxo-tags .taxonomy-label {
   text-transform: lowercase;
 }
+
+// PowerPoint-style PDF slide viewer shortcode
+.pdf-slides {
+  margin: 1.5rem 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background-color: var(--bs-tertiary-bg);
+
+  &:focus {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+  }
+
+  &:fullscreen {
+    display: flex;
+    flex-direction: column;
+    border: 0;
+    border-radius: 0;
+    background-color: #111;
+
+    .pdf-slides__stage {
+      flex: 1 1 auto;
+      aspect-ratio: auto !important;
+      background-color: #111;
+    }
+
+    .pdf-slides__toolbar {
+      background-color: #1c1c1e;
+      border-top-color: #333;
+      color: #f5f5f5;
+    }
+  }
+}
+
+.pdf-slides__stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bs-secondary-bg);
+  overflow: hidden;
+}
+
+.pdf-slides__canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+.pdf-slides__status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  text-align: center;
+  color: var(--bs-secondary-color);
+  font-size: 0.95rem;
+}
+
+.pdf-slides__hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 22%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+
+  &--prev {
+    left: 0;
+  }
+
+  &--next {
+    right: 0;
+  }
+}
+
+.pdf-slides__progress {
+  height: 3px;
+  width: 100%;
+  background-color: var(--bs-border-color);
+}
+
+.pdf-slides__progress-bar {
+  height: 100%;
+  width: 0%;
+  background-color: var(--bs-primary);
+  transition: width 0.2s ease;
+}
+
+.pdf-slides__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+}
+
+.pdf-slides__nav,
+.pdf-slides__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pdf-slides__counter {
+  min-width: 4.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
