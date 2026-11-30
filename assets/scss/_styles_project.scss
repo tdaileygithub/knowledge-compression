@@ -43,6 +43,7 @@
     .pdf-slides__stage {
       flex: 1 1 auto;
       aspect-ratio: auto !important;
+      max-height: none;
       background-color: #111;
     }
 
@@ -57,6 +58,7 @@
 .pdf-slides__stage {
   position: relative;
   width: 100%;
+  max-height: 82vh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -139,4 +141,461 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
   color: var(--bs-secondary-color);
+}
+
+// Reusable interactive SVG function-plot render hook
+.fn-plot {
+  margin: 1.5rem 0;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background-color: var(--bs-body-bg);
+}
+
+.fn-plot__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0.9rem;
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+}
+
+.fn-plot__title {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--bs-body-color);
+}
+
+.fn-plot__readout {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--bs-secondary-color);
+}
+
+.fn-plot__canvas {
+  padding: 0.5rem 0.75rem 0.25rem;
+}
+
+.fn-plot__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.fn-plot__frame {
+  fill: none;
+  stroke: var(--bs-border-color);
+  stroke-width: 1;
+}
+
+.fn-plot__grid line {
+  stroke: var(--bs-border-color);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.fn-plot__axes line {
+  stroke: var(--bs-secondary-color);
+  stroke-width: 1.4;
+  opacity: 0.75;
+}
+
+.fn-plot__crosshair {
+  stroke: var(--bs-secondary-color);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.85;
+}
+
+.fn-plot__tick {
+  fill: var(--bs-secondary-color);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fn-plot__axis-label {
+  fill: var(--bs-body-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fn-plot__ref-label,
+.fn-plot__point-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fn-plot__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.55rem 0.9rem;
+  background-color: var(--bs-tertiary-bg);
+  border-top: 1px solid var(--bs-border-color);
+  font-size: 0.85rem;
+  color: var(--bs-body-color);
+}
+
+.fn-plot__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fn-plot__swatch {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  border-top: 2.5px solid currentColor;
+}
+
+// Cross-referenced timeline shortcode & article timeline metadata box
+.kc-timeline-wrap {
+  margin: 1.5rem 0 2rem;
+}
+
+.kc-timeline__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  background-color: var(--bs-tertiary-bg);
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+
+  strong {
+    color: var(--bs-body-color);
+  }
+}
+
+.kc-timeline__dot {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &--page {
+    background-color: var(--bs-primary);
+    border: 2px solid var(--bs-primary);
+  }
+
+  &--milestone {
+    background-color: var(--bs-body-bg);
+    border: 2px solid var(--bs-secondary-color);
+  }
+}
+
+.kc-timeline {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0 0.5rem 1.75rem;
+  border-left: 2px solid var(--bs-border-color);
+}
+
+.kc-timeline__era {
+  position: relative;
+  margin: 1.75rem 0 0.9rem;
+
+  &:first-child {
+    margin-top: 0.25rem;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: calc(-1.75rem - 5px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background-color: var(--bs-secondary-color);
+  }
+}
+
+.kc-timeline__era-label {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--bs-secondary-bg);
+  border: 1px solid var(--bs-border-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline__item {
+  position: relative;
+  margin-bottom: 1.15rem;
+  scroll-margin-top: 5.5rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  &:target .kc-timeline__card {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 3px rgba(var(--bs-primary-rgb), 0.18);
+  }
+}
+
+.kc-timeline__marker {
+  position: absolute;
+  left: calc(-1.75rem - 8px);
+  top: 1.15rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--bs-body-bg);
+  border: 2.5px solid var(--bs-secondary-color);
+}
+
+.kc-timeline__item--page .kc-timeline__marker {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 3px var(--bs-body-bg), 0 0 0 5px rgba(var(--bs-primary-rgb), 0.22);
+}
+
+.kc-timeline__card {
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  background-color: var(--bs-body-bg);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kc-timeline__item--page .kc-timeline__card {
+  border-left: 3px solid var(--bs-primary);
+  background-color: var(--bs-tertiary-bg);
+}
+
+.kc-timeline__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.kc-timeline__date {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kc-timeline__badge {
+  display: inline-block;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+
+  &--page {
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    border: 1px solid var(--bs-primary-border-subtle);
+  }
+
+  &--milestone {
+    background-color: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    border: 1px solid var(--bs-border-color);
+  }
+}
+
+.kc-timeline__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1.35;
+
+  a {
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.kc-timeline__summary {
+  margin: 0;
+  font-size: 0.93rem;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline__refs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--bs-border-color);
+}
+
+.kc-timeline__ref-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.kc-timeline__ref-label {
+  min-width: 4.5rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  flex-shrink: 0;
+}
+
+.kc-timeline__ref-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.kc-timeline__ref {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--bs-border-color);
+  background-color: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  text-decoration: none;
+  font-size: 0.8rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+    text-decoration: none;
+  }
+
+  &--page {
+    border-color: var(--bs-primary-border-subtle);
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+  }
+}
+
+.kc-timeline__ref-date {
+  opacity: 0.75;
+  font-size: 0.75rem;
+}
+
+.kc-timeline__footer {
+  margin-top: 0.7rem;
+}
+
+.kc-timeline__drill-in {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// Compact timeline metadata card shown at the top of participating article pages
+.kc-timeline-meta {
+  margin: 0.75rem 0 1.5rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-left: 3px solid var(--bs-primary);
+  border-radius: 0.5rem;
+  background-color: var(--bs-tertiary-bg);
+}
+
+.kc-timeline-meta__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.kc-timeline-meta__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+}
+
+.kc-timeline-meta__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline-meta__date {
+  font-family: var(--bs-font-monospace);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
+
+.kc-timeline-meta__era {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--bs-secondary-bg);
+  border: 1px solid var(--bs-border-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+}
+
+.kc-timeline-meta__backlink {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.kc-timeline-meta__refs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--bs-border-color);
 }

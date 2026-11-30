@@ -48,3 +48,10 @@ The following targets access the network, modify dependencies, or run full secur
 - **No other shell commands by default:** Any shell command outside the allowlisted commands above (`make <target>` and read-only `find public ...`) requires explicit user approval.
 - **No caching to `$HOME`:** Keep all build and tool caches under `.cache/` in the repository root.
 - **Do not edit generated files:** Never manually modify `public/`, `resources/_gen/`, `node_modules/`, `.cache/`, or `.rumdl_cache/`.
+
+## Content Authoring Conventions
+
+- **Prefer Goldmark math passthrough (LaTeX/KaTeX):** Use the configured Goldmark math passthrough (`hugo.toml` + `layouts/_markup/render-passthrough.html`) for equations and mathematical notation rather than plain-text code blocks or Unicode approximations:
+  - Block equations: `$$ ... $$` or `\[ ... \]`
+  - Inline math: `\( ... \)` (single `$...$` is intentionally not enabled so literal `$` currency values work without escaping)
+- **Function plots & diagrams:** Use `function-plot` fenced code blocks (`layouts/_default/_markup/render-codeblock-function-plot.html`) for 2D mathematical function graphs and `mermaid` fenced code blocks for architecture/flow diagrams.

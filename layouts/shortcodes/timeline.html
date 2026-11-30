@@ -1,0 +1,117 @@
+{{- $name := .Get "name" | default (.Get 0) -}}
+{{- $order := .Get "order" | default "asc" -}}
+{{- $data := partial "timeline/collect.html" (dict "site" .Site "name" $name) -}}
+{{- $items := $data.items -}}
+{{- if eq $order "desc" -}}
+  {{- $items = sort $items "sort_date" "desc" -}}
+{{- end -}}
+
+{{- $pageCount := 0 -}}
+{{- range $items -}}
+  {{- if .has_page }}{{ $pageCount = add $pageCount 1 }}{{ end -}}
+{{- end -}}
+{{- $milestoneCount := sub (len $items) $pageCount -}}
+
+<div class="kc-timeline-wrap" data-timeline="{{ $name }}">
+  <div class="kc-timeline__legend" aria-label="Timeline summary">
+    <span class="kc-timeline__stat">
+      <span class="kc-timeline__dot kc-timeline__dot--page" aria-hidden="true"></span>
+      <strong>{{ $pageCount }}</strong> deep-dive {{ cond (eq $pageCount 1) "page" "pages" }}
+    </span>
+    <span class="kc-timeline__stat">
+      <span class="kc-timeline__dot kc-timeline__dot--milestone" aria-hidden="true"></span>
+      <strong>{{ $milestoneCount }}</strong> milestone {{ cond (eq $milestoneCount 1) "placeholder" "placeholders" }}
+    </span>
+  </div>
+
+  {{- if eq (len $items) 0 -}}
+    <p class="text-body-secondary">No timeline entries found for <code>{{ $name }}</code>.</p>
+  {{- else -}}
+    <ol class="kc-timeline">
+      {{- $lastEra := "" -}}
+      {{- range $items -}}
+        {{- if and .era (ne .era $lastEra) -}}
+          {{- $lastEra = .era -}}
+          <li class="kc-timeline__era" aria-label="Era: {{ .era }}">
+            <span class="kc-timeline__era-label">{{ .era }}</span>
+          </li>
+        {{- end -}}
+
+        <li
+          id="{{ .id }}"
+          class="kc-timeline__item {{ if .has_page }}kc-timeline__item--page{{ else }}kc-timeline__item--milestone{{ end }}"
+        >
+          <span class="kc-timeline__marker" aria-hidden="true"></span>
+          <article class="kc-timeline__card">
+            <header class="kc-timeline__header">
+              <time class="kc-timeline__date" datetime="{{ .date }}">{{ .display_date }}</time>
+              <div class="kc-timeline__badges">
+                {{- if .has_page -}}
+                  <span class="kc-timeline__badge kc-timeline__badge--page">Deep Dive</span>
+                {{- else -}}
+                  <span class="kc-timeline__badge kc-timeline__badge--milestone">Milestone</span>
+                {{- end -}}
+              </div>
+            </header>
+
+            <h3 class="kc-timeline__title">
+              {{- if .has_page -}}
+                <a href="{{ .permalink }}">{{ .title }}</a>
+              {{- else -}}
+                {{ .title }}
+              {{- end -}}
+            </h3>
+
+            {{- with .summary -}}
+              <p class="kc-timeline__summary">{{ . }}</p>
+            {{- end -}}
+
+            {{- if or (gt (len .builds_on_items) 0) (gt (len .led_to_items) 0) -}}
+              <div class="kc-timeline__refs">
+                {{- if gt (len .builds_on_items) 0 -}}
+                  <div class="kc-timeline__ref-row">
+                    <span class="kc-timeline__ref-label">Builds on</span>
+                    <div class="kc-timeline__ref-list">
+                      {{- range .builds_on_items -}}
+                        <a
+                          class="kc-timeline__ref {{ if .has_page }}kc-timeline__ref--page{{ end }}"
+                          href="#{{ .id }}"
+                        >
+                          {{- .title -}}
+                          {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                        </a>
+                      {{- end -}}
+                    </div>
+                  </div>
+                {{- end -}}
+
+                {{- if gt (len .led_to_items) 0 -}}
+                  <div class="kc-timeline__ref-row">
+                    <span class="kc-timeline__ref-label">Led to</span>
+                    <div class="kc-timeline__ref-list">
+                      {{- range .led_to_items -}}
+                        <a
+                          class="kc-timeline__ref {{ if .has_page }}kc-timeline__ref--page{{ end }}"
+                          href="#{{ .id }}"
+                        >
+                          {{- .title -}}
+                          {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                        </a>
+                      {{- end -}}
+                    </div>
+                  </div>
+                {{- end -}}
+              </div>
+            {{- end -}}
+
+            {{- if .has_page -}}
+              <footer class="kc-timeline__footer">
+                <a class="kc-timeline__drill-in" href="{{ .permalink }}">Read deep-dive notes &rarr;</a>
+              </footer>
+            {{- end -}}
+          </article>
+        </li>
+      {{- end -}}
+    </ol>
+  {{- end -}}
+</div>

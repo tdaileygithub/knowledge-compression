@@ -1,0 +1,102 @@
+{{- with .Params.timeline -}}
+  {{- $page := $ -}}
+  {{- $tl := . -}}
+  {{- $names := slice -}}
+  {{- with $tl.timelines -}}
+    {{- if reflect.IsSlice . -}}
+      {{- $names = . -}}
+    {{- else -}}
+      {{- $names = slice . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- with $tl.timeline -}}
+    {{- if not (in $names .) -}}
+      {{- $names = $names | append . -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $id := $tl.id | default $page.File.ContentBaseName -}}
+
+  {{- range $names -}}
+    {{- $data := partial "timeline/collect.html" (dict "site" $page.Site "name" .) -}}
+    {{- $entry := index $data.by_id $id -}}
+    {{- with $entry -}}
+      {{- $timelineHref := "" -}}
+      {{- with $data.url -}}
+        {{- $timelineHref = printf "%s#%s" (. | relURL) $entry.id -}}
+      {{- end -}}
+      <aside class="kc-timeline-meta" aria-label="Timeline context">
+        <div class="kc-timeline-meta__top">
+          <div class="kc-timeline-meta__identity">
+            <span class="kc-timeline-meta__label">Timeline</span>
+            <time class="kc-timeline-meta__date" datetime="{{ .date }}">{{ .display_date }}</time>
+            {{- with .era -}}
+              <span class="kc-timeline-meta__era">{{ . }}</span>
+            {{- end -}}
+          </div>
+          {{- if $timelineHref -}}
+            <a class="kc-timeline-meta__backlink" href="{{ $timelineHref }}">
+              View on {{ $data.title }} &rarr;
+            </a>
+          {{- end -}}
+        </div>
+
+        {{- if or (gt (len .builds_on_items) 0) (gt (len .led_to_items) 0) -}}
+          <div class="kc-timeline-meta__refs">
+            {{- if gt (len .builds_on_items) 0 -}}
+              <div class="kc-timeline__ref-row">
+                <span class="kc-timeline__ref-label">Builds on</span>
+                <div class="kc-timeline__ref-list">
+                  {{- range .builds_on_items -}}
+                    {{- if .has_page -}}
+                      <a class="kc-timeline__ref kc-timeline__ref--page" href="{{ .permalink }}">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </a>
+                    {{- else if $data.url -}}
+                      <a class="kc-timeline__ref" href="{{ printf "%s#%s" ($data.url | relURL) .id }}">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </a>
+                    {{- else -}}
+                      <span class="kc-timeline__ref">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </span>
+                    {{- end -}}
+                  {{- end -}}
+                </div>
+              </div>
+            {{- end -}}
+
+            {{- if gt (len .led_to_items) 0 -}}
+              <div class="kc-timeline__ref-row">
+                <span class="kc-timeline__ref-label">Led to</span>
+                <div class="kc-timeline__ref-list">
+                  {{- range .led_to_items -}}
+                    {{- if .has_page -}}
+                      <a class="kc-timeline__ref kc-timeline__ref--page" href="{{ .permalink }}">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </a>
+                    {{- else if $data.url -}}
+                      <a class="kc-timeline__ref" href="{{ printf "%s#%s" ($data.url | relURL) .id }}">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </a>
+                    {{- else -}}
+                      <span class="kc-timeline__ref">
+                        {{- .title -}}
+                        {{- with .display_date }} <span class="kc-timeline__ref-date">({{ . }})</span>{{ end -}}
+                      </span>
+                    {{- end -}}
+                  {{- end -}}
+                </div>
+              </div>
+            {{- end -}}
+          </div>
+        {{- end -}}
+      </aside>
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

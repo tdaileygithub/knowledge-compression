@@ -1,0 +1,164 @@
+{{- $site := .site -}}
+{{- $name := .name -}}
+
+{{- $dataFile := index $site.Data.timelines $name -}}
+{{- $title := printf "%s Timeline" ($name | humanize | title) -}}
+{{- $url := "" -}}
+{{- with $dataFile -}}
+  {{- with .title }}{{ $title = . }}{{ end -}}
+  {{- with .url }}{{ $url = . }}{{ end -}}
+{{- end -}}
+
+{{- $s := newScratch -}}
+{{- $s.Set "entries" (dict) -}}
+
+{{- /* 1. Load placeholder milestones from data/timelines/<name>.yaml */ -}}
+{{- with $dataFile -}}
+  {{- range .milestones -}}
+    {{- $id := .id -}}
+    {{- if $id -}}
+      {{- $rawDate := printf "%v" (.date | default "") -}}
+      {{- $sortDate := $rawDate -}}
+      {{- if eq (len $rawDate) 4 -}}
+        {{- $sortDate = printf "%s-00-00" $rawDate -}}
+      {{- else if eq (len $rawDate) 7 -}}
+        {{- $sortDate = printf "%s-00" $rawDate -}}
+      {{- end -}}
+      {{- $entry := dict
+        "id" $id
+        "date" $rawDate
+        "sort_date" $sortDate
+        "display_date" (.display_date | default $rawDate)
+        "era" (.era | default "")
+        "title" (.title | default $id)
+        "summary" (.summary | default "")
+        "tags" (.tags | default (slice))
+        "builds_on" (.builds_on | default (slice))
+        "has_page" false
+        "permalink" ""
+        "section" ""
+      -}}
+      {{- $s.SetInMap "entries" $id $entry -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 2. Discover content pages participating in this timeline (overrides matching placeholder IDs) */ -}}
+{{- range $site.RegularPages -}}
+  {{- $page := . -}}
+  {{- with $page.Params.timeline -}}
+    {{- $tl := . -}}
+    {{- $belongs := false -}}
+    {{- with $tl.timelines -}}
+      {{- if reflect.IsSlice . -}}
+        {{- if in . $name }}{{ $belongs = true }}{{ end -}}
+      {{- else if eq . $name -}}
+        {{- $belongs = true -}}
+      {{- end -}}
+    {{- end -}}
+    {{- with $tl.timeline -}}
+      {{- if eq . $name }}{{ $belongs = true }}{{ end -}}
+    {{- end -}}
+
+    {{- if $belongs -}}
+      {{- $id := $tl.id | default $page.File.ContentBaseName -}}
+      {{- $rawDate := printf "%v" ($tl.date | default ($page.Date.Format "2006-01-02")) -}}
+      {{- $sortDate := $rawDate -}}
+      {{- if eq (len $rawDate) 4 -}}
+        {{- $sortDate = printf "%s-00-00" $rawDate -}}
+      {{- else if eq (len $rawDate) 7 -}}
+        {{- $sortDate = printf "%s-00" $rawDate -}}
+      {{- end -}}
+      {{- $existing := index ($s.Get "entries") $id -}}
+      {{- $buildsOn := $tl.builds_on -}}
+      {{- if and (not $buildsOn) $existing -}}
+        {{- $buildsOn = $existing.builds_on -}}
+      {{- end -}}
+      {{- $era := $tl.era | default "" -}}
+      {{- if and (not $era) $existing -}}
+        {{- $era = $existing.era -}}
+      {{- end -}}
+      {{- $entry := dict
+        "id" $id
+        "date" $rawDate
+        "sort_date" $sortDate
+        "display_date" ($tl.display_date | default $rawDate)
+        "era" $era
+        "title" ($tl.milestone | default $page.LinkTitle | default $page.Title)
+        "page_title" $page.Title
+        "summary" ($tl.summary | default $page.Params.description | default "")
+        "tags" ($page.Params.tags | default (slice))
+        "builds_on" ($buildsOn | default (slice))
+        "has_page" true
+        "permalink" $page.RelPermalink
+        "section" ($page.CurrentSection.LinkTitle | default "")
+      -}}
+      {{- $s.SetInMap "entries" $id $entry -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 3. Sort all entries chronologically */ -}}
+{{- $entriesMap := $s.Get "entries" -}}
+{{- $unsorted := slice -}}
+{{- range $id, $entry := $entriesMap -}}
+  {{- $unsorted = $unsorted | append $entry -}}
+{{- end -}}
+{{- $sorted := sort $unsorted "sort_date" "asc" -}}
+
+{{- /* 4. Build reverse cross-reference map (led_to) in chronological order */ -}}
+{{- $s.Set "led_to" (dict) -}}
+{{- range $sorted -}}
+  {{- $child := . -}}
+  {{- range $child.builds_on -}}
+    {{- $parentId := . -}}
+    {{- $prev := index ($s.Get "led_to") $parentId | default (slice) -}}
+    {{- $s.SetInMap "led_to" $parentId ($prev | append $child.id) -}}
+  {{- end -}}
+{{- end -}}
+
+{{- /* 5. Attach resolved builds_on_items and led_to_items to each entry */ -}}
+{{- $ledToMap := $s.Get "led_to" -}}
+{{- $resolvedList := slice -}}
+{{- $s.Set "resolved_by_id" (dict) -}}
+{{- range $sorted -}}
+  {{- $entry := . -}}
+  {{- $buildsOnItems := slice -}}
+  {{- range $entry.builds_on -}}
+    {{- with index $entriesMap . -}}
+      {{- $buildsOnItems = $buildsOnItems | append (dict
+        "id" .id
+        "title" .title
+        "display_date" .display_date
+        "has_page" .has_page
+        "permalink" .permalink
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $ledToItems := slice -}}
+  {{- range (index $ledToMap $entry.id | default (slice)) -}}
+    {{- with index $entriesMap . -}}
+      {{- $ledToItems = $ledToItems | append (dict
+        "id" .id
+        "title" .title
+        "display_date" .display_date
+        "has_page" .has_page
+        "permalink" .permalink
+      ) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $full := merge $entry (dict
+    "builds_on_items" $buildsOnItems
+    "led_to_items" $ledToItems
+  ) -}}
+  {{- $resolvedList = $resolvedList | append $full -}}
+  {{- $s.SetInMap "resolved_by_id" $entry.id $full -}}
+{{- end -}}
+
+{{- return (dict
+  "name" $name
+  "title" $title
+  "url" $url
+  "items" $resolvedList
+  "by_id" ($s.Get "resolved_by_id")
+) -}}

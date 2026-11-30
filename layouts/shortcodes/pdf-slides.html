@@ -15,20 +15,20 @@
   role="region"
   aria-label="{{ $title }}"
 >
-  <div class="pdf-slides__stage" style="aspect-ratio: {{ $aspect }};">
+  <div class="pdf-slides__stage" style="{{ printf "aspect-ratio: %s;" $aspect | safeCSS }}">
     <canvas class="pdf-slides__canvas"></canvas>
-    <div class="pdf-slides__status" aria-live="polite">Loading slides…</div>
+    <div class="pdf-slides__status" aria-live="polite">Loading PDF…</div>
     <button
       type="button"
       class="pdf-slides__hit pdf-slides__hit--prev"
-      aria-label="Previous slide"
-      title="Previous slide (←)"
+      aria-label="Previous page"
+      title="Previous page (←)"
     ></button>
     <button
       type="button"
       class="pdf-slides__hit pdf-slides__hit--next"
-      aria-label="Next slide"
-      title="Next slide (→)"
+      aria-label="Next page"
+      title="Next page (→)"
     ></button>
   </div>
 
@@ -38,11 +38,11 @@
 
   <div class="pdf-slides__toolbar">
     <div class="pdf-slides__nav">
-      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-prev" aria-label="Previous slide" disabled>
+      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-prev" aria-label="Previous page" disabled>
         &#8592; Prev
       </button>
       <span class="pdf-slides__counter" aria-live="polite">– / –</span>
-      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-next" aria-label="Next slide" disabled>
+      <button type="button" class="btn btn-sm btn-outline-secondary pdf-slides__btn-next" aria-label="Next page" disabled>
         Next &#8594;
       </button>
     </div>
@@ -125,7 +125,7 @@
           renderTask = null;
           if (err && err.name !== "RenderingCancelledException") {
             status.hidden = false;
-            status.textContent = "Unable to render slide.";
+            status.textContent = "Unable to render page.";
           }
         }
       }
@@ -196,7 +196,7 @@
         await renderPage(pageNum);
       } catch (err) {
         status.hidden = false;
-        status.textContent = "Could not load PDF slides. Use Open PDF below to view directly.";
+        status.textContent = "Could not load PDF. Use Open PDF below to view directly.";
       }
     }
 

@@ -11,6 +11,17 @@ tags:
   - "cnn"
   - "imagenet"
   - "architectures"
+timeline:
+  id: "alexnet-2012"
+  timelines:
+    - "deep-learning"
+  date: "2012-12"
+  display_date: "Dec 2012"
+  era: "Scale, Data & Deep CNNs"
+  milestone: "AlexNet Wins ILSVRC-2012"
+  builds_on:
+    - "lenet-5-1998"
+    - "imagenet-2009"
 ---
 
 Alex Krizhevsky, Ilya Sutskever, and Geoffrey E. Hinton introduced **AlexNet** (originally named *SuperVision*) in [*ImageNet Classification with Deep Convolutional Neural Networks*](https://doi.org/10.1145/3065386) (NIPS 2012; reprinted in *Communications of the ACM*, June 2017) and accompanying [NIPS 2012 presentation slides](/pdfs/imagenet_hinton.pdf) ([original mirror](https://neuron.eng.wayne.edu/auth/ece512/imagenet_hinton.pdf)).
