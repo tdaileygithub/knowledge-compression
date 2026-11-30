@@ -1,16 +1,6 @@
 title: "Deep Learning Timeline"
 url: "/ai/deep-learning/timeline/"
 milestones:
-  - id: "perceptron-1958"
-    date: "1958"
-    display_date: "1958"
-    era: "Foundations"
-    title: "The Perceptron"
-    summary: "Frank Rosenblatt introduces the perceptron—the earliest trainable single-layer neural classifier—establishing linear decision boundaries and weight updates from errors."
-    tags:
-      - "foundations"
-      - "deep-learning"
-
   - id: "backprop-1986"
     date: "1986-10"
     display_date: "Oct 1986"

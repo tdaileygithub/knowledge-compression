@@ -1,6 +1,7 @@
 ---
 title: "Gradient Descent + MNIST: LeNet-5 and Gradient-Based Learning"
-linkTitle: "Gradient Descent + MNIST"
+linkTitle: "(1998) Gradient Descent"
+weight: 1998
 date: 2026-11-29
 description: "Summary of LeCun, Bottou, Bengio, and Haffner's landmark 1998 paper introducing end-to-end gradient-based learning, the LeNet-5 CNN architecture, the MNIST benchmark, and Graph Transformer Networks."
 domains:

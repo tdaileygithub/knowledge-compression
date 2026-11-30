@@ -1,6 +1,7 @@
 ---
 title: "AlexNet: Deep Convolutional Neural Networks for ImageNet"
-linkTitle: "AlexNet"
+linkTitle: "(2012) AlexNet"
+weight: 2012
 date: 2026-11-29
 description: "Summary of Krizhevsky, Sutskever, and Hinton's landmark 2012 CNN architecture (AlexNet / SuperVision) that won ILSVRC-2012 and triggered the deep learning shift in computer vision."
 domains:

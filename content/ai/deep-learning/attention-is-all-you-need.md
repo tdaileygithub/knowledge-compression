@@ -1,6 +1,7 @@
 ---
 title: "Attention Is All You Need: The Transformer Architecture"
-linkTitle: "Attention Is All You Need"
+linkTitle: "(2017) Attention Is All You Need"
+weight: 2017
 date: 2026-11-29
 description: "Summary of Vaswani et al.'s landmark 2017 paper introducing the Transformer architecture, dispensing with recurrence and convolutions entirely in favor of scaled dot-product and multi-head self-attention."
 domains:
