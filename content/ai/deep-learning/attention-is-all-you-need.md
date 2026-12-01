@@ -38,7 +38,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 ## Why Dispense with Recurrence and Convolutions?
 
-Prior sequence transduction models relied on recurrent neural networks (LSTMs, GRUs) or deep convolutional networks (ByteNet, ConvS2S) arranged in an encoder-decoder setup. Both had structural bottlenecks:
+Prior sequence transduction models relied on recurrent neural networks ([LSTMs](/ai/deep-learning/lstm/), GRUs) or deep convolutional networks (ByteNet, ConvS2S) arranged in an encoder-decoder setup. Both had structural bottlenecks:
 
 - **Sequential bottleneck in RNNs:** Computing hidden state \( h_t \) depends on \( h_{t-1} \), preventing parallelization across token positions within a sequence and constraining batching on long sequences.
 - **Long-range path length:** In recurrent layers, connecting two tokens \( n \) positions apart requires \( O(n) \) sequential steps; in convolutional layers with kernel width \( k \), it requires \( O(n/k) \) (or \( O(\log_k(n)) \) with dilated convolutions), making long-range dependencies harder to learn.

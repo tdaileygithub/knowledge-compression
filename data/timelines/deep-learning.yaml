@@ -13,18 +13,6 @@ milestones:
     builds_on:
       - "perceptron-1958"
 
-  - id: "lstm-1997"
-    date: "1997-11"
-    display_date: "Nov 1997"
-    era: "Foundations"
-    title: "LSTM (Long Short-Term Memory)"
-    summary: "Hochreiter and Schmidhuber introduce gated memory cells that mitigate vanishing gradients, enabling recurrent networks to model long-range sequence dependencies."
-    tags:
-      - "deep-learning"
-      - "architectures"
-    builds_on:
-      - "backprop-1986"
-
   - id: "imagenet-2009"
     date: "2009-06"
     display_date: "Jun 2009"
