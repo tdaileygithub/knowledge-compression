@@ -24,9 +24,15 @@ timeline:
     - "backprop-1986"
 ---
 
-Sepp Hochreiter and Jürgen Schmidhuber published [*Long Short-Term Memory*](https://doi.org/10.1162/neco.1997.9.8.1735) (*Neural Computation*, Vol. 9, No. 8, November 15, 1997, pp. 1735–1780; [CMU course PDF mirror](https://deeplearning.cs.cmu.edu/S23/document/readings/LSTM.pdf)).
+Sepp Hochreiter and Jürgen Schmidhuber published [*Long Short-Term Memory*](https://doi.org/10.1162/neco.1997.9.8.1735) (*Neural Computation*, Vol. 9, No. 8, November 15, 1997, pp. 1735–1780; [local PDF](/pdfs/lstm97.pdf), [CMU course PDF mirror](https://deeplearning.cs.cmu.edu/S23/document/readings/LSTM.pdf)).
 
 Building on Hochreiter's 1991 analysis of decaying error backflow in recurrent neural networks (RNNs), the paper introduced a novel recurrent architecture—**LSTM**—centered on a linear self-recurrent **Constant Error Carousel (CEC)** protected by **multiplicative input and output gates**. By preserving constant error flow inside dedicated memory cells while keeping weight updates local in space and time (\(O(W)\) per step), LSTM bridged minimal time lags exceeding **1,000 discrete steps** on noisy, continuous, and symbolic sequence benchmarks where standard BPTT and RTRL failed beyond ~10 steps.
+
+## Original Paper (PDF)
+
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to read Hochreiter and Schmidhuber's [original 1997 *Neural Computation* paper](/pdfs/lstm97.pdf) ([CMU mirror](https://deeplearning.cs.cmu.edu/S23/document/readings/LSTM.pdf)):
+
+{{< pdf-slides src="/pdfs/lstm97.pdf" title="Long Short-Term Memory (Hochreiter & Schmidhuber, 1997)" aspect="17/22" >}}
 
 ## Why Standard RNNs Fail on Long Dependencies
 
@@ -208,6 +214,7 @@ A notable historical detail is that **the original 1997 LSTM did not include a f
 | Type | Source | Link |
 | --- | --- | --- |
 | Canonical Paper (MIT Press) | Sepp Hochreiter & Jürgen Schmidhuber — *Long Short-Term Memory*, *Neural Computation*, Vol. 9, No. 8, pp. 1735–1780 (Nov. 1997) | [DOI: 10.1162/neco.1997.9.8.1735](https://doi.org/10.1162/neco.1997.9.8.1735) |
+| Local Viewer Copy | Local copy of *Long Short-Term Memory* (`lstm97.pdf`) for in-page PDF.js viewing | [Local PDF](/pdfs/lstm97.pdf) |
 | Paper PDF Mirror (CMU) | Carnegie Mellon University Deep Learning (S23) course reading copy of *LSTM.pdf* | [deeplearning.cs.cmu.edu PDF](https://deeplearning.cs.cmu.edu/S23/document/readings/LSTM.pdf) |
 | Follow-up (Forget Gate) | Felix A. Gers, Jürgen Schmidhuber, & Fred Cummins — *Learning to Forget: Continual Prediction with LSTM*, *Neural Computation* 12(10), pp. 2451–2471 (2000) | [DOI: 10.1162/089976600300015015](https://doi.org/10.1162/089976600300015015) |
 | Related Page | Chronological lineage of neural network breakthroughs | [Deep Learning Timeline](/ai/deep-learning/timeline/) |
