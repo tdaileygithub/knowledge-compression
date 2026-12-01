@@ -193,7 +193,7 @@ Because a single-layer perceptron computes a single affine hyperplane \(\mathbf{
 | `1` | `0` | `1` |
 | `1` | `1` | `0` |
 
-No single straight line in the \((x_1, x_2)\) plane can place `(0, 1)` and `(1, 0)` on one side while placing `(0, 0)` and `(1, 1)` on the other. Solving non-linearly separable problems requires **multi-layer networks** whose hidden layers learn non-linear feature representations—a capability that remained impractical until **backpropagation** (Rumelhart, Hinton, & Williams, 1986) showed how to train hidden-layer weights efficiently with differentiable activations.
+No single straight line in the \((x_1, x_2)\) plane can place `(0, 1)` and `(1, 0)` on one side while placing `(0, 0)` and `(1, 1)` on the other. Solving non-linearly separable problems requires **multi-layer networks** whose hidden layers learn non-linear feature representations—a capability that remained impractical until **[backpropagation](/ai/deep-learning/backpropagation/)** (Rumelhart, Hinton, & Williams, 1986) showed how to train hidden-layer weights efficiently with differentiable activations.
 
 ## Lasting Impact
 
@@ -209,4 +209,5 @@ No single straight line in the \((x_1, x_2)\) plane can place `(0, 1)` and `(1, 
 | Local Viewer Copy | Local copy of *The Perceptron* (`rosenblatt58.pdf`) for in-page PDF.js viewing | [Local PDF](/pdfs/rosenblatt58.pdf) |
 | Paper PDF Mirror (UIC) | Lev Reyzin's University of Illinois Chicago course archive copy of *rosenblatt58.pdf* | [homepages.math.uic.edu PDF](https://homepages.math.uic.edu/~lreyzin/papers/rosenblatt58.pdf) |
 | Related Page | Chronological lineage of neural network breakthroughs | [Deep Learning Timeline](/ai/deep-learning/timeline/) |
+| Related Page | Rumelhart, Hinton, & Williams (1986) — *Learning representations by back-propagating errors* | [Backpropagation](/ai/deep-learning/backpropagation/) |
 | Related Page | LeCun, Bottou, Bengio, Haffner (1998) — *LeNet-5 and Gradient-Based Learning* | [Gradient Descent + MNIST](/ai/deep-learning/gradient-descent-mnist/) |

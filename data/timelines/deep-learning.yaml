@@ -1,18 +1,6 @@
 title: "Deep Learning Timeline"
 url: "/ai/deep-learning/timeline/"
 milestones:
-  - id: "backprop-1986"
-    date: "1986-10"
-    display_date: "Oct 1986"
-    era: "Foundations"
-    title: "Backpropagation"
-    summary: "Rumelhart, Hinton, and Williams popularize reverse-mode error propagation for learning internal representations in multi-layer neural networks via gradient descent."
-    tags:
-      - "foundations"
-      - "gradient-descent"
-    builds_on:
-      - "perceptron-1958"
-
   - id: "imagenet-2009"
     date: "2009-06"
     display_date: "Jun 2009"
