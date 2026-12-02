@@ -217,8 +217,20 @@
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
-        const [xMin, xMax] = cfg.xRange || [-5, 5];
-        const [yMin, yMax] = cfg.yRange || [-2, 2];
+        let [xMin, xMax] = cfg.xRange || [-5, 5];
+        let [yMin, yMax] = cfg.yRange || [-2, 2];
+
+        if (cfg.equalAspect) {
+          const xSpan = xMax - xMin;
+          const ySpan = yMax - yMin;
+          const scale = Math.max(xSpan / plotW, ySpan / plotH);
+          const xMid = (xMin + xMax) / 2;
+          const yMid = (yMin + yMax) / 2;
+          xMin = xMid - (plotW * scale) / 2;
+          xMax = xMid + (plotW * scale) / 2;
+          yMin = yMid - (plotH * scale) / 2;
+          yMax = yMid + (plotH * scale) / 2;
+        }
 
         const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
         const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
@@ -392,6 +404,118 @@
           content.appendChild(el("path", pathAttrs));
         }
 
+        // Right-angle markers
+        for (const ra of cfg.rightAngles || []) {
+          const ox = ra.ox || 0;
+          const oy = ra.oy || 0;
+          const alen = Math.hypot(ra.ax, ra.ay);
+          const blen = Math.hypot(ra.bx, ra.by);
+          if (!alen || !blen) continue;
+          const sz = ra.size || 0.65;
+          const ux = (ra.ax / alen) * sz;
+          const uy = (ra.ay / alen) * sz;
+          const vx = (ra.bx / blen) * sz;
+          const vy = (ra.by / blen) * sz;
+          const p1x = mapX(ox + ux);
+          const p1y = mapY(oy + uy);
+          const p2x = mapX(ox + ux + vx);
+          const p2y = mapY(oy + uy + vy);
+          const p3x = mapX(ox + vx);
+          const p3y = mapY(oy + vy);
+          const color = ra.color || "#64748b";
+          content.appendChild(
+            el("polyline", {
+              points: `${p1x.toFixed(2)},${p1y.toFixed(2)} ${p2x.toFixed(2)},${p2y.toFixed(2)} ${p3x.toFixed(2)},${p3y.toFixed(2)}`,
+              fill: "none",
+              stroke: color,
+              "stroke-width": 1.5,
+              opacity: 0.85,
+            })
+          );
+          if (ra.label) {
+            content.appendChild(
+              el(
+                "text",
+                {
+                  x: mapX(ox + (ux + vx) * 1.45),
+                  y: mapY(oy + (uy + vy) * 1.45) + 4,
+                  "text-anchor": "middle",
+                  fill: color,
+                  class: "fn-plot__point-label",
+                },
+                ra.label
+              )
+            );
+          }
+        }
+
+        // Vector arrows
+        const vectors = (cfg.vectors || []).map((v, idx) => ({
+          x1: 0,
+          y1: 0,
+          ...v,
+          color: v.color || PALETTE[idx % PALETTE.length],
+        }));
+
+        for (const v of vectors) {
+          const sx = mapX(v.x1);
+          const sy = mapY(v.y1);
+          const ex = mapX(v.x2);
+          const ey = mapY(v.y2);
+          const dx = ex - sx;
+          const dy = ey - sy;
+          const len = Math.hypot(dx, dy);
+          if (len < 1) continue;
+          const ux = dx / len;
+          const uy = dy / len;
+          const headLen = Math.min(11, len * 0.45);
+          const headW = 4.5;
+          const bx = ex - ux * headLen;
+          const by = ey - uy * headLen;
+
+          const lineAttrs = {
+            x1: sx.toFixed(2),
+            y1: sy.toFixed(2),
+            x2: bx.toFixed(2),
+            y2: by.toFixed(2),
+            stroke: v.color,
+            "stroke-width": v.width || 2.5,
+            "stroke-linecap": "round",
+          };
+          if (v.dashed) lineAttrs["stroke-dasharray"] = "6 4";
+          content.appendChild(el("line", lineAttrs));
+
+          const p1x = bx - uy * headW;
+          const p1y = by + ux * headW;
+          const p2x = bx + uy * headW;
+          const p2y = by - ux * headW;
+          content.appendChild(
+            el("polygon", {
+              points: `${ex.toFixed(2)},${ey.toFixed(2)} ${p1x.toFixed(2)},${p1y.toFixed(2)} ${p2x.toFixed(2)},${p2y.toFixed(2)}`,
+              fill: v.color,
+            })
+          );
+
+          if (v.tipLabel || v.shortLabel) {
+            const anchor = v.align || (v.x2 >= v.x1 ? "start" : "end");
+            const lx = ex + (v.dx !== undefined ? v.dx : anchor === "start" ? 8 : anchor === "end" ? -8 : 0);
+            const ly = ey + (v.dy !== undefined ? v.dy : v.y2 >= v.y1 ? -6 : 14);
+            content.appendChild(
+              el(
+                "text",
+                {
+                  x: lx.toFixed(2),
+                  y: ly.toFixed(2),
+                  "text-anchor": anchor,
+                  fill: v.color,
+                  class: "fn-plot__point-label",
+                },
+                v.tipLabel || v.shortLabel
+              )
+            );
+          }
+        }
+
         // Highlighted points
         for (const pt of cfg.points || []) {
           if (pt.x < xMin || pt.x > xMax || pt.y < yMin || pt.y > yMax) continue;
@@ -432,7 +556,8 @@
 
         // Legend
         legendEl.innerHTML = "";
-        for (const s of compiled) {
+        for (const s of [...compiled, ...vectors]) {
+          if (!s.label) continue;
           const item = document.createElement("span");
           item.className = "fn-plot__legend-item";
           const swatch = document.createElement("span");
@@ -449,7 +574,9 @@
         // Interactive hover crosshair
         const hoverGroup = el("g", { class: "fn-plot__hover", style: "display:none" });
         const hoverLine = el("line", { y1: pad.top, y2: pad.top + plotH, class: "fn-plot__crosshair" });
+        const hoverHLine = el("line", { x1: pad.left, x2: pad.left + plotW, class: "fn-plot__crosshair", style: "display:none" });
         hoverGroup.appendChild(hoverLine);
+        hoverGroup.appendChild(hoverHLine);
         const hoverDots = compiled.map((s) => {
           const dot = el("circle", { r: 3.5, fill: s.color, stroke: "var(--bs-body-bg, #fff)", "stroke-width": 1.5 });
           hoverGroup.appendChild(dot);
@@ -467,18 +594,30 @@
         });
 
         const xSym = cfg.xSymbol || "x";
-        const defaultHint = "Hover to inspect values";
+        const ySym = cfg.ySymbol || "y";
+        const defaultHint = compiled.length ? "Hover to inspect values" : "Hover to inspect coordinates";
         readoutEl.textContent = defaultHint;
 
         overlay.addEventListener("mousemove", (evt) => {
           const rect = svg.getBoundingClientRect();
           const svgX = ((evt.clientX - rect.left) / rect.width) * W;
+          const svgY = ((evt.clientY - rect.top) / rect.height) * H;
           const clampedX = Math.max(pad.left, Math.min(pad.left + plotW, svgX));
+          const clampedY = Math.max(pad.top, Math.min(pad.top + plotH, svgY));
           const xVal = xMin + ((clampedX - pad.left) / plotW) * (xMax - xMin);
+          const yCursor = yMax - ((clampedY - pad.top) / plotH) * (yMax - yMin);
 
           hoverGroup.style.display = "";
           hoverLine.setAttribute("x1", clampedX.toFixed(2));
           hoverLine.setAttribute("x2", clampedX.toFixed(2));
+
+          if (!compiled.length) {
+            hoverHLine.style.display = "";
+            hoverHLine.setAttribute("y1", clampedY.toFixed(2));
+            hoverHLine.setAttribute("y2", clampedY.toFixed(2));
+            readoutEl.textContent = `${xSym} = ${xVal.toFixed(2)}  |  ${ySym} = ${yCursor.toFixed(2)}`;
+            return;
+          }
 
           const parts = [`${xSym} = ${xVal.toFixed(2)}`];
           compiled.forEach((s, i) => {

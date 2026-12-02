@@ -128,6 +128,60 @@ Rather than adopting a Mixture-of-Experts (MoE) architecture, Meta deliberately 
 
 To size the flagship model before committing tens of millions of GPU hours, Meta fit **IsoFLOPs scaling curves** across compute budgets from \( 6 \times 10^{18} \) to \( 10^{22} \) FLOPs, modeling compute-optimal token count \( N^*(C) = A C^{\alpha} \) with \( \alpha \approx 0.53 \). Extrapolating to the flagship budget of \( C = 3.8 \times 10^{25} \) FLOPs predicted a compute-optimal configuration of **~402B parameters** trained on **~16.55T tokens**, directly motivating the 405B model trained on ~15.6T tokens. Meanwhile, the 8B and 70B models were intentionally **over-trained far past Chinchilla compute-optimality** to maximize inference-time quality per parameter.
 
+## Model Layers & Notable Design Choices
+
+End-to-end, a Llama 3 model consists of an **input token embedding**, a stack of \( L \) identical **pre-norm decoder blocks** (32, 80, or 126 layers), a **final RMSNorm**, and an **untied linear LM head** projecting back to the 128,256-token vocabulary.
+
+```mermaid
+flowchart TB
+    TOK["Input Token IDs (128,256 vocab)"] --> EMB["Token Embedding (d_model)"]
+
+    subgraph BLOCK["Decoder Layer × L (32 / 80 / 126)"]
+        direction TB
+        N1["Pre-RMSNorm"] --> GQA["Causal Grouped-Query Attention (8 KV heads, RoPE θ = 500,000, doc-boundary mask)"]
+        GQA --> ADD1["Residual Add (+)"]
+        ADD1 --> N2["Pre-RMSNorm"]
+        N2 --> FFN["SwiGLU Feed-Forward Network (W_gate, W_up, W_down — bias-free)"]
+        FFN --> ADD2["Residual Add (+)"]
+    end
+
+    EMB --> N1
+    ADD2 --> FN["Final RMSNorm"]
+    FN --> HEAD["Untied LM Head (d_model → 128,256)"]
+    HEAD --> SM["Softmax → Next-Token Probabilities"]
+```
+
+### Anatomy of Each Layer
+
+1. **Input Token Embedding (Untied):** Maps each token ID in the 128,256-token tiktoken vocabulary to a dense vector of size \( d_{\text{model}} \) (4,096 / 8,192 / 16,384). Unlike smaller models that tie input and output embedding matrices, Llama 3 keeps them **untied** across all three sizes—adding ~2.1B parameters per matrix at 405B scale.
+2. **Pre-RMSNorm:** Before both attention and FFN sublayers, activations are normalized using Root Mean Square Layer Normalization (no mean subtraction, no bias, learnable gain \( \gamma \)):
+
+$$
+\mathrm{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d_{\text{model}}}\sum_{i=1}^{d_{\text{model}}} x_i^2 + \varepsilon}} \odot \gamma
+$$
+
+3. **Causal Grouped-Query Self-Attention (GQA) with RoPE:** Bias-free projections (`W_q`, `W_k`, `W_v`, `W_o`) split the hidden state into heads of fixed dimension \( d_h = 128 \) across all model sizes. Rotary Position Embeddings (RoPE, \( \theta = 500{,}000 \)) rotate \( Q \) and \( K \) vectors before scaled dot-product attention, and the output is added back to the residual stream.
+4. **SwiGLU Feed-Forward Network (FFN):** Each layer ends with a gated three-matrix MLP (`W_gate`, `W_up`, `W_down`, all bias-free) with SiLU activation:
+
+$$
+\mathrm{SwiGLU}(x) = \left(\mathrm{SiLU}(x W_{\text{gate}}) \odot (x W_{\text{up}})\right) W_{\text{down}}
+$$
+
+   The inner dimension \( d_{ff} \) uses a widened 1.3× multiplier over the standard \( \frac{8}{3} d_{\text{model}} \) SwiGLU rule, rounded to multiples of 1,024 for tensor-core alignment (14,336 for 8B; 28,672 for 70B; 53,248 for 405B).
+
+5. **Final RMSNorm & LM Head:** After the last decoder layer, a final RMSNorm feeds the untied linear projection that produces next-token logits.
+
+### What Is Unique About Llama 3's Architecture?
+
+While Llama 3 intentionally stays close to the standard decoder-only Transformer, several subtle layer-level and systems co-design choices distinguish it from both Llama 2 and competing frontier models:
+
+- **Why 126 layers instead of 128 (pipeline-parallelism co-design):** The 405B model's unusual depth of **126 layers** is a direct hardware/parallelism optimization for 16-stage Pipeline Parallelism (\( \text{PP} = 16 \)). Meta removed one Transformer layer from the first pipeline stage (which carries the large 128K-vocab input embedding) and one from the last stage (which carries the untied LM head and cross-entropy loss), yielding \( 16 \times 8 - 2 = 126 \) layers so memory and compute stay balanced across all 16 stages.
+- **Deliberate dense stability over Mixture-of-Experts (MoE):** Rather than introducing sparse routing layers, auxiliary load-balancing losses, and all-to-all token-dispatch bottlenecks, Meta kept every layer dense—trading inference sparsity for predictable scaling and stability across 16,384 GPUs.
+- **Constant 8 KV heads & \( d_h = 128 \) across a \( 50\times \) parameter span:** Holding KV heads fixed at 8 while scaling query heads from 32 → 64 → 128 pushes the GQA sharing ratio from **4:1** (8B) to **8:1** (70B) to **16:1** (405B). At 405B scale and 128K context, this cuts KV-cache memory by **\( 16\times \)** compared to standard multi-head attention.
+- **Document-boundary attention masking:** During pre-training, multiple documents are packed into a single sequence for GPU utilization, and the causal attention mask explicitly **blocks tokens from attending across document boundaries**. This prevents spurious cross-document dependencies and proved particularly helpful during long-context (128K) extension.
+- **Compositional cross-attention layers for multimodality:** Rather than modifying core text layers for vision and speech, Meta freezes the Llama 3 text backbone and inserts **gated cross-attention layers** every fourth self-attention layer for image inputs (and additional video cross-attention layers before every fourth image cross-attention layer), preserving text-only benchmark performance with zero degradation.
+- **Bias-free, FP8-quantization-friendly layout:** Every linear projection omits additive biases and dropout. For 405B inference, Meta showed that most inner FFN and attention GEMMs quantize cleanly to **FP8** with minimal accuracy loss, provided the most sensitive layers—specifically the **first and last Transformer layers**, plus the embedding and LM head—remain in higher BF16 precision.
+
 ## Pre-Training & Post-Training Pipeline
 
 ### Data Curation & Three-Stage Pre-Training
