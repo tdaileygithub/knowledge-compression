@@ -148,7 +148,9 @@ The final hidden vector \( C \in \mathbb{R}^H \) of the leading `[CLS]` token is
 Because self-attention over concatenated `[CLS] A [SEP] B [SEP]` inputs naturally models bidirectional cross-attention between `A` and `B`, fine-tuning requires swapping only the input formatting and a single lightweight output layer—taking less than 1 hour on a single Cloud TPU (or a few hours on a GPU) per dataset:
 
 1. **Sentence-pair classification** *(MNLI, QQP, QNLI, STS-B, MRPC, RTE)*: Feed the final `[CLS]` vector \( C \) into a classification (or regression) layer \( \mathrm{softmax}(C W^\top) \).
+
 2. **Single-sentence classification** *(SST-2, CoLA)*: Use `[CLS] Sentence [SEP]` with empty Segment B and classify from \( C \).
+
 3. **Extractive Question Answering** *(SQuAD v1.1 & v2.0)*: Pack `[CLS] Question [SEP] Passage [SEP]`, introduce just two learned vectors—a **start vector** \( S \in \mathbb{R}^H \) and an **end vector** \( E \in \mathbb{R}^H \)—and compute the probability that passage token \( i \) starts or ends the answer span via softmax over dot products:
 
    $$
@@ -156,6 +158,7 @@ Because self-attention over concatenated `[CLS] A [SEP] B [SEP]` inputs naturall
    $$
 
    For **SQuAD v2.0** (which includes unanswerable questions), a null answer span is scored at the `[CLS]` token (`s_null = S · C + E · C`), and a non-null span \((i, j)\) with \(j \ge i\) is predicted only if its score exceeds `s_null + τ`.
+
 4. **Token-level tagging** *(CoNLL-2003 NER)*: Feed each word's first WordPiece hidden vector \( T_i \) directly into a token-level entity classifier (without CRF).
 
 ## Training Details & GELU Activation

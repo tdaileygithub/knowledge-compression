@@ -41,7 +41,7 @@ Before 2012, computer vision and content-based image retrieval relied on hand-cr
 
 - **Learning beats hand-engineering at scale:** Given enough labeled data and compute, end-to-end backpropagation from random weights outperforms carefully engineered feature pipelines.
 - **Depth is essential:** Removing any single middle convolutional layer—each holding less than 1% of total parameters—degraded top-1 accuracy by roughly **2%**.
-- **GPU-native deep learning:** By writing optimized CUDA 2D convolutions (`cuda-convnet`) and splitting the model across two consumer GPUs (NVIDIA GTX 580 3 GB), the authors made training a **60M-parameter, 650K-neuron, 630M-connection** network feasible in 5–6 days.
+- **GPU-native deep learning:** By writing optimized CUDA 2D convolutions (`cuda-convnet`) and splitting the model across two consumer GPUs (NVIDIA GTX 580 3 GB), the authors made training a **60M-parameter, 650K-neuron, 630M-connection** network feasible in 5–6 days (see [Cost of Training Deep Learning Models](/ai/deep-learning/cost-of-training/) for how this ~$1K baseline compares to modern frontier runs).
 
 ## The Missing Ingredient: Millions of Human-Labeled Images
 

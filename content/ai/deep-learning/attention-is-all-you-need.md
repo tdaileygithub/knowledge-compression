@@ -164,6 +164,8 @@ This choice allows any fixed offset \( \mathrm{PE}_{pos + k} \) to be expressed 
 | **Training steps** | 100,000 (~12 hours) | 300,000 (~3.5 days) |
 | **Hardware** | 8 × NVIDIA P100 GPUs | 8 × NVIDIA P100 GPUs |
 
+*For how these P100 training runs compare in GPU-hours and dollar cost to later foundation models, see [Cost of Training Deep Learning Models](/ai/deep-learning/cost-of-training/).*
+
 - **Data & tokenization:** WMT 2014 English-German (~4.5M sentence pairs, shared ~37K BPE vocabulary) and WMT 2014 English-French (~36M sentence pairs, 32K WordPiece vocabulary), batched by approximate sequence length (~25,000 source tokens and ~25,000 target tokens per batch).
 - **Optimizer & schedule:** Adam with \( \beta_1 = 0.9 \), \( \beta_2 = 0.98 \), and \( \varepsilon = 10^{-9} \), using a learning rate that ramps up linearly for \( \mathrm{warmup\_steps} = 4{,}000 \) and then decays proportionally to \( \mathrm{step\_num}^{-0.5} \):
 
@@ -199,7 +201,7 @@ $$
 
 The Transformer became the unifying backbone of modern AI, branching into three dominant families:
 
-- **Encoder-only models** (e.g., BERT, RoBERTa) for bidirectional representation learning, classification, and dense retrieval embeddings.
+- **Encoder-only models** (e.g., [BERT](/ai/deep-learning/bert/), RoBERTa) for bidirectional representation learning, classification, and dense retrieval embeddings.
 - **Decoder-only autoregressive models** (e.g., GPT, Llama, Gemini, Claude) using causal masked self-attention as the foundation of modern large language models (LLMs).
 - **Encoder-decoder & multimodal models** (e.g., T5, Whisper, Vision Transformers / ViT) extending self-attention beyond text to images, audio, video, code, and scientific domains.
 
