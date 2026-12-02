@@ -1,0 +1,110 @@
+---
+title: "Cost of Training Deep Learning Models"
+linkTitle: "Cost of Training"
+weight: 15
+date: 2026-12-01
+description: "Compiled dollar cost, GPU count, training hours, and token scale of landmark deep learning models from AlexNet to frontier LLMs, with an interactive multi-axis scatterplot and extensible dataset."
+domains:
+  - "AI"
+tags:
+  - "deep-learning"
+  - "llm"
+  - "scaling"
+  - "infrastructure"
+  - "economics"
+---
+
+Between 2012 and 2024, the estimated dollar cost of training a frontier deep learning model rose by roughly **five orders of magnitude**—from two consumer GPUs costing roughly **$1,000** for [AlexNet](/ai/deep-learning/alexnet/) to tens of thousands of datacenter accelerators costing **$60M–$100M** in cloud-equivalent compute for frontier language models like [Llama 3 405B](/ai/llms-and-agents/llama-3/) and GPT-4. At the same time, architectural and systems innovations—such as Mixture-of-Experts (MoE) routing and FP8 mixed-precision training in DeepSeek-V3—have periodically bent the cost curve downward by an order of magnitude for comparable capability.
+
+This living reference compiles estimated training costs in USD alongside **accelerator count**, **wall-clock and cumulative GPU-hours**, **year trained**, and **training tokens**, linking directly to deep-dive architectural notes across the site (see also the [Deep Learning Timeline](/ai/deep-learning/timeline/)).
+
+## Interactive Scatterplot
+
+Use the **X-Axis** and **Y-Axis** selectors to inspect how training cost scales against **year**, **tokens**, **GPU count**, **wall-clock hours**, and **cumulative GPU-hours**. Click category pills in the footer to filter model classes, hover any point for the full compute breakdown, and click any point with an outer ring to jump straight to its deep-dive article.
+
+{{< training-cost-chart title="Deep Learning Model Training Costs (2012–2024)" x="year" y="cost_usd" >}}
+
+## Compiled Model Dataset
+
+Every entry below is generated directly from the site's structured training-cost dataset. Models marked **Deep Dive** link to full technical summaries on this site.
+
+{{< training-cost-table >}}
+
+## First-Principles Training Cost Model
+
+Training cost is governed by the interaction between [neural scaling laws](/ai/foundations/scaling-laws-and-statistical-mechanics/), hardware peak throughput, cluster utilization, and hourly accelerator pricing.
+
+### 1. Compute Requirement
+
+For a dense Transformer with \( N \) non-embedding parameters trained on \( D \) tokens, total pre-training floating-point operations follow the standard approximation:
+
+$$
+C \approx 6 N D \quad \text{(FLOPs)}
+$$
+
+Here \( 2 N \) FLOPs per token are consumed in the forward pass and roughly \( 4 N \) FLOPs per token in the backward pass (activation gradients plus weight gradients). Under Chinchilla compute-optimal scaling (\( D \approx 20 N \)), models like [GPT-3 175B](/ai/llms-and-agents/gpt-3/) (\( 300\text{B} \) tokens, \( \approx 1.7 \) tokens/param) were heavily under-trained relative to data, whereas modern open-weight models like [Llama 3 405B](/ai/llms-and-agents/llama-3/) (\( 15.6\text{T} \) tokens, \( \approx 38.5 \) tokens/param) deliberately over-train past the Chinchilla optimum to lower downstream inference costs.
+
+### 2. From FLOPs to GPU-Hours and Dollars
+
+Given a cluster of \( G \) accelerators, each with peak mixed-precision throughput \( \mathrm{FLOPS}_{\text{peak}} \) and achieved **Model FLOPs Utilization** \( \mathrm{MFU} \in (0, 1) \) (typically \( 0.35\text{–}0.50 \) on large synchronous runs), cumulative accelerator-hours \( H_{\text{GPU}} \) and wall-clock training hours \( H_{\text{wall}} \) are:
+
+$$
+H_{\text{GPU}} = \frac{C}{3600 \cdot \mathrm{FLOPS}_{\text{peak}} \cdot \mathrm{MFU}}, \qquad H_{\text{wall}} = \frac{H_{\text{GPU}}}{G}
+$$
+
+Multiplying cumulative accelerator-hours by the prevailing cloud rental rate \( r_{\text{GPU}} \) (for example, $2.00–$3.00 per H100 GPU-hour) gives the **cloud-equivalent final-run cost**:
+
+$$
+\text{Cost}_{\text{run}} \approx H_{\text{GPU}} \cdot r_{\text{GPU}}
+$$
+
+### 3. Cost Accounting Caveats
+
+When comparing headline dollar figures across papers and eras, four distinct cost layers are frequently conflated:
+
+1. **Final-run cloud-equivalent compute (plotted above):** Values the reported GPU/TPU hours of the final training run at contemporaneous market cloud rental rates. This provides the cleanest apples-to-apples comparison across labs.
+2. **Direct electricity cost:** Typically only **2–5%** of cloud-equivalent cost (for example, ~30 GWh or ~$2M–$3M of electricity for Llama 3 405B versus ~$62M–$93M in cloud-equivalent compute).
+3. **Cluster CapEx (amortized):** Owning a 16K–24K H100 cluster with high-bandwidth InfiniBand/RoCE networking and petabyte-scale checkpoint storage costs $400M–$750M+ upfront, amortized over 3–5 years across many runs.
+4. **R&D, ablations, and post-training:** Scaling-law sweeps, failed runs, data filtering, synthetic data generation, and RLHF/post-training can multiply total program spend by \( 2\times\text{–}5\times \) over the final pre-training run.
+
+## Key Historical Shifts
+
+- **Consumer GPUs unlock deep vision (2012):** [AlexNet](/ai/deep-learning/alexnet/) trained 60M parameters on 1.2M ImageNet images in 5–6 days on two NVIDIA GTX 580 cards (~$1K in retail hardware), proving GPU-native deep learning beat hand-engineered pipelines.
+- **Parallelizable sequence models (2017–2018):** [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) trained Transformer Base in 12 hours and Transformer Big in 3.5 days on 8 NVIDIA P100 GPUs (~$200–$1.5K cloud equivalent), replacing sequential RNN bottlenecks with matrix-multiplication-friendly self-attention.
+- **The million-dollar LLM threshold (2020–2022):** [GPT-3 175B](/ai/llms-and-agents/gpt-3/) crossed into multi-million-dollar pre-training (~$4.6M cloud equivalent), followed by compute-optimal Chinchilla 70B (~$2.1M) and PaLM 540B (~$9M).
+- **The $50M–$100M frontier and MoE efficiency (2023–2024):** Dense frontier runs like [Llama 3 405B](/ai/llms-and-agents/llama-3/) (30.84M H100 GPU-hrs, ~$62M–$93M) and GPT-4 (~$78M est.) pushed single-run costs near $100M, while sparse Mixture-of-Experts and FP8 training in DeepSeek-V3 (2.788M H800 GPU-hrs, $5.58M reported at $2/GPU-hr) showed that activating only a fraction of parameters per token dramatically lowers cost per token trained.
+
+## Adding More Models to This Page
+
+Both the scatterplot and comparison table are generated automatically at build time. As new models are added to the site, there are two ways to include them:
+
+1. **Add an entry to `data/training_costs.yaml`:** Best for external or historical models that do not yet have a dedicated article. Add a block with `id`, `name`, `organization`, `year`, `category`, `parameters`, `gpus`, `hardware`, `wall_hours`, `gpu_hours`, `cost_usd`, `tokens`, and an optional `article` path.
+2. **Declare `training_cost:` in a new article's frontmatter:** When writing a new model deep-dive page, include a `training_cost:` map (or `training_costs:` list) in its YAML frontmatter. Hugo automatically merges it into this chart and table and cross-links directly to the new article.
+
+```yaml
+training_cost:
+  id: "example-model-2025"
+  name: "Example Model 100B"
+  organization: "Example Lab"
+  year: 2025
+  category: "Open-Weight LLM"
+  parameters: "100B"
+  gpus: 4096
+  hardware: "NVIDIA H100 80GB"
+  wall_hours: 720
+  cost_usd: 7500000
+  cost_basis: "2.95M H100 GPU-hrs at ~$2.50/GPU-hr cloud equivalent"
+  estimate_type: "cloud-equivalent"
+  tokens: 10000000000000
+```
+
+## Related Articles & Cross-Links
+
+| Topic | Article | Relevance to Training Cost |
+| --- | --- | --- |
+| **Chronology** | [Deep Learning Timeline](/ai/deep-learning/timeline/) | Architectural lineage connecting the models plotted above |
+| **Scaling Theory** | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | Derivations of \( C \approx 6ND \) and Chinchilla compute-optimal allocation |
+| **2012 CNN** | [AlexNet](/ai/deep-learning/alexnet/) | 2 × GTX 580, 5–6 days (~$1K hardware baseline) |
+| **2017 Transformer** | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) | 8 × P100, 12 hrs (Base) / 3.5 days (Big) |
+| **2020 LLM** | [GPT-3](/ai/llms-and-agents/gpt-3/) | 3,640 PF-days on V100s, 300B tokens (~$4.6M est.) |
+| **2024 Frontier** | [Llama 3](/ai/llms-and-agents/llama-3/) | 16,384 × H100, 30.84M GPU-hrs, 15.6T tokens (~$62M–$93M est.) |

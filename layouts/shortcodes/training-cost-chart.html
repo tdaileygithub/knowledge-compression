@@ -1,0 +1,625 @@
+{{- $items := partial "training-costs/collect.html" (dict "site" .Site) -}}
+{{- $id := printf "kc-cost-chart-%d" .Ordinal -}}
+{{- $defaultX := .Get "x" | default "year" -}}
+{{- $defaultY := .Get "y" | default "cost_usd" -}}
+{{- $title := .Get "title" | default "Deep Learning Model Training Cost Scatterplot" -}}
+
+<figure
+  class="kc-cost-chart"
+  id="{{ $id }}"
+  role="group"
+  aria-label="{{ $title }}"
+  data-models="{{ $items | jsonify }}"
+  data-default-x="{{ $defaultX }}"
+  data-default-y="{{ $defaultY }}"
+>
+  <div class="kc-cost-chart__header">
+    <div class="kc-cost-chart__title-group">
+      <div class="kc-cost-chart__title">{{ $title }}</div>
+      <div class="kc-cost-chart__subtitle"></div>
+    </div>
+    <div class="kc-cost-chart__controls">
+      <label class="kc-cost-chart__control">
+        <span>X-Axis</span>
+        <select class="kc-cost-chart__select" data-axis="x" aria-label="Select X-axis metric">
+          <option value="year">Year Trained</option>
+          <option value="tokens">Training Tokens (log)</option>
+          <option value="gpus">GPUs / Accelerators (log)</option>
+          <option value="wall_hours">Wall-Clock Hours (log)</option>
+          <option value="gpu_hours">Cumulative GPU-Hours (log)</option>
+          <option value="cost_usd">Est. Cost USD (log)</option>
+        </select>
+      </label>
+      <label class="kc-cost-chart__control">
+        <span>Y-Axis</span>
+        <select class="kc-cost-chart__select" data-axis="y" aria-label="Select Y-axis metric">
+          <option value="cost_usd">Est. Cost USD (log)</option>
+          <option value="gpu_hours">Cumulative GPU-Hours (log)</option>
+          <option value="wall_hours">Wall-Clock Hours (log)</option>
+          <option value="gpus">GPUs / Accelerators (log)</option>
+          <option value="tokens">Training Tokens (log)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="kc-cost-chart__canvas">
+    <svg class="kc-cost-chart__svg" viewBox="0 0 760 440" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="kc-cost-chart__tooltip" role="tooltip" hidden></div>
+  </div>
+
+  <div class="kc-cost-chart__footer">
+    <div class="kc-cost-chart__legend" role="group" aria-label="Filter by model category"></div>
+    <div class="kc-cost-chart__hint">
+      <span class="kc-cost-chart__ring-sample" aria-hidden="true"></span>
+      <span>Outer ring = site article (click to open) &middot; Size &prop; GPUs</span>
+    </div>
+  </div>
+</figure>
+
+{{- if not (.Page.Scratch.Get "trainingCostChartLoaded") -}}
+  {{- .Page.Scratch.Set "trainingCostChartLoaded" true -}}
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const CATEGORY_COLORS = {
+        "Vision": "#059669",
+        "Sequence / NLP": "#7c3aed",
+        "Open-Weight LLM": "#2563eb",
+        "Proprietary LLM": "#d97706",
+      };
+      const FALLBACK_COLORS = ["#0891b2", "#dc2626", "#db2777", "#64748b"];
+
+      const METRICS = {
+        year: {
+          label: "Year Trained",
+          scale: "linear",
+          fmtTick: (v) => String(Math.round(v)),
+          fmtVal: (v) => String(Math.round(v)),
+        },
+        cost_usd: {
+          label: "Estimated Training Cost (USD, log scale)",
+          scale: "log",
+          fmtTick: (v) => formatMoney(v, true),
+          fmtVal: (v) => formatMoney(v, false),
+        },
+        gpus: {
+          label: "GPUs / Accelerators Used (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatCompact(v),
+          fmtVal: (v) => Math.round(v).toLocaleString("en-US"),
+        },
+        wall_hours: {
+          label: "Wall-Clock Training Hours (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatCompact(v) + "h",
+          fmtVal: (v) => formatHours(v),
+        },
+        gpu_hours: {
+          label: "Cumulative Accelerator-Hours (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatCompact(v),
+          fmtVal: (v) => formatCompact(v) + " GPU-hrs",
+        },
+        tokens: {
+          label: "Training Tokens (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatCompact(v),
+          fmtVal: (v) => formatCompact(v) + " tokens",
+        },
+      };
+
+      function formatCompact(n) {
+        if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+        const abs = Math.abs(n);
+        if (abs >= 1e12) return trimZero((n / 1e12).toFixed(2)) + "T";
+        if (abs >= 1e9) return trimZero((n / 1e9).toFixed(2)) + "B";
+        if (abs >= 1e6) return trimZero((n / 1e6).toFixed(2)) + "M";
+        if (abs >= 1e3) return trimZero((n / 1e3).toFixed(1)) + "K";
+        return trimZero(n.toFixed(1));
+      }
+
+      function trimZero(s) {
+        return s.replace(/\.00$/, "").replace(/(\.\d)0$/, "$1").replace(/\.0$/, "");
+      }
+
+      function formatMoney(n, compactTick) {
+        if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+        if (n >= 1e9) return "$" + trimZero((n / 1e9).toFixed(compactTick ? 0 : 2)) + "B";
+        if (n >= 1e6) return "$" + trimZero((n / 1e6).toFixed(compactTick ? 0 : 2)) + "M";
+        if (n >= 1e3) return "$" + trimZero((n / 1e3).toFixed(compactTick ? 0 : 1)) + "K";
+        return "$" + Math.round(n).toLocaleString("en-US");
+      }
+
+      function formatHours(h) {
+        if (!Number.isFinite(h) || h <= 0) return "—";
+        const base = Math.round(h).toLocaleString("en-US") + " hrs";
+        if (h >= 48) {
+          const days = trimZero((h / 24).toFixed(1));
+          return `${base} (~${days} days)`;
+        }
+        return base;
+      }
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function getCategoryColor(cat, fallbackMap) {
+        if (CATEGORY_COLORS[cat]) return CATEGORY_COLORS[cat];
+        if (!fallbackMap.has(cat)) {
+          fallbackMap.set(cat, FALLBACK_COLORS[fallbackMap.size % FALLBACK_COLORS.length]);
+        }
+        return fallbackMap.get(cat);
+      }
+
+      function computeDomain(values, scale, metricKey) {
+        if (scale === "log") {
+          const logs = values.map((v) => Math.log10(v));
+          const minPow = Math.floor(Math.min(...logs));
+          const maxPow = Math.ceil(Math.max(...logs));
+          const lo = minPow === maxPow ? minPow - 1 : minPow;
+          const hi = minPow === maxPow ? maxPow + 1 : maxPow;
+          const ticks = [];
+          for (let p = lo; p <= hi; p++) ticks.push(Math.pow(10, p));
+          return { min: lo - 0.25, max: hi + 0.25, ticks };
+        }
+        const minV = Math.min(...values);
+        const maxV = Math.max(...values);
+        if (metricKey === "year") {
+          const lo = Math.floor(minV) - 1;
+          const hi = Math.ceil(maxV) + 1;
+          const span = hi - lo;
+          const step = span <= 10 ? 1 : span <= 20 ? 2 : 5;
+          const ticks = [];
+          const start = Math.ceil(lo / step) * step;
+          for (let y = start; y <= hi; y += step) ticks.push(y);
+          return { min: lo, max: hi, ticks };
+        }
+        const pad = (maxV - minV) * 0.1 || 1;
+        return { min: minV - pad, max: maxV + pad, ticks: [minV, (minV + maxV) / 2, maxV] };
+      }
+
+      function initChart(root) {
+        let models;
+        try {
+          models = JSON.parse(root.dataset.models || "[]");
+        } catch (err) {
+          console.error("training-cost-chart JSON parse error:", err);
+          return;
+        }
+        if (!Array.isArray(models) || models.length === 0) return;
+
+        const svg = root.querySelector(".kc-cost-chart__svg");
+        const canvasEl = root.querySelector(".kc-cost-chart__canvas");
+        const tooltipEl = root.querySelector(".kc-cost-chart__tooltip");
+        const subtitleEl = root.querySelector(".kc-cost-chart__subtitle");
+        const legendEl = root.querySelector(".kc-cost-chart__legend");
+        const selectX = root.querySelector('select[data-axis="x"]');
+        const selectY = root.querySelector('select[data-axis="y"]');
+
+        let xKey = root.dataset.defaultX || "year";
+        let yKey = root.dataset.defaultY || "cost_usd";
+        if (METRICS[xKey]) selectX.value = xKey;
+        if (METRICS[yKey]) selectY.value = yKey;
+
+        const fallbackMap = new Map();
+        const categories = [];
+        for (const m of models) {
+          const c = m.category || "LLM";
+          if (!categories.includes(c)) categories.push(c);
+        }
+        const activeCategories = new Set(categories);
+
+        function renderLegend() {
+          legendEl.innerHTML = "";
+          for (const cat of categories) {
+            const color = getCategoryColor(cat, fallbackMap);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "kc-cost-chart__cat-btn" + (activeCategories.has(cat) ? " is-active" : "");
+            btn.setAttribute("aria-pressed", String(activeCategories.has(cat)));
+            const dot = document.createElement("span");
+            dot.className = "kc-cost-chart__cat-dot";
+            dot.style.backgroundColor = color;
+            const label = document.createElement("span");
+            label.textContent = cat;
+            btn.appendChild(dot);
+            btn.appendChild(label);
+            btn.addEventListener("click", () => {
+              if (activeCategories.has(cat)) {
+                if (activeCategories.size > 1) activeCategories.delete(cat);
+              } else {
+                activeCategories.add(cat);
+              }
+              renderLegend();
+              renderPlot();
+            });
+            legendEl.appendChild(btn);
+          }
+        }
+
+        function showTooltip(model, clientX, clientY) {
+          const costStr = formatMoney(model.cost_usd, false);
+          const rangeStr =
+            model.cost_low_usd && model.cost_high_usd && model.cost_low_usd !== model.cost_high_usd
+              ? ` (${formatMoney(model.cost_low_usd, false)}–${formatMoney(model.cost_high_usd, false)})`
+              : "";
+          const tokensStr =
+            model.tokens !== null && model.tokens !== undefined && Number(model.tokens) > 0
+              ? formatCompact(Number(model.tokens)) + " tokens"
+              : model.dataset || "N/A (non-token)";
+          const gpuStr =
+            Number(model.gpus) > 0
+              ? `${Math.round(Number(model.gpus)).toLocaleString("en-US")} × ${model.hardware || "GPUs"}`
+              : model.hardware || "—";
+
+          tooltipEl.innerHTML = "";
+
+          const head = document.createElement("div");
+          head.className = "kc-cost-chart__tt-head";
+          const nameEl = document.createElement("strong");
+          nameEl.textContent = model.name;
+          const metaEl = document.createElement("span");
+          metaEl.textContent = `${model.organization ? model.organization + " · " : ""}${model.year}`;
+          head.appendChild(nameEl);
+          head.appendChild(metaEl);
+          tooltipEl.appendChild(head);
+
+          const grid = document.createElement("dl");
+          grid.className = "kc-cost-chart__tt-grid";
+          const rows = [
+            ["Est. Cost", costStr + rangeStr],
+            ["Parameters", model.parameters || "—"],
+            ["Hardware", gpuStr],
+            ["Wall Hours", formatHours(Number(model.wall_hours))],
+            ["GPU-Hours", Number(model.gpu_hours) > 0 ? formatCompact(Number(model.gpu_hours)) : "—"],
+            ["Tokens / Data", tokensStr],
+          ];
+          for (const [k, v] of rows) {
+            const dt = document.createElement("dt");
+            dt.textContent = k;
+            const dd = document.createElement("dd");
+            dd.textContent = v;
+            grid.appendChild(dt);
+            grid.appendChild(dd);
+          }
+          tooltipEl.appendChild(grid);
+
+          if (model.cost_basis) {
+            const basis = document.createElement("div");
+            basis.className = "kc-cost-chart__tt-basis";
+            basis.textContent = model.cost_basis;
+            tooltipEl.appendChild(basis);
+          }
+
+          const cta = document.createElement("div");
+          cta.className = "kc-cost-chart__tt-cta";
+          cta.textContent = model.has_article && model.permalink
+            ? "Click point to open deep-dive article →"
+            : "Click point to jump to table row ↓";
+          tooltipEl.appendChild(cta);
+
+          tooltipEl.hidden = false;
+
+          const cRect = canvasEl.getBoundingClientRect();
+          const tRect = tooltipEl.getBoundingClientRect();
+          let left = clientX - cRect.left + 14;
+          let top = clientY - cRect.top - 12;
+          if (left + tRect.width > cRect.width - 8) {
+            left = clientX - cRect.left - tRect.width - 14;
+          }
+          if (left < 8) left = 8;
+          if (top + tRect.height > cRect.height - 8) {
+            top = cRect.height - tRect.height - 8;
+          }
+          if (top < 8) top = 8;
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${top}px`;
+        }
+
+        function hideTooltip() {
+          tooltipEl.hidden = true;
+        }
+
+        function activateModel(model) {
+          if (model.has_article && model.permalink) {
+            window.location.href = model.permalink;
+            return;
+          }
+          const row = document.getElementById("model-" + model.id);
+          if (row) {
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            row.classList.remove("kc-cost-table__row--highlight");
+            void row.offsetWidth;
+            row.classList.add("kc-cost-table__row--highlight");
+          }
+        }
+
+        function renderPlot() {
+          const xMeta = METRICS[xKey];
+          const yMeta = METRICS[yKey];
+
+          const categoryFiltered = models.filter((m) => activeCategories.has(m.category || "LLM"));
+          const visible = [];
+          let hiddenMissing = 0;
+
+          for (const m of categoryFiltered) {
+            const xv = m[xKey] === null || m[xKey] === undefined ? NaN : Number(m[xKey]);
+            const yv = m[yKey] === null || m[yKey] === undefined ? NaN : Number(m[yKey]);
+            const xValid = Number.isFinite(xv) && (xMeta.scale !== "log" || xv > 0);
+            const yValid = Number.isFinite(yv) && (yMeta.scale !== "log" || yv > 0);
+            if (xValid && yValid) {
+              visible.push({ model: m, xv, yv });
+            } else {
+              hiddenMissing++;
+            }
+          }
+
+          const noteParts = [`Showing ${visible.length} of ${models.length} models`];
+          if (hiddenMissing > 0) {
+            noteParts.push(`${hiddenMissing} omitted (no ${xKey === "tokens" || yKey === "tokens" ? "token" : "metric"} count)`);
+          }
+          subtitleEl.textContent = noteParts.join(" · ");
+
+          const W = 760;
+          const H = 440;
+          const pad = { top: 22, right: 32, bottom: 52, left: 72 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          svg.innerHTML = "";
+
+          if (visible.length === 0) {
+            svg.appendChild(
+              el(
+                "text",
+                { x: W / 2, y: H / 2, "text-anchor": "middle", class: "kc-cost-chart__empty" },
+                "No models have data for both selected axes."
+              )
+            );
+            return;
+          }
+
+          const xDom = computeDomain(visible.map((d) => d.xv), xMeta.scale, xKey);
+          const yDom = computeDomain(visible.map((d) => d.yv), yMeta.scale, yKey);
+
+          const mapX = (v) => {
+            const tv = xMeta.scale === "log" ? Math.log10(v) : v;
+            return pad.left + ((tv - xDom.min) / (xDom.max - xDom.min)) * plotW;
+          };
+          const mapY = (v) => {
+            const tv = yMeta.scale === "log" ? Math.log10(v) : v;
+            return pad.top + ((yDom.max - tv) / (yDom.max - yDom.min)) * plotH;
+          };
+
+          // Frame
+          svg.appendChild(
+            el("rect", {
+              x: pad.left,
+              y: pad.top,
+              width: plotW,
+              height: plotH,
+              class: "kc-cost-chart__frame",
+            })
+          );
+
+          // Grid & ticks
+          const grid = el("g", { class: "kc-cost-chart__grid" });
+          for (const tx of xDom.ticks) {
+            const px = mapX(tx);
+            if (px < pad.left - 1 || px > pad.left + plotW + 1) continue;
+            grid.appendChild(el("line", { x1: px, y1: pad.top, x2: px, y2: pad.top + plotH }));
+            svg.appendChild(
+              el(
+                "text",
+                { x: px, y: pad.top + plotH + 18, "text-anchor": "middle", class: "kc-cost-chart__tick" },
+                xMeta.fmtTick(tx)
+              )
+            );
+          }
+          for (const ty of yDom.ticks) {
+            const py = mapY(ty);
+            if (py < pad.top - 1 || py > pad.top + plotH + 1) continue;
+            grid.appendChild(el("line", { x1: pad.left, y1: py, x2: pad.left + plotW, y2: py }));
+            svg.appendChild(
+              el(
+                "text",
+                { x: pad.left - 10, y: py + 4, "text-anchor": "end", class: "kc-cost-chart__tick" },
+                yMeta.fmtTick(ty)
+              )
+            );
+          }
+          svg.appendChild(grid);
+
+          // Axis labels
+          svg.appendChild(
+            el(
+              "text",
+              { x: pad.left + plotW / 2, y: H - 12, "text-anchor": "middle", class: "kc-cost-chart__axis-label" },
+              xMeta.label
+            )
+          );
+          const midY = pad.top + plotH / 2;
+          svg.appendChild(
+            el(
+              "text",
+              {
+                x: 18,
+                y: midY,
+                "text-anchor": "middle",
+                transform: `rotate(-90 18 ${midY})`,
+                class: "kc-cost-chart__axis-label",
+              },
+              yMeta.label
+            )
+          );
+
+          // Compute marker radii
+          const useGpuSize = xKey !== "gpus" && yKey !== "gpus";
+          const radiusFor = (m) => {
+            if (!useGpuSize) return 6.5;
+            const g = Number(m.gpus);
+            if (!Number.isFinite(g) || g <= 0) return 6;
+            const logG = Math.log10(Math.max(1, g));
+            return Math.max(5.5, Math.min(12.5, 4.8 + logG * 1.55));
+          };
+
+          // Place points and non-overlapping labels
+          const pointsLayer = el("g", { class: "kc-cost-chart__points" });
+          const labelsLayer = el("g", { class: "kc-cost-chart__labels" });
+          const placedBoxes = [];
+
+          const plotted = visible.map((d) => ({
+            ...d,
+            px: mapX(d.xv),
+            py: mapY(d.yv),
+            r: radiusFor(d.model),
+            color: getCategoryColor(d.model.category || "LLM", fallbackMap),
+          }));
+
+          // Reserve point circles as obstacles so labels avoid sitting on top of dots
+          for (const p of plotted) {
+            placedBoxes.push({ x1: p.px - p.r - 2, y1: p.py - p.r - 2, x2: p.px + p.r + 2, y2: p.py + p.r + 2 });
+          }
+
+          function overlaps(box) {
+            if (box.x1 < pad.left + 2 || box.x2 > pad.left + plotW - 2 || box.y1 < pad.top + 2 || box.y2 > pad.top + plotH - 2) {
+              return true;
+            }
+            for (const b of placedBoxes) {
+              if (box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1) return true;
+            }
+            return false;
+          }
+
+          for (const p of plotted) {
+            const g = el("g", {
+              class: "kc-cost-chart__point" + (p.model.has_article ? " is-linked" : ""),
+              tabindex: "0",
+              role: "button",
+              "aria-label": `${p.model.name} (${p.model.year}): ${formatMoney(p.model.cost_usd, false)}`,
+            });
+
+            if (p.model.has_article) {
+              g.appendChild(
+                el("circle", {
+                  cx: p.px,
+                  cy: p.py,
+                  r: p.r + 3.5,
+                  fill: "none",
+                  stroke: p.color,
+                  "stroke-width": 1.5,
+                  opacity: 0.75,
+                  class: "kc-cost-chart__halo",
+                })
+              );
+            }
+
+            g.appendChild(
+              el("circle", {
+                cx: p.px,
+                cy: p.py,
+                r: p.r,
+                fill: p.color,
+                "fill-opacity": 0.86,
+                stroke: "var(--bs-body-bg, #ffffff)",
+                "stroke-width": 1.6,
+              })
+            );
+
+            g.addEventListener("mousemove", (evt) => showTooltip(p.model, evt.clientX, evt.clientY));
+            g.addEventListener("mouseleave", hideTooltip);
+            g.addEventListener("focus", () => {
+              const rect = svg.getBoundingClientRect();
+              const cx = rect.left + (p.px / W) * rect.width;
+              const cy = rect.top + (p.py / H) * rect.height;
+              showTooltip(p.model, cx, cy);
+            });
+            g.addEventListener("blur", hideTooltip);
+            g.addEventListener("click", () => activateModel(p.model));
+            g.addEventListener("keydown", (evt) => {
+              if (evt.key === "Enter" || evt.key === " ") {
+                evt.preventDefault();
+                activateModel(p.model);
+              }
+            });
+
+            pointsLayer.appendChild(g);
+
+            // Greedy label placement around the point
+            const textW = p.model.name.length * 6.2 + 4;
+            const textH = 13;
+            const gap = p.r + (p.model.has_article ? 6 : 4);
+            const candidates = [
+              { x: p.px + gap, y: p.py + 4, anchor: "start", box: { x1: p.px + gap, y1: p.py - 8, x2: p.px + gap + textW, y2: p.py + 5 } },
+              { x: p.px - gap, y: p.py + 4, anchor: "end", box: { x1: p.px - gap - textW, y1: p.py - 8, x2: p.px - gap, y2: p.py + 5 } },
+              { x: p.px, y: p.py - gap - 2, anchor: "middle", box: { x1: p.px - textW / 2, y1: p.py - gap - textH, x2: p.px + textW / 2, y2: p.py - gap } },
+              { x: p.px, y: p.py + gap + 11, anchor: "middle", box: { x1: p.px - textW / 2, y1: p.py + gap, x2: p.px + textW / 2, y2: p.py + gap + textH } },
+              { x: p.px + gap, y: p.py - gap, anchor: "start", box: { x1: p.px + gap, y1: p.py - gap - textH, x2: p.px + gap + textW, y2: p.py - gap } },
+              { x: p.px - gap, y: p.py - gap, anchor: "end", box: { x1: p.px - gap - textW, y1: p.py - gap - textH, x2: p.px - gap, y2: p.py - gap } },
+              { x: p.px + gap, y: p.py + gap + 10, anchor: "start", box: { x1: p.px + gap, y1: p.py + gap, x2: p.px + gap + textW, y2: p.py + gap + textH } },
+              { x: p.px - gap, y: p.py + gap + 10, anchor: "end", box: { x1: p.px - gap - textW, y1: p.py + gap, x2: p.px - gap, y2: p.py + gap + textH } },
+            ];
+
+            let chosen = candidates[0];
+            for (const c of candidates) {
+              if (!overlaps(c.box)) {
+                chosen = c;
+                break;
+              }
+            }
+            placedBoxes.push(chosen.box);
+            labelsLayer.appendChild(
+              el(
+                "text",
+                {
+                  x: chosen.x,
+                  y: chosen.y,
+                  "text-anchor": chosen.anchor,
+                  class: "kc-cost-chart__point-label",
+                },
+                p.model.name
+              )
+            );
+          }
+
+          svg.appendChild(labelsLayer);
+          svg.appendChild(pointsLayer);
+        }
+
+        selectX.addEventListener("change", () => {
+          xKey = selectX.value;
+          hideTooltip();
+          renderPlot();
+        });
+        selectY.addEventListener("change", () => {
+          yKey = selectY.value;
+          hideTooltip();
+          renderPlot();
+        });
+
+        renderLegend();
+        renderPlot();
+      }
+
+      function boot() {
+        document.querySelectorAll(".kc-cost-chart").forEach(initChart);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+{{- end -}}

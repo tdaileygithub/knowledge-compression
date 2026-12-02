@@ -1,0 +1,256 @@
+# Deep Learning Model Training Costs Dataset
+#
+# To add a new model to the Cost of Training scatterplot and comparison table:
+#   Option 1: Append an entry under `models:` below.
+#   Option 2: Add a `training_cost:` (or `training_costs:` list) block to any
+#             article's YAML frontmatter; it will merge automatically by `id`
+#             and auto-link to that article.
+#
+# Field reference:
+#   id:            Unique slug (e.g. "llama-3-405b-2024")
+#   name:          Display name shown on chart labels and table
+#   organization:  Lab or institution
+#   year:          Integer year the model was trained / released
+#   date:          Optional YYYY-MM for finer chronological sorting
+#   category:      "Vision" | "Sequence / NLP" | "Open-Weight LLM" | "Proprietary LLM"
+#   parameters:    Human-readable parameter count (e.g. "405B", "671B (37B active)")
+#   gpus:          Number of GPUs or TPU chips used in the primary training run
+#   hardware:      Accelerator model (e.g. "NVIDIA H100 80GB", "Google TPU v4")
+#   wall_hours:    Wall-clock training hours (derived from gpu_hours / gpus if omitted)
+#   gpu_hours:     Cumulative accelerator-hours (derived from gpus * wall_hours if omitted)
+#   cost_usd:      Point estimate of final-run training cost in USD (used for plotting)
+#   cost_low_usd:  Optional lower bound of cost estimate in USD
+#   cost_high_usd: Optional upper bound of cost estimate in USD
+#   cost_basis:    Short explanation of pricing / estimation assumptions
+#   estimate_type: "reported" | "cloud-equivalent" | "hardware-equivalent" | "industry-estimate"
+#   tokens:        Number of training tokens (integer/float, or null for non-token vision models)
+#   dataset:       Optional dataset note (especially useful when tokens is null)
+#   article:       Optional internal site path (e.g. "/ai/llms-and-agents/llama-3/")
+#   source:        Primary paper or report citation
+
+models:
+  - id: "alexnet-2012"
+    name: "AlexNet"
+    organization: "University of Toronto"
+    year: 2012
+    date: "2012-12"
+    category: "Vision"
+    parameters: "60M"
+    gpus: 2
+    hardware: "NVIDIA GTX 580 3GB"
+    wall_hours: 132
+    gpu_hours: 264
+    cost_usd: 1000
+    cost_low_usd: 800
+    cost_high_usd: 1200
+    cost_basis: "2x consumer GTX 580 retail hardware (~$1K) + electricity over 5-6 days"
+    estimate_type: "hardware-equivalent"
+    tokens: null
+    dataset: "ImageNet (1.2M images)"
+    article: "/ai/deep-learning/alexnet/"
+    source: "Krizhevsky, Sutskever & Hinton (NIPS 2012)"
+
+  - id: "transformer-base-2017"
+    name: "Transformer (Base)"
+    organization: "Google Brain"
+    year: 2017
+    date: "2017-06"
+    category: "Sequence / NLP"
+    parameters: "65M"
+    gpus: 8
+    hardware: "NVIDIA P100"
+    wall_hours: 12
+    gpu_hours: 96
+    cost_usd: 200
+    cost_low_usd: 150
+    cost_high_usd: 300
+    cost_basis: "96 P100 GPU-hrs at ~$1.50-$2.50/GPU-hr cloud equivalent"
+    estimate_type: "cloud-equivalent"
+    tokens: 5000000000
+    dataset: "WMT 2014 EN-DE (~100K steps x 50K tokens)"
+    article: "/ai/deep-learning/attention-is-all-you-need/"
+    source: "Vaswani et al. (NeurIPS 2017)"
+
+  - id: "transformer-big-2017"
+    name: "Transformer (Big)"
+    organization: "Google Brain"
+    year: 2017
+    date: "2017-06"
+    category: "Sequence / NLP"
+    parameters: "213M"
+    gpus: 8
+    hardware: "NVIDIA P100"
+    wall_hours: 84
+    gpu_hours: 672
+    cost_usd: 1500
+    cost_low_usd: 1000
+    cost_high_usd: 2000
+    cost_basis: "672 P100 GPU-hrs (3.5 days) at ~$1.50-$2.50/GPU-hr cloud equivalent"
+    estimate_type: "cloud-equivalent"
+    tokens: 15000000000
+    dataset: "WMT 2014 EN-FR (~300K steps x 50K tokens)"
+    article: "/ai/deep-learning/attention-is-all-you-need/"
+    source: "Vaswani et al. (NeurIPS 2017)"
+
+  - id: "bert-large-2018"
+    name: "BERT-Large"
+    organization: "Google AI"
+    year: 2018
+    date: "2018-10"
+    category: "Sequence / NLP"
+    parameters: "340M"
+    gpus: 64
+    hardware: "Google TPU v3 chips (16 pods)"
+    wall_hours: 96
+    gpu_hours: 6144
+    cost_usd: 7000
+    cost_low_usd: 5000
+    cost_high_usd: 10000
+    cost_basis: "16 Cloud TPU v3 pods for 4 days at public Cloud TPU rates"
+    estimate_type: "cloud-equivalent"
+    tokens: 137000000000
+    dataset: "BooksCorpus + Wikipedia (3.3B words, ~137B tokens seen)"
+    source: "Devlin et al. (NAACL 2019 / arXiv:1810.04805)"
+
+  - id: "gpt-3-175b-2020"
+    name: "GPT-3 175B"
+    organization: "OpenAI"
+    year: 2020
+    date: "2020-05"
+    category: "Proprietary LLM"
+    parameters: "175B"
+    gpus: 10000
+    hardware: "NVIDIA V100 (est.)"
+    wall_hours: 355
+    gpu_hours: 3550000
+    cost_usd: 4600000
+    cost_low_usd: 4000000
+    cost_high_usd: 12000000
+    cost_basis: "3,640 PF-days (~3.55M V100 GPU-hrs) at ~$1.30-$3.00/GPU-hr cloud equivalent"
+    estimate_type: "cloud-equivalent"
+    tokens: 300000000000
+    dataset: "Filtered Common Crawl, WebText2, Books, Wikipedia (300B tokens)"
+    article: "/ai/llms-and-agents/gpt-3/"
+    source: "Brown et al. (NeurIPS 2020); Lambda Labs cost estimate"
+
+  - id: "chinchilla-70b-2022"
+    name: "Chinchilla 70B"
+    organization: "DeepMind"
+    year: 2022
+    date: "2022-03"
+    category: "Proprietary LLM"
+    parameters: "70B"
+    gpus: 1024
+    hardware: "Google TPU v4 (est.)"
+    wall_hours: 1200
+    gpu_hours: 1228800
+    cost_usd: 2100000
+    cost_low_usd: 1800000
+    cost_high_usd: 3000000
+    cost_basis: "~5.76e23 FLOPs compute-optimal run (~1.23M TPU v4 chip-hrs est.)"
+    estimate_type: "cloud-equivalent"
+    tokens: 1400000000000
+    dataset: "MassiveText (1.4T tokens)"
+    article: "/ai/foundations/scaling-laws-and-statistical-mechanics/"
+    source: "Hoffmann et al. (2022, arXiv:2203.15556)"
+
+  - id: "palm-540b-2022"
+    name: "PaLM 540B"
+    organization: "Google Research"
+    year: 2022
+    date: "2022-04"
+    category: "Proprietary LLM"
+    parameters: "540B"
+    gpus: 6144
+    hardware: "Google TPU v4 chips"
+    wall_hours: 1200
+    gpu_hours: 7372800
+    cost_usd: 9000000
+    cost_low_usd: 8000000
+    cost_high_usd: 12000000
+    cost_basis: "6,144 TPU v4 chips for ~50 days (~7.4M chip-hrs) at cloud TPU rates"
+    estimate_type: "cloud-equivalent"
+    tokens: 780000000000
+    dataset: "780B tokens (social media, web, books, code, Wikipedia)"
+    source: "Chowdhery et al. (2022, arXiv:2204.02311)"
+
+  - id: "llama-2-70b-2023"
+    name: "Llama 2 70B"
+    organization: "Meta AI"
+    year: 2023
+    date: "2023-07"
+    category: "Open-Weight LLM"
+    parameters: "70B"
+    gpus: 2000
+    hardware: "NVIDIA A100 80GB"
+    wall_hours: 860
+    gpu_hours: 1720320
+    cost_usd: 3900000
+    cost_low_usd: 3000000
+    cost_high_usd: 4500000
+    cost_basis: "1.72M reported A100 GPU-hrs at ~$2.00-$2.50/GPU-hr cloud equivalent"
+    estimate_type: "cloud-equivalent"
+    tokens: 2000000000000
+    dataset: "Publicly available online data (2.0T tokens)"
+    source: "Touvron et al. (Meta, 2023, arXiv:2307.09288)"
+
+  - id: "gpt-4-2023"
+    name: "GPT-4"
+    organization: "OpenAI"
+    year: 2023
+    date: "2023-03"
+    category: "Proprietary LLM"
+    parameters: "~1.8T MoE (est.)"
+    gpus: 25000
+    hardware: "NVIDIA A100 (est.)"
+    wall_hours: 2280
+    gpu_hours: 57000000
+    cost_usd: 78000000
+    cost_low_usd: 63000000
+    cost_high_usd: 100000000
+    cost_basis: "Industry estimate (~25K A100s for ~90-100 days; Stanford HAI AI Index ~$78M)"
+    estimate_type: "industry-estimate"
+    tokens: 13000000000000
+    dataset: "~13T tokens (widely cited industry estimate)"
+    source: "Stanford HAI AI Index (2024); SemiAnalysis industry estimates"
+
+  - id: "llama-3-405b-2024"
+    name: "Llama 3 405B"
+    organization: "Meta AI"
+    year: 2024
+    date: "2024-07"
+    category: "Open-Weight LLM"
+    parameters: "405B"
+    gpus: 16384
+    hardware: "NVIDIA H100 80GB"
+    wall_hours: 1882
+    gpu_hours: 30840000
+    cost_usd: 77500000
+    cost_low_usd: 62000000
+    cost_high_usd: 93000000
+    cost_basis: "30.84M reported H100 GPU-hrs at $2.00-$3.00/GPU-hr cloud equivalent"
+    estimate_type: "cloud-equivalent"
+    tokens: 15600000000000
+    dataset: "15.6T multilingual, code & web tokens"
+    article: "/ai/llms-and-agents/llama-3/"
+    source: "Meta AI (2024, arXiv:2407.21783)"
+
+  - id: "deepseek-v3-2024"
+    name: "DeepSeek-V3"
+    organization: "DeepSeek"
+    year: 2024
+    date: "2024-12"
+    category: "Open-Weight LLM"
+    parameters: "671B MoE (37B active)"
+    gpus: 2048
+    hardware: "NVIDIA H800"
+    wall_hours: 1361
+    gpu_hours: 2788000
+    cost_usd: 5576000
+    cost_low_usd: 5576000
+    cost_high_usd: 5576000
+    cost_basis: "2.788M reported H800 GPU-hrs priced at $2.00/GPU-hr in official paper"
+    estimate_type: "reported"
+    tokens: 14800000000000
+    dataset: "14.8T tokens (FP8 mixed-precision pre-training + context extension)"
+    source: "DeepSeek-AI (2024, arXiv:2412.19437)"

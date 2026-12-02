@@ -1,0 +1,181 @@
+{{- $items := partial "training-costs/collect.html" (dict "site" .Site) -}}
+{{- $id := printf "kc-cost-table-%d" .Ordinal -}}
+
+<div class="kc-cost-table-wrap" id="{{ $id }}">
+  {{- if eq (len $items) 0 -}}
+    <p class="text-body-secondary">No training cost entries found.</p>
+  {{- else -}}
+    <div class="table-responsive">
+      <table class="kc-cost-table">
+        <thead>
+          <tr>
+            <th scope="col" data-sort-col="0" data-sort-type="text" tabindex="0">Model</th>
+            <th scope="col" data-sort-col="1" data-sort-type="num" tabindex="0" class="is-num">Year</th>
+            <th scope="col" data-sort-col="2" data-sort-type="text">Params</th>
+            <th scope="col" data-sort-col="3" data-sort-type="num" tabindex="0" class="is-num">GPUs / Hardware</th>
+            <th scope="col" data-sort-col="4" data-sort-type="num" tabindex="0" class="is-num">Wall Hours</th>
+            <th scope="col" data-sort-col="5" data-sort-type="num" tabindex="0" class="is-num">GPU-Hours</th>
+            <th scope="col" data-sort-col="6" data-sort-type="num" tabindex="0" class="is-num">Tokens</th>
+            <th scope="col" data-sort-col="7" data-sort-type="num" tabindex="0" class="is-num">Est. Cost (USD)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{- range $items -}}
+            {{- /* Format GPU-hours compactly */ -}}
+            {{- $gh := .gpu_hours -}}
+            {{- $ghFmt := "—" -}}
+            {{- if ge $gh 1000000.0 -}}
+              {{- $ghFmt = printf "%.2fM" (div $gh 1000000.0) -}}
+            {{- else if ge $gh 1000.0 -}}
+              {{- $ghFmt = printf "%.1fK" (div $gh 1000.0) -}}
+            {{- else if gt $gh 0.0 -}}
+              {{- $ghFmt = printf "%.0f" $gh -}}
+            {{- end -}}
+
+            {{- /* Format Tokens compactly */ -}}
+            {{- $tokSort := -1.0 -}}
+            {{- $tokFmt := "—" -}}
+            {{- if ne .tokens nil -}}
+              {{- $tokVal := float .tokens -}}
+              {{- if gt $tokVal 0.0 -}}
+                {{- $tokSort = $tokVal -}}
+                {{- if ge $tokVal 1000000000000.0 -}}
+                  {{- $tokFmt = printf "%.2fT" (div $tokVal 1000000000000.0) -}}
+                {{- else if ge $tokVal 1000000000.0 -}}
+                  {{- $tokFmt = printf "%.1fB" (div $tokVal 1000000000.0) -}}
+                {{- else if ge $tokVal 1000000.0 -}}
+                  {{- $tokFmt = printf "%.1fM" (div $tokVal 1000000.0) -}}
+                {{- else -}}
+                  {{- $tokFmt = printf "%.0f" $tokVal -}}
+                {{- end -}}
+              {{- end -}}
+            {{- else if .dataset -}}
+              {{- $tokFmt = "N/A (Vision)" -}}
+            {{- end -}}
+
+            {{- /* Format Cost compactly */ -}}
+            {{- $c := .cost_usd -}}
+            {{- $cFmt := "—" -}}
+            {{- if ge $c 1000000000.0 -}}
+              {{- $cFmt = printf "$%.2fB" (div $c 1000000000.0) -}}
+            {{- else if ge $c 1000000.0 -}}
+              {{- $cFmt = printf "$%.2fM" (div $c 1000000.0) -}}
+            {{- else if ge $c 1000.0 -}}
+              {{- $cFmt = printf "$%.1fK" (div $c 1000.0) -}}
+            {{- else if gt $c 0.0 -}}
+              {{- $cFmt = printf "$%.0f" $c -}}
+            {{- end -}}
+
+            <tr id="model-{{ .id }}">
+              <td data-sort="{{ .name | lower }}">
+                <div class="kc-cost-table__model">
+                  {{- if and .has_article .permalink -}}
+                    <a href="{{ .permalink }}">{{ .name }}</a>
+                    <span class="kc-cost-table__badge">Deep Dive</span>
+                  {{- else -}}
+                    <span>{{ .name }}</span>
+                  {{- end -}}
+                </div>
+                {{- if .organization -}}
+                  <div class="kc-cost-table__sub">{{ .organization }} &middot; {{ .category }}</div>
+                {{- end -}}
+              </td>
+              <td class="is-num" data-sort="{{ .year }}">{{ .year }}</td>
+              <td data-sort="{{ .parameters }}">{{ .parameters }}</td>
+              <td class="is-num" data-sort="{{ printf "%.0f" .gpus }}">
+                <div>{{ if gt .gpus 0.0 }}{{ lang.FormatNumber 0 .gpus }}{{ else }}—{{ end }}</div>
+                {{- with .hardware }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.1f" .wall_hours }}">
+                {{- if gt .wall_hours 0.0 -}}
+                  <div>{{ lang.FormatNumber 0 .wall_hours }} h</div>
+                  {{- if ge .wall_hours 48.0 -}}
+                    <div class="kc-cost-table__sub">~{{ printf "%.0f" (div .wall_hours 24.0) }} d</div>
+                  {{- end -}}
+                {{- else -}}
+                  —
+                {{- end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.0f" .gpu_hours }}">{{ $ghFmt }}</td>
+              <td class="is-num" data-sort="{{ printf "%.0f" $tokSort }}">
+                <div>{{ $tokFmt }}</div>
+                {{- if and (eq .tokens nil) .dataset -}}
+                  <div class="kc-cost-table__sub">{{ .dataset }}</div>
+                {{- end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.0f" .cost_usd }}">
+                <div class="kc-cost-table__cost">{{ $cFmt }}</div>
+                {{- with .estimate_type }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+            </tr>
+          {{- end -}}
+        </tbody>
+      </table>
+    </div>
+    <p class="kc-cost-table__caption">Click any column header to sort. All dollar figures reflect final-run compute estimates unless noted otherwise.</p>
+  {{- end -}}
+</div>
+
+{{- if not (.Page.Scratch.Get "trainingCostTableLoaded") -}}
+  {{- .Page.Scratch.Set "trainingCostTableLoaded" true -}}
+  <script>
+    (() => {
+      function initTable(wrap) {
+        const table = wrap.querySelector("table.kc-cost-table");
+        if (!table) return;
+        const headers = table.querySelectorAll("thead th[data-sort-col]");
+        const tbody = table.querySelector("tbody");
+        let activeCol = -1;
+        let asc = true;
+
+        function sortBy(th) {
+          const col = Number(th.dataset.sortCol);
+          const type = th.dataset.sortType || "text";
+          if (activeCol === col) {
+            asc = !asc;
+          } else {
+            activeCol = col;
+            asc = type === "text";
+          }
+
+          headers.forEach((h) => h.removeAttribute("aria-sort"));
+          th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          rows.sort((a, b) => {
+            const av = a.children[col]?.dataset.sort ?? "";
+            const bv = b.children[col]?.dataset.sort ?? "";
+            if (type === "num") {
+              const an = Number(av);
+              const bn = Number(bv);
+              if (an === bn) return 0;
+              return asc ? an - bn : bn - an;
+            }
+            return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+          });
+          rows.forEach((r) => tbody.appendChild(r));
+        }
+
+        headers.forEach((th) => {
+          th.addEventListener("click", () => sortBy(th));
+          th.addEventListener("keydown", (evt) => {
+            if (evt.key === "Enter" || evt.key === " ") {
+              evt.preventDefault();
+              sortBy(th);
+            }
+          });
+        });
+      }
+
+      function boot() {
+        document.querySelectorAll(".kc-cost-table-wrap").forEach(initTable);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+{{- end -}}
