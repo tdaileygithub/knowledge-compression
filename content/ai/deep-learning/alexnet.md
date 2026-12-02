@@ -54,80 +54,238 @@ In their epilogue, Krizhevsky, Sutskever, and Hinton explicitly credit **Fei-Fei
 
 ## CNN Architecture
 
-AlexNet has **8 learned layers with weights**: 5 convolutional layers followed by 3 fully connected layers and a 1,000-way softmax output. Because a single GTX 580 only had 3 GB of VRAM, the network is split across **two GPUs** that communicate only at specific layers (`Conv2 → Conv3` and the fully connected layers):
+AlexNet has **8 learned layers with weights**: 5 convolutional layers followed by 3 fully connected layers and a 1,000-way softmax output. Because a single GTX 580 only had 3 GB of VRAM, the network is split across **two GPUs** that communicate only at specific layers (`Conv2 → Conv3` and the fully connected layers).
 
-```mermaid
-flowchart LR
-    IN["Input<br/>224x224x3"]
+### Layer-by-Layer Architecture & Specification
 
-    subgraph GPU1["GPU 1 (Color-Agnostic Kernels)"]
-        direction LR
-        C1A["Conv1<br/>48x(11x11x3), s=4<br/>55x55x48<br/>ReLU + LRN + Pool"]
-        C2A["Conv2<br/>128x(5x5x48), p=2<br/>27x27x128<br/>ReLU + LRN + Pool"]
-        C3A["Conv3<br/>192x(3x3x256), p=1<br/>13x13x192<br/>ReLU"]
-        C4A["Conv4<br/>192x(3x3x192), p=1<br/>13x13x192<br/>ReLU"]
-        C5A["Conv5<br/>128x(3x3x192), p=1<br/>13x13x128<br/>ReLU + Pool"]
-        FC6A["FC6 (Dense)<br/>2048<br/>ReLU + Dropout"]
-        FC7A["FC7 (Dense)<br/>2048<br/>ReLU + Dropout"]
-    end
+Hover, click, or use the `←` / `→` keys on any stage below to inspect kernel dimensions, tensor shapes, GPU partitioning, post-activation operations, and parameter counts—or toggle **All Stages** to view every layer side-by-side:
 
-    subgraph GPU2["GPU 2 (Color-Specific Kernels)"]
-        direction LR
-        C1B["Conv1<br/>48x(11x11x3), s=4<br/>55x55x48<br/>ReLU + LRN + Pool"]
-        C2B["Conv2<br/>128x(5x5x48), p=2<br/>27x27x128<br/>ReLU + LRN + Pool"]
-        C3B["Conv3<br/>192x(3x3x256), p=1<br/>13x13x192<br/>ReLU"]
-        C4B["Conv4<br/>192x(3x3x192), p=1<br/>13x13x192<br/>ReLU"]
-        C5B["Conv5<br/>128x(3x3x192), p=1<br/>13x13x128<br/>ReLU + Pool"]
-        FC6B["FC6 (Dense)<br/>2048<br/>ReLU + Dropout"]
-        FC7B["FC7 (Dense)<br/>2048<br/>ReLU + Dropout"]
-    end
-
-    OUT["FC8 Output<br/>1000-way Softmax"]
-
-    IN --> C1A
-    IN --> C1B
-
-    C1A --> C2A
-    C1B --> C2B
-
-    C2A --> C3A
-    C2A -.->|"cross-GPU"| C3B
-    C2B --> C3B
-    C2B -.->|"cross-GPU"| C3A
-
-    C3A --> C4A
-    C3B --> C4B
-
-    C4A --> C5A
-    C4B --> C5B
-
-    C5A --> FC6A
-    C5A -.->|"cross-GPU"| FC6B
-    C5B --> FC6B
-    C5B -.->|"cross-GPU"| FC6A
-
-    FC6A --> FC7A
-    FC6A -.->|"cross-GPU"| FC7B
-    FC6B --> FC7B
-    FC6B -.->|"cross-GPU"| FC7A
-
-    FC7A --> OUT
-    FC7B --> OUT
+```cnn-diagram
+{
+  "title": "AlexNet Layer-by-Layer Architecture (2 × NVIDIA GTX 580)",
+  "subtitle": "8 learned layers · ~650K neurons · ~61M parameters (96.2% in FC6–FC8)",
+  "gpus": 2,
+  "lanes": [
+    { "label": "GPU 1", "note": "Color-agnostic kernels" },
+    { "label": "GPU 2", "note": "Color-specific kernels" }
+  ],
+  "layers": [
+    {
+      "id": "input",
+      "name": "Input",
+      "kind": "input",
+      "kindLabel": "Input",
+      "role": "Mean-centered RGB image patch",
+      "kernel": "RGB crop (224 × 224 × 3)",
+      "shape": "224 × 224 × 3",
+      "shortShape": "224²×3",
+      "outputDetail": "224 × 224 × 3",
+      "split": "Shared input (read by both GPUs)",
+      "perGpuShort": "shared",
+      "postShort": ["RGB crop"],
+      "postFull": "Mean-centered pixel intensities",
+      "connectivity": "Both GPUs read the full RGB image",
+      "edgeType": "broadcast",
+      "neurons": "150,528",
+      "params": 0,
+      "paramsPct": "0%",
+      "paramsLabel": "0 params (0%)",
+      "widthPx": 30,
+      "heightPx": 66,
+      "depthPx": 6
+    },
+    {
+      "id": "conv1",
+      "name": "Conv1",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Coarse Gabor-like edges & color blobs",
+      "kernel": "96 × (11 × 11 × 3), stride 4",
+      "shape": "55 × 55 × 96",
+      "shortShape": "55²×96",
+      "outputDetail": "55 × 55 × 96 (→ 27 × 27 × 96 after Pool)",
+      "split": "48 / 48 maps (55 × 55 × 48 per GPU)",
+      "perGpuShort": "48 maps",
+      "postShort": ["ReLU+LRN", "Pool → 27²"],
+      "postFull": "ReLU → LRN (n=5) → MaxPool (3×3, s=2)",
+      "connectivity": "Both GPUs read shared RGB input",
+      "edgeType": "broadcast",
+      "neurons": "290,400",
+      "params": 34944,
+      "paramsPct": "0.06%",
+      "paramsLabel": "34,944 params (0.06%)",
+      "widthPx": 22,
+      "heightPx": 54,
+      "depthPx": 10
+    },
+    {
+      "id": "conv2",
+      "name": "Conv2",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Local textures & multi-edge motifs",
+      "kernel": "256 × (5 × 5 × 48), pad 2, stride 1",
+      "shape": "27 × 27 × 256",
+      "shortShape": "27²×256",
+      "outputDetail": "27 × 27 × 256 (→ 13 × 13 × 256 after Pool)",
+      "split": "128 / 128 maps (27 × 27 × 128 per GPU)",
+      "perGpuShort": "128 maps",
+      "postShort": ["ReLU+LRN", "Pool → 13²"],
+      "postFull": "ReLU → LRN (n=5) → MaxPool (3×3, s=2)",
+      "connectivity": "Same GPU only (each GPU reads its 48 Conv1 maps)",
+      "edgeType": "same-gpu",
+      "neurons": "186,624",
+      "params": 307456,
+      "paramsPct": "0.50%",
+      "paramsLabel": "307,456 params (0.50%)",
+      "widthPx": 18,
+      "heightPx": 42,
+      "depthPx": 14
+    },
+    {
+      "id": "conv3",
+      "name": "Conv3",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Cross-GPU feature mixing across all channels",
+      "kernel": "384 × (3 × 3 × 256), pad 1, stride 1",
+      "shape": "13 × 13 × 384",
+      "shortShape": "13²×384",
+      "outputDetail": "13 × 13 × 384",
+      "split": "192 / 192 maps (13 × 13 × 192 per GPU)",
+      "perGpuShort": "192 maps",
+      "postShort": ["ReLU"],
+      "postFull": "ReLU (no LRN, no pooling)",
+      "connectivity": "Cross-GPU sync (reads all 256 Conv2 maps)",
+      "edgeType": "cross-gpu",
+      "neurons": "64,896",
+      "params": 885120,
+      "paramsPct": "1.45%",
+      "paramsLabel": "885,120 params (1.45%)",
+      "widthPx": 14,
+      "heightPx": 32,
+      "depthPx": 18
+    },
+    {
+      "id": "conv4",
+      "name": "Conv4",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Compositional part detectors",
+      "kernel": "384 × (3 × 3 × 192), pad 1, stride 1",
+      "shape": "13 × 13 × 384",
+      "shortShape": "13²×384",
+      "outputDetail": "13 × 13 × 384",
+      "split": "192 / 192 maps (13 × 13 × 192 per GPU)",
+      "perGpuShort": "192 maps",
+      "postShort": ["ReLU"],
+      "postFull": "ReLU (no LRN, no pooling)",
+      "connectivity": "Same GPU only (each GPU reads its 192 Conv3 maps)",
+      "edgeType": "same-gpu",
+      "neurons": "64,896",
+      "params": 663936,
+      "paramsPct": "1.09%",
+      "paramsLabel": "663,936 params (1.09%)",
+      "widthPx": 14,
+      "heightPx": 32,
+      "depthPx": 18
+    },
+    {
+      "id": "conv5",
+      "name": "Conv5",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "High-level object parts before flattening",
+      "kernel": "256 × (3 × 3 × 192), pad 1, stride 1",
+      "shape": "13 × 13 × 256",
+      "shortShape": "13²×256",
+      "outputDetail": "13 × 13 × 256 (→ 6 × 6 × 256 = 9,216 after Pool)",
+      "split": "128 / 128 maps (13 × 13 × 128 per GPU)",
+      "perGpuShort": "128 maps",
+      "postShort": ["ReLU", "Pool → 6²"],
+      "postFull": "ReLU → MaxPool (3×3, s=2)",
+      "connectivity": "Same GPU only (each GPU reads its 192 Conv4 maps)",
+      "edgeType": "same-gpu",
+      "neurons": "43,264",
+      "params": 442624,
+      "paramsPct": "0.73%",
+      "paramsLabel": "442,624 params (0.73%)",
+      "widthPx": 14,
+      "heightPx": 32,
+      "depthPx": 14
+    },
+    {
+      "id": "fc6",
+      "name": "FC6",
+      "kind": "fc",
+      "kindLabel": "Dense",
+      "role": "Global spatial-to-semantic projection",
+      "kernel": "Fully connected (9,216 → 4,096)",
+      "shape": "4,096",
+      "shortShape": "4,096",
+      "outputDetail": "4,096 units (flattened from 6 × 6 × 256)",
+      "split": "2,048 / 2,048 units per GPU",
+      "perGpuShort": "2,048",
+      "postShort": ["ReLU", "Drop 0.5"],
+      "postFull": "ReLU → Dropout (p = 0.5)",
+      "connectivity": "Cross-GPU sync (reads all 9,216 Conv5 outputs)",
+      "edgeType": "cross-gpu",
+      "neurons": "4,096",
+      "params": 37752832,
+      "paramsPct": "61.9%",
+      "paramsLabel": "37,752,832 params (61.93%)",
+      "widthPx": 18,
+      "heightPx": 52
+    },
+    {
+      "id": "fc7",
+      "name": "FC7",
+      "kind": "fc",
+      "kindLabel": "Dense",
+      "role": "4,096-D semantic image embedding",
+      "kernel": "Fully connected (4,096 → 4,096)",
+      "shape": "4,096",
+      "shortShape": "4,096",
+      "outputDetail": "4,096 units",
+      "split": "2,048 / 2,048 units per GPU",
+      "perGpuShort": "2,048",
+      "postShort": ["ReLU", "Drop 0.5"],
+      "postFull": "ReLU → Dropout (p = 0.5)",
+      "connectivity": "Cross-GPU sync (reads all 4,096 FC6 units)",
+      "edgeType": "cross-gpu",
+      "neurons": "4,096",
+      "params": 16781312,
+      "paramsPct": "27.5%",
+      "paramsLabel": "16,781,312 params (27.53%)",
+      "widthPx": 18,
+      "heightPx": 52
+    },
+    {
+      "id": "fc8",
+      "name": "FC8",
+      "kind": "output",
+      "kindLabel": "Output",
+      "role": "1,000-class ImageNet logits & probabilities",
+      "kernel": "Fully connected (4,096 → 1,000) + Softmax",
+      "shape": "1,000",
+      "shortShape": "1,000",
+      "outputDetail": "1,000 class probabilities",
+      "split": "Combined across both GPUs",
+      "perGpuShort": "combined",
+      "postShort": ["Softmax"],
+      "postFull": "1,000-way Softmax",
+      "connectivity": "Cross-GPU gather (reads all 4,096 FC7 units)",
+      "edgeType": "gather",
+      "neurons": "1,000",
+      "params": 4097000,
+      "paramsPct": "6.7%",
+      "paramsLabel": "4,097,000 params (6.72%)",
+      "widthPx": 22,
+      "heightPx": 64
+    }
+  ]
+}
 ```
-
-### Layer-by-Layer Specification
-
-| Layer | Operation / Kernels | Output Shape (Total) | Per-GPU Split | Post-Activation | Connectivity |
-| --- | --- | --- | --- | --- | --- |
-| **Input** | Mean-centered RGB crop | `224 × 224 × 3` | Shared input | — | — |
-| **Conv1** | 96 × `11 × 11 × 3`, stride 4 | `55 × 55 × 96` | 48 / 48 | ReLU, LRN, MaxPool (`3×3, s=2` → `27×27×96`) | Both GPUs read input |
-| **Conv2** | 256 × `5 × 5 × 48`, pad 2 | `27 × 27 × 256` | 128 / 128 | ReLU, LRN, MaxPool (`3×3, s=2` → `13×13×256`) | Same GPU only |
-| **Conv3** | 384 × `3 × 3 × 256`, pad 1 | `13 × 13 × 384` | 192 / 192 | ReLU | **Cross-GPU** (all Conv2 maps) |
-| **Conv4** | 384 × `3 × 3 × 192`, pad 1 | `13 × 13 × 384` | 192 / 192 | ReLU | Same GPU only |
-| **Conv5** | 256 × `3 × 3 × 192`, pad 1 | `13 × 13 × 256` | 128 / 128 | ReLU, MaxPool (`3×3, s=2` → `6×6×256`) | Same GPU only |
-| **FC6** | Fully connected | `4,096` | 2,048 / 2,048 | ReLU, Dropout (`p = 0.5`) | **Cross-GPU** (all 9,216 Conv5 outputs) |
-| **FC7** | Fully connected | `4,096` | 2,048 / 2,048 | ReLU, Dropout (`p = 0.5`) | **Cross-GPU** |
-| **FC8** | Fully connected + Softmax | `1,000` | Combined | 1,000-way Softmax | **Cross-GPU** |
 
 Neuron counts across layers (input to output, per Figure 2 of the CACM 2017 paper): `150,528 → 290,400 → 186,624 → 64,896 → 64,896 → 43,264 → 4,096 → 4,096 → 1,000`. *(Note: the paper lists `224 × 224` input crops, though producing a `55 × 55` Conv1 map with `11 × 11` stride-4 kernels requires either `227 × 227` unpadded input or `224 × 224` with padding 2.)*
 

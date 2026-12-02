@@ -1,0 +1,775 @@
+{{- $id := printf "kc-cnn-%d" .Ordinal -}}
+<figure class="kc-cnn" id="{{ $id }}" role="group" data-cnn-diagram="{{ .Inner }}">
+  <div class="kc-cnn__header">
+    <div class="kc-cnn__title-group">
+      <div class="kc-cnn__title"></div>
+      <div class="kc-cnn__subtitle"></div>
+    </div>
+    <div class="kc-cnn__actions">
+      <button
+        type="button"
+        class="kc-cnn__toggle-btn"
+        aria-expanded="false"
+      >
+        All Stages
+      </button>
+    </div>
+  </div>
+
+  <div class="kc-cnn__diagram-view">
+    <div class="kc-cnn__canvas">
+      <svg class="kc-cnn__svg" viewBox="0 0 960 422" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+
+    <div class="kc-cnn__legend">
+      <span class="kc-cnn__legend-item">
+        <span class="kc-cnn__swatch kc-cnn__swatch--solid" aria-hidden="true"></span>
+        <span>Same-GPU flow</span>
+      </span>
+      <span class="kc-cnn__legend-item">
+        <span class="kc-cnn__swatch kc-cnn__swatch--cross" aria-hidden="true"></span>
+        <span>Cross-GPU sync</span>
+      </span>
+      <span class="kc-cnn__legend-item">
+        <span class="kc-cnn__swatch kc-cnn__swatch--conv" aria-hidden="true"></span>
+        <span>3D feature map</span>
+      </span>
+      <span class="kc-cnn__legend-item">
+        <span class="kc-cnn__swatch kc-cnn__swatch--fc" aria-hidden="true"></span>
+        <span>Dense vector</span>
+      </span>
+      <span class="kc-cnn__legend-item">
+        <span class="kc-cnn__swatch kc-cnn__swatch--param" aria-hidden="true"></span>
+        <span>Bottom bar = parameter share</span>
+      </span>
+      <span class="kc-cnn__legend-hint">Click or use &larr; / &rarr; to inspect layers</span>
+    </div>
+
+    <div class="kc-cnn__inspector" aria-live="polite">
+      <div class="kc-cnn__insp-head">
+        <div class="kc-cnn__insp-title-wrap">
+          <span class="kc-cnn__insp-badge"></span>
+          <strong class="kc-cnn__insp-name"></strong>
+          <span class="kc-cnn__insp-role"></span>
+        </div>
+        <div class="kc-cnn__insp-nav">
+          <button type="button" class="kc-cnn__nav-btn" data-dir="-1" aria-label="Previous layer">&larr; Prev</button>
+          <span class="kc-cnn__insp-counter"></span>
+          <button type="button" class="kc-cnn__nav-btn" data-dir="1" aria-label="Next layer">Next &rarr;</button>
+        </div>
+      </div>
+      <dl class="kc-cnn__metrics"></dl>
+    </div>
+  </div>
+
+  <div class="kc-cnn__all-view" hidden></div>
+</figure>
+
+{{- if not (.Page.Scratch.Get "cnnDiagramScriptLoaded") -}}
+  {{- .Page.Scratch.Set "cnnDiagramScriptLoaded" true -}}
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const KIND_COLORS = {
+        input: { face: "#64748b", side: "#475569", top: "#94a3b8", text: "#ffffff" },
+        conv: { face: "#2563eb", side: "#1d4ed8", top: "#60a5fa", text: "#ffffff" },
+        fc: { face: "#7c3aed", side: "#5b21b6", top: "#a78bfa", text: "#ffffff" },
+        output: { face: "#059669", side: "#047857", top: "#34d399", text: "#ffffff" },
+      };
+
+      const POST_STYLES = {
+        ReLU: { cls: "relu", bg: "rgba(37, 99, 235, 0.14)", stroke: "#2563eb", fg: "var(--bs-body-color)" },
+        LRN: { cls: "lrn", bg: "rgba(124, 58, 237, 0.14)", stroke: "#7c3aed", fg: "var(--bs-body-color)" },
+        Pool: { cls: "pool", bg: "rgba(5, 150, 105, 0.14)", stroke: "#059669", fg: "var(--bs-body-color)" },
+        Drop: { cls: "drop", bg: "rgba(217, 119, 6, 0.15)", stroke: "#d97706", fg: "var(--bs-body-color)" },
+        Softmax: { cls: "softmax", bg: "rgba(5, 150, 105, 0.18)", stroke: "#059669", fg: "var(--bs-body-color)" },
+      };
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function drawPrism(parent, cx, cy, w, h, d, palette) {
+        const x = cx - w / 2 - d * 0.35;
+        const y = cy - h / 2 + d * 0.25;
+        const dx = d;
+        const dy = -d * 0.55;
+
+        // Top face
+        parent.appendChild(
+          el("polygon", {
+            points: `${x},${y} ${x + dx},${y + dy} ${x + w + dx},${y + dy} ${x + w},${y}`,
+            fill: palette.top,
+            "fill-opacity": "0.88",
+            stroke: palette.side,
+            "stroke-width": "1",
+            "stroke-linejoin": "round",
+          })
+        );
+
+        // Right side face
+        parent.appendChild(
+          el("polygon", {
+            points: `${x + w},${y} ${x + w + dx},${y + dy} ${x + w + dx},${y + h + dy} ${x + w},${y + h}`,
+            fill: palette.side,
+            "fill-opacity": "0.94",
+            stroke: palette.side,
+            "stroke-width": "1",
+            "stroke-linejoin": "round",
+          })
+        );
+
+        // Front face
+        parent.appendChild(
+          el("rect", {
+            x,
+            y,
+            width: w,
+            height: h,
+            rx: 2,
+            fill: palette.face,
+            "fill-opacity": "0.92",
+            stroke: palette.side,
+            "stroke-width": "1.1",
+          })
+        );
+
+        return {
+          left: x,
+          right: x + w + dx,
+          top: y + dy,
+          bottom: y + h,
+          frontCenterX: x + w / 2,
+          frontCenterY: y + h / 2,
+        };
+      }
+
+      function drawDenseBar(parent, cx, cy, w, h, palette) {
+        const x = cx - w / 2;
+        const y = cy - h / 2;
+        parent.appendChild(
+          el("rect", {
+            x,
+            y,
+            width: w,
+            height: h,
+            rx: 4,
+            fill: palette.face,
+            "fill-opacity": "0.9",
+            stroke: palette.side,
+            "stroke-width": "1.2",
+          })
+        );
+        // Subtle horizontal unit divider ticks
+        const ticks = 4;
+        for (let t = 1; t < ticks; t++) {
+          const ty = y + (h * t) / ticks;
+          parent.appendChild(
+            el("line", {
+              x1: x + 2,
+              y1: ty,
+              x2: x + w - 2,
+              y2: ty,
+              stroke: "#ffffff",
+              "stroke-opacity": "0.28",
+              "stroke-width": "1",
+            })
+          );
+        }
+        return {
+          left: x,
+          right: x + w,
+          top: y,
+          bottom: y + h,
+          frontCenterX: cx,
+          frontCenterY: cy,
+        };
+      }
+
+      function postPillMeta(opText) {
+        const lower = opText.toLowerCase();
+        if (lower.includes("relu")) return POST_STYLES.ReLU;
+        if (lower.includes("lrn")) return POST_STYLES.LRN;
+        if (lower.includes("pool")) return POST_STYLES.Pool;
+        if (lower.includes("drop")) return POST_STYLES.Drop;
+        if (lower.includes("softmax")) return POST_STYLES.Softmax;
+        return POST_STYLES.ReLU;
+      }
+
+      function renderDiagram(root) {
+        const raw = root.dataset.cnnDiagram;
+        if (!raw) return;
+        let cfg;
+        try {
+          cfg = JSON.parse(raw);
+        } catch (err) {
+          console.error("cnn-diagram JSON parse error:", err);
+          const sub = root.querySelector(".kc-cnn__subtitle");
+          if (sub) sub.textContent = "Invalid diagram configuration";
+          return;
+        }
+
+        const layers = Array.isArray(cfg.layers) ? cfg.layers : [];
+        if (!layers.length) return;
+
+        const titleEl = root.querySelector(".kc-cnn__title");
+        const subEl = root.querySelector(".kc-cnn__subtitle");
+        const toggleBtn = root.querySelector(".kc-cnn__toggle-btn");
+        const diagramView = root.querySelector(".kc-cnn__diagram-view");
+        const allView = root.querySelector(".kc-cnn__all-view");
+        const svg = root.querySelector(".kc-cnn__svg");
+        const inspBadge = root.querySelector(".kc-cnn__insp-badge");
+        const inspName = root.querySelector(".kc-cnn__insp-name");
+        const inspRole = root.querySelector(".kc-cnn__insp-role");
+        const inspCounter = root.querySelector(".kc-cnn__insp-counter");
+        const metricsEl = root.querySelector(".kc-cnn__metrics");
+        const navBtns = root.querySelectorAll(".kc-cnn__nav-btn");
+
+        titleEl.textContent = cfg.title || "CNN Layer-by-Layer Architecture";
+        subEl.textContent = cfg.subtitle || `${layers.length} stages`;
+        root.setAttribute("aria-label", cfg.title || "CNN Layer-by-Layer Architecture");
+
+        const dualGpu = (cfg.gpus || 2) === 2;
+        const lanes = Array.isArray(cfg.lanes) ? cfg.lanes : [
+          { label: "GPU 1", note: "" },
+          { label: "GPU 2", note: "" },
+        ];
+
+        const W = 960;
+        const H = 422;
+        const laneTopY = 50;
+        const laneH = 126;
+        const laneGap = 14;
+        const laneBotY = laneTopY + laneH + laneGap;
+        const yTopCenter = laneTopY + laneH / 2 + 6;
+        const yBotCenter = laneBotY + laneH / 2 + 6;
+        const yMidCenter = (yTopCenter + yBotCenter) / 2;
+
+        // Compute horizontal positions for up to N layers
+        const n = layers.length;
+        const hasSplitEnds = dualGpu && layers[0].kind === "input" && layers[n - 1].kind === "output";
+        const colX = [];
+        if (hasSplitEnds && n >= 4) {
+          colX.push(60);
+          const innerCount = n - 2;
+          const xStart = 166;
+          const xEnd = 758;
+          const step = innerCount > 1 ? (xEnd - xStart) / (innerCount - 1) : 0;
+          for (let i = 0; i < innerCount; i++) {
+            colX.push(xStart + i * step);
+          }
+          colX.push(886);
+        } else {
+          const xStart = 70;
+          const xEnd = W - 70;
+          const step = n > 1 ? (xEnd - xStart) / (n - 1) : 0;
+          for (let i = 0; i < n; i++) colX.push(xStart + i * step);
+        }
+
+        svg.innerHTML = "";
+
+        // Arrowhead markers
+        const defs = el("defs");
+        const mkSolid = el("marker", {
+          id: `${root.id}-arr-solid`,
+          viewBox: "0 0 10 10",
+          refX: "8",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto-start-reverse",
+        });
+        mkSolid.appendChild(el("path", { d: "M 1 1.5 L 8.5 5 L 1 8.5 z", class: "kc-cnn__arrow-head--solid" }));
+        defs.appendChild(mkSolid);
+
+        const mkCross = el("marker", {
+          id: `${root.id}-arr-cross`,
+          viewBox: "0 0 10 10",
+          refX: "8",
+          refY: "5",
+          markerWidth: "6",
+          markerHeight: "6",
+          orient: "auto-start-reverse",
+        });
+        mkCross.appendChild(el("path", { d: "M 1 1.5 L 8.5 5 L 1 8.5 z", class: "kc-cnn__arrow-head--cross" }));
+        defs.appendChild(mkCross);
+        svg.appendChild(defs);
+
+        // Swimlanes
+        if (dualGpu) {
+          const laneX = hasSplitEnds ? 116 : 16;
+          const laneW = hasSplitEnds ? 708 : W - 32;
+
+          [
+            { y: laneTopY, meta: lanes[0] || { label: "GPU 1", note: "" } },
+            { y: laneBotY, meta: lanes[1] || { label: "GPU 2", note: "" } },
+          ].forEach((lane) => {
+            svg.appendChild(
+              el("rect", {
+                x: laneX,
+                y: lane.y,
+                width: laneW,
+                height: laneH,
+                rx: 8,
+                class: "kc-cnn__lane",
+              })
+            );
+            const labelText = lane.meta.note ? `${lane.meta.label} — ${lane.meta.note}` : lane.meta.label;
+            svg.appendChild(
+              el(
+                "text",
+                {
+                  x: laneX + 12,
+                  y: lane.y + 16,
+                  class: "kc-cnn__lane-label",
+                },
+                labelText
+              )
+            );
+          });
+        }
+
+        // Precompute geometry boxes per layer so edges connect cleanly
+        const boxes = layers.map((layer, idx) => {
+          const cx = colX[idx];
+          const isShared = !dualGpu || layer.kind === "input" || layer.kind === "output";
+          const palette = KIND_COLORS[layer.kind] || KIND_COLORS.conv;
+          const w = layer.widthPx || (layer.kind === "fc" || layer.kind === "output" ? 18 : 20);
+          const h = layer.heightPx || 44;
+          const d = layer.depthPx || 0;
+          return { cx, isShared, palette, w, h, d };
+        });
+
+        // Draw connectors first (behind layer nodes)
+        const edgesGroup = el("g", { class: "kc-cnn__edges" });
+        const edgeEls = [];
+
+        function edgeAnchors(i, lane) {
+          const b = boxes[i];
+          const cy = b.isShared ? yMidCenter : lane === 0 ? yTopCenter : yBotCenter;
+          const isPrism = layers[i].kind === "input" || layers[i].kind === "conv";
+          const left = isPrism ? b.cx - b.w / 2 - b.d * 0.35 : b.cx - b.w / 2;
+          const right = isPrism ? b.cx + b.w / 2 + b.d * 0.65 : b.cx + b.w / 2;
+          return { left, right, cy };
+        }
+
+        for (let i = 0; i < n - 1; i++) {
+          const next = layers[i + 1];
+          const edgeType = next.edgeType || "same-gpu";
+          const pairEdges = [];
+
+          if (!dualGpu || (boxes[i].isShared && boxes[i + 1].isShared)) {
+            const a = edgeAnchors(i, 0);
+            const b = edgeAnchors(i + 1, 0);
+            const line = el("line", {
+              x1: a.right + 4,
+              y1: a.cy,
+              x2: b.left - 5,
+              y2: b.cy,
+              class: "kc-cnn__edge kc-cnn__edge--solid",
+              "marker-end": `url(#${root.id}-arr-solid)`,
+            });
+            edgesGroup.appendChild(line);
+            pairEdges.push(line);
+          } else if (boxes[i].isShared && !boxes[i + 1].isShared) {
+            // Broadcast from shared Input to both GPU lanes
+            [0, 1].forEach((lane) => {
+              const a = edgeAnchors(i, lane);
+              const b = edgeAnchors(i + 1, lane);
+              const path = el("path", {
+                d: `M ${a.right + 4} ${a.cy} C ${a.right + 28} ${a.cy}, ${b.left - 28} ${b.cy}, ${b.left - 5} ${b.cy}`,
+                class: "kc-cnn__edge kc-cnn__edge--solid",
+                "marker-end": `url(#${root.id}-arr-solid)`,
+              });
+              edgesGroup.appendChild(path);
+              pairEdges.push(path);
+            });
+          } else if (!boxes[i].isShared && boxes[i + 1].isShared) {
+            // Gather from both GPU lanes into combined Output
+            [0, 1].forEach((lane) => {
+              const a = edgeAnchors(i, lane);
+              const b = edgeAnchors(i + 1, lane);
+              const path = el("path", {
+                d: `M ${a.right + 4} ${a.cy} C ${a.right + 34} ${a.cy}, ${b.left - 34} ${b.cy}, ${b.left - 5} ${b.cy}`,
+                class: "kc-cnn__edge kc-cnn__edge--cross",
+                "marker-end": `url(#${root.id}-arr-cross)`,
+              });
+              edgesGroup.appendChild(path);
+              pairEdges.push(path);
+            });
+          } else {
+            // Both layers split across 2 GPUs
+            [0, 1].forEach((lane) => {
+              const a = edgeAnchors(i, lane);
+              const b = edgeAnchors(i + 1, lane);
+              const line = el("line", {
+                x1: a.right + 4,
+                y1: a.cy,
+                x2: b.left - 5,
+                y2: b.cy,
+                class: "kc-cnn__edge kc-cnn__edge--solid",
+                "marker-end": `url(#${root.id}-arr-solid)`,
+              });
+              edgesGroup.appendChild(line);
+              pairEdges.push(line);
+            });
+
+            if (edgeType === "cross-gpu") {
+              [
+                [0, 1],
+                [1, 0],
+              ].forEach(([fromLane, toLane]) => {
+                const a = edgeAnchors(i, fromLane);
+                const b = edgeAnchors(i + 1, toLane);
+                const midX = (a.right + b.left) / 2;
+                const path = el("path", {
+                  d: `M ${a.right + 4} ${a.cy} C ${midX} ${a.cy}, ${midX} ${b.cy}, ${b.left - 5} ${b.cy}`,
+                  class: "kc-cnn__edge kc-cnn__edge--cross",
+                  "marker-end": `url(#${root.id}-arr-cross)`,
+                });
+                edgesGroup.appendChild(path);
+                pairEdges.push(path);
+              });
+            }
+          }
+
+          edgeEls.push({ targetIdx: i + 1, els: pairEdges });
+        }
+        svg.appendChild(edgesGroup);
+
+        // Parameter-share baseline label
+        const maxParams = Math.max(1, ...layers.map((l) => Number(l.params) || 0));
+        const barBaseY = 408;
+        const barMaxH = 30;
+        svg.appendChild(
+          el("line", {
+            x1: 24,
+            y1: barBaseY,
+            x2: W - 24,
+            y2: barBaseY,
+            class: "kc-cnn__param-baseline",
+          })
+        );
+
+        // Draw layers
+        const layerGroups = [];
+        const layersContainer = el("g", { class: "kc-cnn__layers" });
+
+        layers.forEach((layer, idx) => {
+          const b = boxes[idx];
+          const g = el("g", {
+            class: "kc-cnn__layer",
+            tabindex: "0",
+            role: "button",
+            "aria-pressed": "false",
+            "aria-label": `${layer.name}: ${layer.shape}, ${layer.kernel}`,
+          });
+
+          // Full-column hit area
+          const hitW = 86;
+          g.appendChild(
+            el("rect", {
+              x: b.cx - hitW / 2,
+              y: 4,
+              width: hitW,
+              height: H - 8,
+              rx: 6,
+              class: "kc-cnn__hit",
+            })
+          );
+
+          // Top header: layer name & total shape
+          g.appendChild(
+            el(
+              "text",
+              { x: b.cx, y: 19, "text-anchor": "middle", class: "kc-cnn__node-name" },
+              layer.name
+            )
+          );
+          g.appendChild(
+            el(
+              "text",
+              { x: b.cx, y: 35, "text-anchor": "middle", class: "kc-cnn__node-shape" },
+              layer.shortShape || layer.shape
+            )
+          );
+
+          // Render tensor prism(s) or dense bar(s)
+          const drawOne = (cy) => {
+            if (layer.kind === "input" || layer.kind === "conv") {
+              return drawPrism(g, b.cx, cy, b.w, b.h, b.d, b.palette);
+            }
+            return drawDenseBar(g, b.cx, cy, b.w, b.h, b.palette);
+          };
+
+          if (b.isShared) {
+            const geom = drawOne(yMidCenter);
+            if (layer.perGpuShort) {
+              g.appendChild(
+                el(
+                  "text",
+                  { x: b.cx, y: geom.bottom + 14, "text-anchor": "middle", class: "kc-cnn__split-label" },
+                  layer.perGpuShort
+                )
+              );
+            }
+          } else {
+            const topGeom = drawOne(yTopCenter);
+            const botGeom = drawOne(yBotCenter);
+            if (layer.perGpuShort) {
+              g.appendChild(
+                el(
+                  "text",
+                  { x: b.cx, y: topGeom.bottom + 13, "text-anchor": "middle", class: "kc-cnn__split-label" },
+                  layer.perGpuShort
+                )
+              );
+              g.appendChild(
+                el(
+                  "text",
+                  { x: b.cx, y: botGeom.bottom + 13, "text-anchor": "middle", class: "kc-cnn__split-label" },
+                  layer.perGpuShort
+                )
+              );
+            }
+          }
+
+          // Post-activation pills below swimlanes (y = 330..366)
+          const postPills = Array.isArray(layer.postShort) ? layer.postShort : [];
+          postPills.slice(0, 2).forEach((pillText, pIdx) => {
+            const pillW = Math.min(84, Math.max(46, pillText.length * 6.2 + 12));
+            const pillY = 330 + pIdx * 20;
+            const style = postPillMeta(pillText);
+            g.appendChild(
+              el("rect", {
+                x: b.cx - pillW / 2,
+                y: pillY,
+                width: pillW,
+                height: 16,
+                rx: 8,
+                fill: style.bg,
+                stroke: style.stroke,
+                "stroke-width": "1",
+              })
+            );
+            g.appendChild(
+              el(
+                "text",
+                {
+                  x: b.cx,
+                  y: pillY + 11.5,
+                  "text-anchor": "middle",
+                  class: "kc-cnn__pill-text",
+                },
+                pillText
+              )
+            );
+          });
+
+          // Parameter-share bar at bottom (y = 378..408)
+          const pVal = Number(layer.params) || 0;
+          const pBarH = pVal > 0 ? Math.max(3, (pVal / maxParams) * barMaxH) : 1.5;
+          g.appendChild(
+            el("rect", {
+              x: b.cx - 14,
+              y: barBaseY - pBarH,
+              width: 28,
+              height: pBarH,
+              rx: 2,
+              fill: pVal > 0 ? b.palette.face : "var(--bs-border-color)",
+              "fill-opacity": pVal > 0 ? "0.78" : "0.7",
+              class: "kc-cnn__param-bar",
+            })
+          );
+          g.appendChild(
+            el(
+              "text",
+              {
+                x: b.cx,
+                y: barBaseY + 11,
+                "text-anchor": "middle",
+                class: "kc-cnn__param-pct",
+              },
+              layer.paramsPct || "0%"
+            )
+          );
+
+          g.addEventListener("click", () => selectLayer(idx));
+          g.addEventListener("mouseenter", () => selectLayer(idx));
+          g.addEventListener("keydown", (evt) => {
+            if (evt.key === "Enter" || evt.key === " ") {
+              evt.preventDefault();
+              selectLayer(idx);
+            } else if (evt.key === "ArrowRight") {
+              evt.preventDefault();
+              const nextIdx = Math.min(n - 1, idx + 1);
+              selectLayer(nextIdx);
+              layerGroups[nextIdx].focus();
+            } else if (evt.key === "ArrowLeft") {
+              evt.preventDefault();
+              const prevIdx = Math.max(0, idx - 1);
+              selectLayer(prevIdx);
+              layerGroups[prevIdx].focus();
+            }
+          });
+
+          layersContainer.appendChild(g);
+          layerGroups.push(g);
+        });
+        svg.appendChild(layersContainer);
+
+        // Inspector & All-Stages rendering
+        let activeIdx = Math.min(1, n - 1);
+
+        function selectLayer(idx) {
+          activeIdx = Math.max(0, Math.min(n - 1, idx));
+          const layer = layers[activeIdx];
+
+          layerGroups.forEach((grp, i) => {
+            const isSel = i === activeIdx;
+            grp.classList.toggle("is-active", isSel);
+            grp.setAttribute("aria-pressed", String(isSel));
+          });
+
+          edgeEls.forEach((group) => {
+            const isIncoming = group.targetIdx === activeIdx;
+            group.els.forEach((line) => line.classList.toggle("is-active", isIncoming));
+          });
+
+          const pal = KIND_COLORS[layer.kind] || KIND_COLORS.conv;
+          inspBadge.textContent = layer.kindLabel || layer.kind.toUpperCase();
+          inspBadge.style.backgroundColor = pal.face;
+          inspBadge.style.color = pal.text;
+          inspName.textContent = layer.name;
+          inspRole.textContent = layer.role || "";
+          inspCounter.textContent = `${activeIdx + 1} / ${n}`;
+
+          navBtns.forEach((btn) => {
+            const dir = Number(btn.dataset.dir);
+            btn.disabled = (dir < 0 && activeIdx === 0) || (dir > 0 && activeIdx === n - 1);
+          });
+
+          const metricRows = [
+            ["Operation / Kernels", layer.kernel || "—"],
+            ["Output Shape (Total)", layer.outputDetail || layer.shape || "—"],
+            ["Per-GPU Split", layer.split || "—"],
+            ["Post-Activation", layer.postFull || "—"],
+            ["Connectivity", layer.connectivity || "—"],
+            ["Neurons & Params", `${layer.neurons || "—"} neurons · ${layer.paramsLabel || "0"}`],
+          ];
+
+          metricsEl.innerHTML = "";
+          for (const [label, value] of metricRows) {
+            const item = document.createElement("div");
+            item.className = "kc-cnn__metric";
+            const dt = document.createElement("dt");
+            dt.textContent = label;
+            const dd = document.createElement("dd");
+            dd.textContent = value;
+            item.appendChild(dt);
+            item.appendChild(dd);
+            metricsEl.appendChild(item);
+          }
+        }
+
+        navBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectLayer(activeIdx + Number(btn.dataset.dir));
+          });
+        });
+
+        // Build "All Stages" card grid
+        allView.innerHTML = "";
+        const grid = document.createElement("div");
+        grid.className = "kc-cnn__cards";
+        layers.forEach((layer, idx) => {
+          const card = document.createElement("article");
+          card.className = "kc-cnn__card";
+          const pal = KIND_COLORS[layer.kind] || KIND_COLORS.conv;
+
+          const head = document.createElement("div");
+          head.className = "kc-cnn__card-head";
+
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "kc-cnn__card-title";
+          const badge = document.createElement("span");
+          badge.className = "kc-cnn__insp-badge";
+          badge.style.backgroundColor = pal.face;
+          badge.style.color = pal.text;
+          badge.textContent = layer.kindLabel || layer.kind.toUpperCase();
+          const name = document.createElement("strong");
+          name.textContent = layer.name;
+          titleWrap.appendChild(badge);
+          titleWrap.appendChild(name);
+
+          const shapeTag = document.createElement("code");
+          shapeTag.className = "kc-cnn__card-shape";
+          shapeTag.textContent = layer.shape;
+
+          head.appendChild(titleWrap);
+          head.appendChild(shapeTag);
+          card.appendChild(head);
+
+          const dl = document.createElement("dl");
+          dl.className = "kc-cnn__card-dl";
+          const cardRows = [
+            ["Op / Kernel", layer.kernel || "—"],
+            ["Output", layer.outputDetail || layer.shape || "—"],
+            ["GPU Split", layer.split || "—"],
+            ["Post-Op", layer.postFull || "—"],
+            ["Routing", layer.connectivity || "—"],
+            ["Scale", `${layer.neurons || "—"} neurons · ${layer.paramsLabel || "0"}`],
+          ];
+          for (const [k, v] of cardRows) {
+            const dt = document.createElement("dt");
+            dt.textContent = k;
+            const dd = document.createElement("dd");
+            dd.textContent = v;
+            dl.appendChild(dt);
+            dl.appendChild(dd);
+          }
+          card.appendChild(dl);
+
+          card.addEventListener("click", () => {
+            selectLayer(idx);
+            allView.hidden = true;
+            diagramView.hidden = false;
+            toggleBtn.setAttribute("aria-expanded", "false");
+            toggleBtn.textContent = "All Stages";
+          });
+
+          grid.appendChild(card);
+        });
+        allView.appendChild(grid);
+
+        toggleBtn.addEventListener("click", () => {
+          const showAll = allView.hidden;
+          allView.hidden = !showAll;
+          diagramView.hidden = showAll;
+          toggleBtn.setAttribute("aria-expanded", String(showAll));
+          toggleBtn.textContent = showAll ? "Interactive Diagram" : "All Stages";
+        });
+
+        selectLayer(activeIdx);
+      }
+
+      function boot() {
+        document.querySelectorAll(".kc-cnn").forEach(renderDiagram);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+{{- end -}}

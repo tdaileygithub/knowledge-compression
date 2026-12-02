@@ -26,13 +26,15 @@ timeline:
     - "transformer-2017"
 ---
 
-Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova introduced **BERT** (*Bidirectional Encoder Representations from Transformers*) in [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*](https://arxiv.org/abs/1810.04805) (arXiv `1810.04805`, October 2018; published at NAACL-HLT 2019; [arXiv PDF](https://arxiv.org/pdf/1810.04805), [ACL Anthology](https://aclanthology.org/N19-1423/)).
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and Kristina Toutanova introduced **BERT** (*Bidirectional Encoder Representations from Transformers*) in [*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*](https://arxiv.org/abs/1810.04805) (arXiv `1810.04805`, October 2018; published at NAACL-HLT 2019; [arXiv PDF](https://arxiv.org/pdf/1810.04805), [ACL Anthology](https://aclanthology.org/N19-1423/), [local PDF](/pdfs/bert.pdf)).
 
 Unlike earlier language models constrained to reading text strictly left-to-right or concatenating separate unidirectional passes, BERT pre-trains a **deep bidirectional Transformer encoder** by jointly conditioning on both left and right context across every layer. Using two unsupervised objectives—**Masked Language Modeling (MLM)** and **Next Sentence Prediction (NSP)**—a single pre-trained BERT backbone can be fine-tuned with just one additional output layer to achieve state-of-the-art performance across eleven NLP benchmarks, pushing the **GLUE** score to **80.5%** (**82.1** overall test average on BERT-Large across the eight evaluated tasks), **SQuAD v1.1** to **93.2 F1**, **SQuAD v2.0** to **83.1 F1**, and **SWAG** to **86.3%** accuracy.
 
-## Original Paper
+## Original Paper (PDF)
 
-Read Devlin et al.'s canonical paper directly via [arXiv:1810.04805 (PDF)](https://arxiv.org/pdf/1810.04805), the [arXiv abstract page](https://arxiv.org/abs/1810.04805), or the [NAACL-HLT 2019 proceedings (ACL Anthology)](https://aclanthology.org/N19-1423/).
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to read Devlin et al.'s [original paper](/pdfs/bert.pdf) ([arXiv mirror](https://arxiv.org/pdf/1810.04805), [ACL Anthology](https://aclanthology.org/N19-1423/)):
+
+{{< pdf-slides src="/pdfs/bert.pdf" title="BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding (Devlin et al., 2018)" aspect="17/22" >}}
 
 ## Simplified in Plain English
 
@@ -259,6 +261,7 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 | Type | Source | Link |
 | --- | --- | --- |
 | Canonical Paper (arXiv) | Jacob Devlin, Ming-Wei Chang, Kenton Lee, & Kristina Toutanova — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* (Oct. 2018, `arXiv:1810.04805`) | [arXiv PDF](https://arxiv.org/pdf/1810.04805) / [arXiv Abstract](https://arxiv.org/abs/1810.04805) |
+| Local Viewer Copy | Local copy of *BERT* (`arXiv:1810.04805`) for in-page PDF.js viewing | [Local PDF](/pdfs/bert.pdf) |
 | Conference Proceedings | NAACL-HLT 2019 Proceedings (Minneapolis, Minnesota, pp. 4171–4186) | [ACL Anthology N19-1423](https://aclanthology.org/N19-1423/) |
 | Predecessor Architecture | Vaswani et al. (2017) — *Attention Is All You Need* | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) |
 | Related Page | Chronological lineage of neural network breakthroughs | [Deep Learning Timeline](/ai/deep-learning/timeline/) |
