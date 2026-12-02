@@ -90,35 +90,77 @@
     {{- $id := $tc.id | default $page.File.ContentBaseName -}}
     {{- $existing := index ($s.Get "entries") $id -}}
 
-    {{- $name := $tc.name | default (cond (ne $existing nil) $existing.name ($page.LinkTitle | default $page.Title)) -}}
-    {{- $org := $tc.organization | default (cond (ne $existing nil) $existing.organization "") -}}
-    {{- $year := int ($tc.year | default (cond (ne $existing nil) $existing.year ($page.Date.Year))) -}}
-    {{- $date := printf "%v" ($tc.date | default (cond (ne $existing nil) $existing.date (printf "%d" $year))) -}}
-    {{- $category := $tc.category | default (cond (ne $existing nil) $existing.category "LLM") -}}
-    {{- $parameters := printf "%v" ($tc.parameters | default (cond (ne $existing nil) $existing.parameters "—")) -}}
-    {{- $hardware := $tc.hardware | default (cond (ne $existing nil) $existing.hardware "") -}}
+    {{- $name := $tc.name | default "" -}}
+    {{- if and (not $name) $existing }}{{ $name = $existing.name }}{{ end -}}
+    {{- if not $name }}{{ $name = $page.LinkTitle | default $page.Title }}{{ end -}}
 
-    {{- $gpus := float ($tc.gpus | default (cond (ne $existing nil) $existing.gpus 0)) -}}
-    {{- $wallHours := float ($tc.wall_hours | default (cond (ne $existing nil) $existing.wall_hours 0)) -}}
-    {{- $gpuHours := float ($tc.gpu_hours | default (cond (ne $existing nil) $existing.gpu_hours 0)) -}}
+    {{- $org := $tc.organization | default "" -}}
+    {{- if and (not $org) $existing }}{{ $org = $existing.organization }}{{ end -}}
+
+    {{- $yearRaw := $tc.year -}}
+    {{- if and (eq $yearRaw nil) $existing }}{{ $yearRaw = $existing.year }}{{ end -}}
+    {{- if eq $yearRaw nil }}{{ $yearRaw = $page.Date.Year }}{{ end -}}
+    {{- $year := int $yearRaw -}}
+
+    {{- $date := $tc.date -}}
+    {{- if and (not $date) $existing }}{{ $date = $existing.date }}{{ end -}}
+    {{- if not $date }}{{ $date = printf "%d" $year }}{{ end -}}
+    {{- $date = printf "%v" $date -}}
+
+    {{- $category := $tc.category | default "" -}}
+    {{- if and (not $category) $existing }}{{ $category = $existing.category }}{{ end -}}
+    {{- if not $category }}{{ $category = "LLM" }}{{ end -}}
+
+    {{- $parameters := $tc.parameters -}}
+    {{- if and (not $parameters) $existing }}{{ $parameters = $existing.parameters }}{{ end -}}
+    {{- if not $parameters }}{{ $parameters = "—" }}{{ end -}}
+    {{- $parameters = printf "%v" $parameters -}}
+
+    {{- $hardware := $tc.hardware | default "" -}}
+    {{- if and (not $hardware) $existing }}{{ $hardware = $existing.hardware }}{{ end -}}
+
+    {{- $gpusRaw := $tc.gpus -}}
+    {{- if and (eq $gpusRaw nil) $existing }}{{ $gpusRaw = $existing.gpus }}{{ end -}}
+    {{- $gpus := float ($gpusRaw | default 0) -}}
+
+    {{- $wallRaw := $tc.wall_hours -}}
+    {{- if and (eq $wallRaw nil) $existing }}{{ $wallRaw = $existing.wall_hours }}{{ end -}}
+    {{- $wallHours := float ($wallRaw | default 0) -}}
+
+    {{- $gpuHrsRaw := $tc.gpu_hours -}}
+    {{- if and (eq $gpuHrsRaw nil) $existing }}{{ $gpuHrsRaw = $existing.gpu_hours }}{{ end -}}
+    {{- $gpuHours := float ($gpuHrsRaw | default 0) -}}
+
     {{- if and (eq $gpuHours 0.0) (gt $gpus 0.0) (gt $wallHours 0.0) -}}
       {{- $gpuHours = mul $gpus $wallHours -}}
     {{- else if and (eq $wallHours 0.0) (gt $gpus 0.0) (gt $gpuHours 0.0) -}}
       {{- $wallHours = div $gpuHours $gpus -}}
     {{- end -}}
 
-    {{- $costUsd := float ($tc.cost_usd | default (cond (ne $existing nil) $existing.cost_usd 0)) -}}
+    {{- $costRaw := $tc.cost_usd -}}
+    {{- if and (eq $costRaw nil) $existing }}{{ $costRaw = $existing.cost_usd }}{{ end -}}
+    {{- $costUsd := float ($costRaw | default 0) -}}
+
     {{- $costLow := $tc.cost_low_usd -}}
-    {{- if and (eq $costLow nil) (ne $existing nil) }}{{ $costLow = $existing.cost_low_usd }}{{ end -}}
+    {{- if and (eq $costLow nil) $existing }}{{ $costLow = $existing.cost_low_usd }}{{ end -}}
     {{- $costHigh := $tc.cost_high_usd -}}
-    {{- if and (eq $costHigh nil) (ne $existing nil) }}{{ $costHigh = $existing.cost_high_usd }}{{ end -}}
-    {{- $costBasis := $tc.cost_basis | default (cond (ne $existing nil) $existing.cost_basis "") -}}
-    {{- $estimateType := $tc.estimate_type | default (cond (ne $existing nil) $existing.estimate_type "cloud-equivalent") -}}
+    {{- if and (eq $costHigh nil) $existing }}{{ $costHigh = $existing.cost_high_usd }}{{ end -}}
+
+    {{- $costBasis := $tc.cost_basis | default "" -}}
+    {{- if and (not $costBasis) $existing }}{{ $costBasis = $existing.cost_basis }}{{ end -}}
+
+    {{- $estimateType := $tc.estimate_type | default "" -}}
+    {{- if and (not $estimateType) $existing }}{{ $estimateType = $existing.estimate_type }}{{ end -}}
+    {{- if not $estimateType }}{{ $estimateType = "cloud-equivalent" }}{{ end -}}
 
     {{- $tokens := $tc.tokens -}}
-    {{- if and (eq $tokens nil) (ne $existing nil) }}{{ $tokens = $existing.tokens }}{{ end -}}
-    {{- $dataset := $tc.dataset | default (cond (ne $existing nil) $existing.dataset "") -}}
-    {{- $source := $tc.source | default (cond (ne $existing nil) $existing.source "") -}}
+    {{- if and (eq $tokens nil) $existing }}{{ $tokens = $existing.tokens }}{{ end -}}
+
+    {{- $dataset := $tc.dataset | default "" -}}
+    {{- if and (not $dataset) $existing }}{{ $dataset = $existing.dataset }}{{ end -}}
+
+    {{- $source := $tc.source | default "" -}}
+    {{- if and (not $source) $existing }}{{ $source = $existing.source }}{{ end -}}
 
     {{- $sortKey := printf "%04d-%015.0f-%s" $year $costUsd $id -}}
 
