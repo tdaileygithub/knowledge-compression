@@ -57,41 +57,266 @@ Where \( n \) is sequence length, \( d \) is representation dimension, \( k \) i
 
 ## Transformer Architecture
 
-The original Transformer is an **encoder-decoder** network composed of \( N = 6 \) identical encoder layers and \( N = 6 \) identical decoder layers, each wrapped in residual connections and layer normalization, \( \mathrm{LayerNorm}(x + \mathrm{Sublayer}(x)) \):
+The original Transformer is an **encoder-decoder** network composed of \( N = 6 \) identical encoder layers and \( N = 6 \) identical decoder layers, each wrapped in residual connections and layer normalization, \( \mathrm{LayerNorm}(x + \mathrm{Sublayer}(x)) \). Switch between **Base (65M)** and **Big (213M)** below, or click any block to inspect its dimensions and equations:
 
-```mermaid
-flowchart TB
-    IN["Input Tokens"] --> IE["Input Embedding<br/>× √d_model"]
-    IE --> IPE["+ Positional Encoding"]
-
-    OUT_IN["Shifted Output Tokens"] --> OE["Output Embedding<br/>× √d_model"]
-    OE --> OPE["+ Positional Encoding"]
-
-    subgraph ENC["Encoder Stack (N = 6)"]
-        direction TB
-        E_MHA["Multi-Head<br/>Self-Attention"]
-        E_AN1["Add & Norm"]
-        E_FFN["Position-Wise<br/>Feed-Forward"]
-        E_AN2["Add & Norm"]
-        E_MHA --> E_AN1 --> E_FFN --> E_AN2
-    end
-
-    subgraph DEC["Decoder Stack (N = 6)"]
-        direction TB
-        D_MMHA["Masked Multi-Head<br/>Self-Attention"]
-        D_AN1["Add & Norm"]
-        D_XMHA["Encoder-Decoder<br/>Cross-Attention"]
-        D_AN2["Add & Norm"]
-        D_FFN["Position-Wise<br/>Feed-Forward"]
-        D_AN3["Add & Norm"]
-        D_MMHA --> D_AN1 --> D_XMHA --> D_AN2 --> D_FFN --> D_AN3
-    end
-
-    IPE --> E_MHA
-    OPE --> D_MMHA
-    E_AN2 -->|"Keys (K) & Values (V)"| D_XMHA
-    D_AN3 --> LIN["Linear Projection"]
-    LIN --> SM["Softmax → Next-Token Probabilities"]
+```model-diagram
+{
+  "title": "The Transformer Encoder–Decoder Architecture (Vaswani et al., 2017)",
+  "cols": 6,
+  "rows": 2,
+  "padTop": 42,
+  "padBottom": 26,
+  "rowStep": 106,
+  "boxHeight": 54,
+  "crossEdgeLabel": "Encoder → Decoder (K, V)",
+  "defaultVariant": 0,
+  "defaultNode": 2,
+  "variants": [
+    {
+      "id": "base",
+      "label": "Base (65M)",
+      "summary": "Transformer Base · N=6 layers · d_model=512 · d_ff=2,048 · 8 heads (d_k=64) · ~65M params · 12h on 8×P100",
+      "groupLabels": {
+        "enc": "Encoder Stack (N = 6 · d_model = 512)",
+        "dec": "Decoder Stack (N = 6 · d_model = 512)"
+      },
+      "overrides": {
+        "enc_emb": { "sublabel": "512-D × √512 + PE" },
+        "enc_attn": { "sublabel": "8 heads (d_k=64)" },
+        "enc_ffn": { "sublabel": "512 → 2,048 → 512" },
+        "dec_emb": { "sublabel": "512-D × √512 + PE" },
+        "dec_attn": { "sublabel": "8 heads (causal)" },
+        "dec_xattn": { "sublabel": "8 heads (K,V←Enc)" },
+        "dec_ffn": { "sublabel": "512 → 2,048 → 512" }
+      }
+    },
+    {
+      "id": "big",
+      "label": "Big (213M)",
+      "summary": "Transformer Big · N=6 layers · d_model=1,024 · d_ff=4,096 · 16 heads (d_k=64) · ~213M params · 3.5d on 8×P100",
+      "groupLabels": {
+        "enc": "Encoder Stack (N = 6 · d_model = 1,024)",
+        "dec": "Decoder Stack (N = 6 · d_model = 1,024)"
+      },
+      "overrides": {
+        "enc_emb": { "sublabel": "1024-D × √1024 + PE" },
+        "enc_attn": { "sublabel": "16 heads (d_k=64)" },
+        "enc_ffn": { "sublabel": "1024 → 4,096 → 1024" },
+        "dec_emb": { "sublabel": "1024-D × √1024 + PE" },
+        "dec_attn": { "sublabel": "16 heads (causal)" },
+        "dec_xattn": { "sublabel": "16 heads (K,V←Enc)" },
+        "dec_ffn": { "sublabel": "1024 → 4,096 → 1024" }
+      }
+    }
+  ],
+  "groups": [
+    { "id": "enc", "label": "Encoder Stack (N = 6)", "colStart": 2, "colEnd": 4, "rowStart": 0, "rowEnd": 0 },
+    { "id": "dec", "label": "Decoder Stack (N = 6)", "colStart": 2, "colEnd": 4, "rowStart": 1, "rowEnd": 1 }
+  ],
+  "nodes": [
+    {
+      "id": "enc_in",
+      "name": "Source Tokens",
+      "kind": "input",
+      "kindLabel": "Input",
+      "sublabel": "BPE / WordPiece IDs",
+      "role": "Source sequence fed to the bidirectional encoder",
+      "col": 0,
+      "row": 0,
+      "w": 128,
+      "metrics": [
+        ["Tokenization", "~37K shared BPE (EN-DE) / 32K WordPiece (EN-FR)"],
+        ["Batching", "~25,000 source tokens per batch"],
+        ["Path Length", "O(1) between any two tokens once encoded"],
+        ["Role", "Encodes full source sentence in parallel"]
+      ]
+    },
+    {
+      "id": "enc_emb",
+      "name": "Embed + PosEnc",
+      "kind": "embed",
+      "kindLabel": "Embed",
+      "sublabel": "d_model × √d + PE",
+      "role": "Tied token embedding scaled by √d_model plus fixed sinusoids",
+      "col": 1,
+      "row": 0,
+      "w": 134,
+      "metrics": [
+        ["Weight Sharing", "Tied with decoder embedding & pre-softmax head"],
+        ["Scaling Factor", "Multiplied by √d_model before adding PE"],
+        ["Positional Encoding", "Fixed sin/cos waves (2π to 10,000·2π)"],
+        ["Dropout", "P_drop applied to embedding + PE sum"]
+      ]
+    },
+    {
+      "id": "enc_attn",
+      "name": "Self-Attention",
+      "kind": "attn",
+      "kindLabel": "Encoder",
+      "sublabel": "Multi-Head + Add&Norm",
+      "role": "Unmasked bidirectional self-attention across all source tokens",
+      "col": 2,
+      "row": 0,
+      "w": 134,
+      "metrics": [
+        ["Mechanism", "Scaled Dot-Product: softmax(QKᵀ / √d_k) V"],
+        ["Attention Scope", "Every source token attends to all source tokens"],
+        ["Residual & Norm", "LayerNorm(x + Dropout(MHA(x)))"],
+        ["Complexity", "O(n² · d) per layer, O(1) sequential ops"]
+      ]
+    },
+    {
+      "id": "enc_ffn",
+      "name": "Encoder FFN",
+      "kind": "ffn",
+      "kindLabel": "Encoder",
+      "sublabel": "ReLU MLP + Add&Norm",
+      "role": "Position-wise two-layer ReLU feed-forward network",
+      "col": 3,
+      "row": 0,
+      "w": 134,
+      "metrics": [
+        ["Equation", "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2"],
+        ["Expansion Ratio", "4× inner expansion (d_ff = 4 · d_model)"],
+        ["Residual & Norm", "LayerNorm(x + Dropout(FFN(x)))"],
+        ["Depth", "Repeated across N = 6 identical encoder layers"]
+      ]
+    },
+    {
+      "id": "enc_out",
+      "name": "Encoded Memory",
+      "kind": "state",
+      "kindLabel": "Memory",
+      "sublabel": "Keys (K) & Values (V)",
+      "role": "Final encoder representations supplied to every decoder layer",
+      "col": 4,
+      "row": 0,
+      "w": 134,
+      "metrics": [
+        ["Outputs", "Contextualized source sequence of length n"],
+        ["Consumer", "Every decoder layer's Cross-Attention sublayer"],
+        ["Projections", "Provides K and V while decoder provides Q"],
+        ["Advantage", "Computed once in parallel per source sentence"]
+      ]
+    },
+    {
+      "id": "dec_in",
+      "name": "Shifted Outputs",
+      "kind": "input",
+      "kindLabel": "Target",
+      "sublabel": "Right-shifted tokens",
+      "role": "Autoregressive target prefix shifted right by one position",
+      "col": 0,
+      "row": 1,
+      "w": 128,
+      "metrics": [
+        ["Shifting", "Offset by 1 so position t predicts token t+1"],
+        ["Batching", "~25,000 target tokens per batch"],
+        ["Training Mode", "Teacher-forced parallel forward pass"],
+        ["Decoding", "Beam search (width 4, length penalty α = 0.6)"]
+      ]
+    },
+    {
+      "id": "dec_emb",
+      "name": "Embed + PosEnc",
+      "kind": "embed",
+      "kindLabel": "Embed",
+      "sublabel": "d_model × √d + PE",
+      "role": "Target token embedding (tied weights) plus sinusoidal PE",
+      "col": 1,
+      "row": 1,
+      "w": 134,
+      "metrics": [
+        ["Weight Sharing", "Shares weight matrix with encoder & LM head"],
+        ["Scaling Factor", "Multiplied by √d_model"],
+        ["Positional Encoding", "Sinusoidal PE enables length extrapolation"],
+        ["Dropout", "0.1 (Base & Big EN-FR) / 0.3 (Big EN-DE)"]
+      ]
+    },
+    {
+      "id": "dec_attn",
+      "name": "Masked Self-Attn",
+      "kind": "attn",
+      "kindLabel": "Decoder",
+      "sublabel": "Causal + Add&Norm",
+      "role": "Causally masked self-attention preserving autoregression",
+      "col": 2,
+      "row": 1,
+      "w": 134,
+      "metrics": [
+        ["Masking", "Sets future logits (j > i) to -∞ before softmax"],
+        ["Attention Scope", "Position i attends only to positions ≤ i"],
+        ["Residual & Norm", "LayerNorm(x + Dropout(MaskedMHA(x)))"],
+        ["Role", "Models target-side syntax and partial generation"]
+      ]
+    },
+    {
+      "id": "dec_xattn",
+      "name": "Cross-Attention",
+      "kind": "attn",
+      "kindLabel": "Decoder",
+      "sublabel": "Q←Dec, K/V←Enc",
+      "role": "Attends over full encoded source sequence via encoder K, V",
+      "col": 3,
+      "row": 1,
+      "w": 134,
+      "metrics": [
+        ["Queries (Q)", "Come from previous decoder sublayer"],
+        ["Keys & Values", "Come from final encoder stack output"],
+        ["Residual & Norm", "LayerNorm(x + Dropout(CrossMHA(x)))"],
+        ["Role", "Aligns generated target tokens with source context"]
+      ]
+    },
+    {
+      "id": "dec_ffn",
+      "name": "Decoder FFN",
+      "kind": "ffn",
+      "kindLabel": "Decoder",
+      "sublabel": "ReLU MLP + Add&Norm",
+      "role": "Position-wise ReLU FFN repeated across N = 6 decoder layers",
+      "col": 4,
+      "row": 1,
+      "w": 134,
+      "metrics": [
+        ["Equation", "FFN(x) = max(0, xW_1 + b_1)W_2 + b_2"],
+        ["Expansion Ratio", "4× inner expansion (d_ff = 4 · d_model)"],
+        ["Residual & Norm", "LayerNorm(x + Dropout(FFN(x)))"],
+        ["Depth", "N = 6 decoder layers"]
+      ]
+    },
+    {
+      "id": "out",
+      "name": "Linear + Softmax",
+      "kind": "output",
+      "kindLabel": "Output",
+      "sublabel": "Next-token probs",
+      "role": "Tied linear projection + softmax with label smoothing",
+      "col": 5,
+      "row": 1,
+      "w": 130,
+      "metrics": [
+        ["Weight Tying", "Shares embedding matrix transpose"],
+        ["Loss Objective", "Cross-entropy with label smoothing ε_ls = 0.1"],
+        ["Optimizer", "Adam (β1=0.9, β2=0.98), 4K-step linear warmup"],
+        ["Benchmarks", "28.4 BLEU (EN-DE) · 41.8 BLEU (EN-FR) on Big"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "enc_in", "to": "enc_emb", "type": "solid" },
+    { "from": "enc_emb", "to": "enc_attn", "type": "solid" },
+    { "from": "enc_attn", "to": "enc_ffn", "type": "solid" },
+    { "from": "enc_ffn", "to": "enc_out", "type": "solid" },
+    { "from": "dec_in", "to": "dec_emb", "type": "solid" },
+    { "from": "dec_emb", "to": "dec_attn", "type": "solid" },
+    { "from": "dec_attn", "to": "dec_xattn", "type": "solid" },
+    { "from": "dec_xattn", "to": "dec_ffn", "type": "solid" },
+    { "from": "dec_ffn", "to": "out", "type": "solid" },
+    { "from": "enc_out", "to": "dec_xattn", "type": "cross", "fromSide": "bottom", "toSide": "top", "label": "K, V" },
+    { "from": "enc_emb", "to": "enc_ffn", "type": "skip", "fromSide": "top", "toSide": "top", "curve": 28, "label": "residual (+)" },
+    { "from": "dec_emb", "to": "dec_xattn", "type": "skip", "fromSide": "bottom", "toSide": "bottom", "curve": 26, "label": "residual (+)" }
+  ]
+}
 ```
 
 ## Core Mechanisms

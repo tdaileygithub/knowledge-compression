@@ -58,36 +58,157 @@ This repeated product produces two opposing failure modes as lag \(q\) grows:
 
 ## The 1997 LSTM Memory Cell Architecture
 
-To enforce constant error flow without sacrificing selective reading and writing, Hochreiter and Schmidhuber replaced standard recurrent hidden units with **memory cell blocks**. Each cell \(c_j\) pairs an internal linear self-loop (the **Constant Error Carousel**) with two learned multiplicative gates:
+To enforce constant error flow without sacrificing selective reading and writing, Hochreiter and Schmidhuber replaced standard recurrent hidden units with **memory cell blocks**. Each cell \(c_j\) pairs an internal linear self-loop (the **Constant Error Carousel**) with two learned multiplicative gates. Hover, click, or use `←` / `→` to inspect every gate and equation, or toggle **All Blocks**:
 
-```mermaid
-flowchart LR
-    X["Inputs & Recurrent<br/>Activations at t"] -->|"net_c"| G["Input Squashing<br/>g(net_c) in [-2, 2]"]
-    X -->|"net_in"| IN["Input Gate<br/>y^in = sigmoid(net_in)"]
-    X -->|"net_out"| OUT["Output Gate<br/>y^out = sigmoid(net_out)"]
-
-    G --> MUL_IN(("x"))
-    IN --> MUL_IN
-
-    MUL_IN --> ADD(("+"))
-    ADD --> CEC["Cell State s_c(t)<br/>Constant Error Carousel<br/>(fixed self-weight = 1.0)"]
-    CEC -->|"s_c(t-1) x 1.0"| ADD
-
-    CEC --> H["Output Squashing<br/>h(s_c) in [-1, 1]"]
-    H --> MUL_OUT(("x"))
-    OUT --> MUL_OUT
-
-    MUL_OUT --> Y["Cell Output<br/>y^c(t)"]
+```model-diagram
+{
+  "title": "1997 LSTM Memory Cell Architecture",
+  "subtitle": "Linear Constant Error Carousel (self-weight 1.0) protected by multiplicative input & output gates",
+  "cols": 5,
+  "rows": 3,
+  "padTop": 44,
+  "padBottom": 24,
+  "rowStep": 88,
+  "boxHeight": 52,
+  "crossEdgeLabel": "Fixed 1.0 self-loop (CEC)",
+  "defaultNode": 4,
+  "groups": [
+    { "id": "cell", "label": "Memory Cell Block c_j (shared input & output gates across S cells)", "colStart": 1, "colEnd": 4, "rowStart": 0, "rowEnd": 2 }
+  ],
+  "nodes": [
+    {
+      "id": "x",
+      "name": "Inputs & Recurrent",
+      "kind": "input",
+      "kindLabel": "Input",
+      "sublabel": "[x(t), y(t-1)]",
+      "role": "External inputs and previous step outputs entering at time t",
+      "col": 0,
+      "row": 1,
+      "w": 146,
+      "metrics": [
+        ["Signals", "External input x(t) + previous hidden/cell outputs"],
+        ["Targets", "Drives net_c, net_in, and net_out in parallel"],
+        ["Update Rule", "Truncated BPTT/RTRL outside cell boundaries"],
+        ["Complexity", "O(W) operations per time step"]
+      ]
+    },
+    {
+      "id": "g",
+      "name": "Input Squashing g",
+      "kind": "ffn",
+      "kindLabel": "Transform",
+      "sublabel": "g(net_c) ∈ [-2, 2]",
+      "role": "Centered logistic sigmoid candidate value for cell state",
+      "col": 1,
+      "row": 0,
+      "w": 152,
+      "metrics": [
+        ["1997 Equation", "g(x) = 4σ(x) - 2 ∈ (-2, 2)"],
+        ["Role", "Transforms weighted inputs into candidate memory content"],
+        ["Error Flow", "Error exiting g is truncated at cell boundary"],
+        ["Modern Equivalent", "tanh candidate activation in modern LSTM"]
+      ]
+    },
+    {
+      "id": "gin",
+      "name": "Input Gate (y^in)",
+      "kind": "gate",
+      "kindLabel": "Gate",
+      "sublabel": "σ(net_in) ∈ (0, 1)",
+      "role": "Learns when to open and write inputs into cell state",
+      "col": 1,
+      "row": 1,
+      "w": 152,
+      "metrics": [
+        ["1997 Equation", "y^in_j(t) = σ(net_in_j(t))"],
+        ["Protection", "Shields memory from input weight conflicts & noise"],
+        ["Bias Init", "Negative bias (-1 to -3) keeps gate closed early"],
+        ["Sharing", "Shared across all S cells in a Memory Cell Block"]
+      ]
+    },
+    {
+      "id": "gout",
+      "name": "Output Gate (y^out)",
+      "kind": "gate",
+      "kindLabel": "Gate",
+      "sublabel": "σ(net_out) ∈ (0, 1)",
+      "role": "Learns when to expose internal state to downstream units",
+      "col": 1,
+      "row": 2,
+      "w": 152,
+      "metrics": [
+        ["1997 Equation", "y^out_j(t) = σ(net_out_j(t))"],
+        ["Protection", "Shields downstream layers from output weight conflicts"],
+        ["Error Flow", "Modulates error entering cell from downstream network"],
+        ["Sharing", "Shared across all S cells in a Memory Cell Block"]
+      ]
+    },
+    {
+      "id": "cec",
+      "name": "CEC Cell State s_c(t)",
+      "kind": "state",
+      "kindLabel": "CEC Core",
+      "sublabel": "s_c(t-1)·1.0 + y^in·g",
+      "role": "Linear self-loop preserving constant error flow (Jacobian = 1)",
+      "col": 2,
+      "row": 0.5,
+      "w": 158,
+      "metrics": [
+        ["1997 Equation", "s_c(t) = s_c(t-1) + y^in(t) · g(net_c(t))"],
+        ["Self-Weight", "Fixed 1.0 (linear identity activation f'(x) = 1)"],
+        ["Gradient Flow", "∂s_c(t)/∂s_c(t-1) = 1 (zero decay over 1,000+ steps)"],
+        ["1997 Caveat", "No forget gate yet (added later by Gers et al., 2000)"]
+      ]
+    },
+    {
+      "id": "h",
+      "name": "Output Squashing h",
+      "kind": "ffn",
+      "kindLabel": "Transform",
+      "sublabel": "h(s_c) ∈ [-1, 1]",
+      "role": "Squashes unbounded cell state before output gating",
+      "col": 3,
+      "row": 1,
+      "w": 152,
+      "metrics": [
+        ["1997 Equation", "h(x) = 2σ(x) - 1 ∈ (-1, 1)"],
+        ["Role", "Bounds read amplitude without touching linear CEC loop"],
+        ["Modern Equivalent", "tanh(c_t) in modern LSTM"],
+        ["Connection", "Reads directly from s_c(t) into output multiplier"]
+      ]
+    },
+    {
+      "id": "y",
+      "name": "Cell Output y^c(t)",
+      "kind": "output",
+      "kindLabel": "Output",
+      "sublabel": "y^out(t) · h(s_c(t))",
+      "role": "Gated cell output emitted to downstream network and next step",
+      "col": 4,
+      "row": 1.5,
+      "w": 150,
+      "metrics": [
+        ["1997 Equation", "y^c_j(t) = y^out_j(t) · h(s_c_j(t))"],
+        ["Multiplication", "Product of Output Gate y^out and squashed state h(s_c)"],
+        ["Bridgeable Lag", "Solved 1,000+ step noisy sequence tasks"],
+        ["Cell Block", "S cells share gates to emit S-dimensional vectors"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "x", "to": "g", "type": "solid", "label": "net_c" },
+    { "from": "x", "to": "gin", "type": "solid", "label": "net_in" },
+    { "from": "x", "to": "gout", "type": "solid", "label": "net_out" },
+    { "from": "g", "to": "cec", "type": "solid", "label": "× y^in" },
+    { "from": "gin", "to": "cec", "type": "solid", "label": "gate write" },
+    { "from": "cec", "to": "cec", "type": "self", "curve": -34, "label": "× 1.0 (CEC)" },
+    { "from": "cec", "to": "h", "type": "solid" },
+    { "from": "h", "to": "y", "type": "solid", "label": "× y^out" },
+    { "from": "gout", "to": "y", "type": "solid", "label": "gate read" }
+  ]
+}
 ```
-
-### Core Components
-
-| Component | 1997 Notation | Role |
-| --- | --- | --- |
-| **Constant Error Carousel (CEC)** | \(s_{c_j}(t)\) | Linear unit with identity activation (\(f_{c_j}(x) = x\), \(f'_{c_j} = 1\)) and fixed self-connection weight `1.0`, trapping error signals so they neither vanish nor explode over time. |
-| **Input Gate** | \(y^{\text{in}_j}(t)\) | Multiplicative gate in \((0, 1)\) that learns when to open and write new inputs into \(s_{c_j}\), shielding stored memory from **input weight conflicts** and irrelevant distractors. |
-| **Output Gate** | \(y^{\text{out}_j}(t)\) | Multiplicative gate in \((0, 1)\) that learns when to expose \(h(s_{c_j})\) to the rest of the network, shielding downstream units from **output weight conflicts**. |
-| **Memory Cell Block** | \(c_j^1, \dots, c_j^S\) | A group of \(S\) cells sharing a single input gate and output gate, reducing parameter count while allowing multi-dimensional vectors to be stored and read together. |
 
 ### Forward Pass Equations (Original 1997 Formulation)
 

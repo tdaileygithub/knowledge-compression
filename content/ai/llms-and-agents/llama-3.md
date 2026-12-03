@@ -130,25 +130,228 @@ To size the flagship model before committing tens of millions of GPU hours, Meta
 
 ## Model Layers & Notable Design Choices
 
-End-to-end, a Llama 3 model consists of an **input token embedding**, a stack of \( L \) identical **pre-norm decoder blocks** (32, 80, or 126 layers), a **final RMSNorm**, and an **untied linear LM head** projecting back to the 128,256-token vocabulary.
+End-to-end, a Llama 3 model consists of an **untied input token embedding**, a stack of \( L \) identical **pre-norm decoder blocks** (32, 80, or 126 layers), a **final RMSNorm**, and an **untied linear LM head** projecting back to the 128,256-token vocabulary. Switch between **Llama 3 8B**, **70B**, and **405B** below to inspect block dimensions, GQA ratios, and systems co-design:
 
-```mermaid
-flowchart TB
-    TOK["Input Token IDs (128,256 vocab)"] --> EMB["Token Embedding (d_model)"]
-
-    subgraph BLOCK["Decoder Layer × L (32 / 80 / 126)"]
-        direction TB
-        N1["Pre-RMSNorm"] --> GQA["Causal Grouped-Query Attention (8 KV heads, RoPE θ = 500,000, doc-boundary mask)"]
-        GQA --> ADD1["Residual Add (+)"]
-        ADD1 --> N2["Pre-RMSNorm"]
-        N2 --> FFN["SwiGLU Feed-Forward Network (W_gate, W_up, W_down — bias-free)"]
-        FFN --> ADD2["Residual Add (+)"]
-    end
-
-    EMB --> N1
-    ADD2 --> FN["Final RMSNorm"]
-    FN --> HEAD["Untied LM Head (d_model → 128,256)"]
-    HEAD --> SM["Softmax → Next-Token Probabilities"]
+```model-diagram
+{
+  "title": "Llama 3 Dense Decoder Architecture (8B / 70B / 405B)",
+  "cols": 6,
+  "rows": 2,
+  "padTop": 42,
+  "padBottom": 26,
+  "rowStep": 102,
+  "boxHeight": 54,
+  "defaultVariant": 2,
+  "defaultNode": 3,
+  "variants": [
+    {
+      "id": "8b",
+      "label": "Llama 3 8B",
+      "summary": "Llama 3 8B · L=32 · d_model=4,096 · d_ff=14,336 · 32 Q / 8 KV (4:1 GQA) · 128K ctx · 1.46M H100 hrs",
+      "groupLabels": { "block": "Pre-RMSNorm Decoder Block × 32 (d_model = 4,096)" },
+      "overrides": {
+        "emb": { "sublabel": "4,096-D (Untied)" },
+        "gqa": { "sublabel": "32 Q / 8 KV · RoPE 500K" },
+        "ffn": { "sublabel": "4,096 → 14,336 → 4,096" },
+        "head": { "sublabel": "4,096 → 128,256 (Untied)" }
+      }
+    },
+    {
+      "id": "70b",
+      "label": "Llama 3 70B",
+      "summary": "Llama 3 70B · L=80 · d_model=8,192 · d_ff=28,672 · 64 Q / 8 KV (8:1 GQA) · 128K ctx · 7.00M H100 hrs",
+      "groupLabels": { "block": "Pre-RMSNorm Decoder Block × 80 (d_model = 8,192)" },
+      "overrides": {
+        "emb": { "sublabel": "8,192-D (Untied)" },
+        "gqa": { "sublabel": "64 Q / 8 KV · RoPE 500K" },
+        "ffn": { "sublabel": "8,192 → 28,672 → 8,192" },
+        "head": { "sublabel": "8,192 → 128,256 (Untied)" }
+      }
+    },
+    {
+      "id": "405b",
+      "label": "Llama 3 405B",
+      "summary": "Llama 3 405B · L=126 (16×8-2) · d_model=16,384 · d_ff=53,248 · 128 Q / 8 KV (16:1 GQA) · 30.84M H100 hrs",
+      "groupLabels": { "block": "Pre-RMSNorm Decoder Block × 126 (d_model = 16,384)" },
+      "overrides": {
+        "emb": { "sublabel": "16,384-D (Untied)" },
+        "gqa": { "sublabel": "128 Q / 8 KV · RoPE 500K" },
+        "ffn": { "sublabel": "16,384 → 53,248 → 16,384" },
+        "head": { "sublabel": "16,384 → 128,256 (Untied)" }
+      }
+    }
+  ],
+  "groups": [
+    { "id": "block", "label": "Pre-RMSNorm Decoder Block × L", "colStart": 2, "colEnd": 4, "rowStart": 0, "rowEnd": 1 }
+  ],
+  "nodes": [
+    {
+      "id": "tok",
+      "name": "Input Token IDs",
+      "kind": "input",
+      "kindLabel": "Input",
+      "sublabel": "128,256 tiktoken",
+      "role": "Packed sequences up to 128K tokens with document-boundary masks",
+      "col": 0,
+      "row": 0.5,
+      "w": 128,
+      "metrics": [
+        ["Vocabulary", "128,256 tokens (100K tiktoken + 28K multilingual)"],
+        ["Compression", "~3.94 chars/token (up from ~3.17 in Llama 2)"],
+        ["Context Window", "8K initial → 128K extended across 6 stages"],
+        ["Masking", "Document-boundary mask blocks cross-doc attention"]
+      ]
+    },
+    {
+      "id": "emb",
+      "name": "Untied Embedding",
+      "kind": "embed",
+      "kindLabel": "Embed",
+      "sublabel": "d_model (Untied)",
+      "role": "Maps 128K token IDs to d_model without tying to output head",
+      "col": 1,
+      "row": 0.5,
+      "w": 132,
+      "metrics": [
+        ["Weight Tying", "Untied (~2.1B params per matrix at 405B scale)"],
+        ["Positional Info", "None here — RoPE applied inside Q/K attention"],
+        ["Quantization", "Kept in BF16 for inference accuracy"],
+        ["Pipeline Stage 0", "405B drops 1 block on Stage 0 to balance embedding RAM"]
+      ]
+    },
+    {
+      "id": "rms1",
+      "name": "Pre-RMSNorm 1",
+      "kind": "norm",
+      "kindLabel": "Norm",
+      "sublabel": "No mean sub / bias",
+      "role": "Root Mean Square LayerNorm prior to attention",
+      "col": 2,
+      "row": 0,
+      "w": 126,
+      "metrics": [
+        ["Equation", "x / √(mean(x²) + ε) ⊙ γ"],
+        ["Parameters", "Learnable gain γ only (zero additive biases)"],
+        ["Placement", "Pre-norm before GQA projections"],
+        ["Dropout", "0.0 (no dropout across pre-training)"]
+      ]
+    },
+    {
+      "id": "gqa",
+      "name": "Causal GQA + RoPE",
+      "kind": "attn",
+      "kindLabel": "Attention",
+      "sublabel": "8 KV heads · θ=500K",
+      "role": "Grouped-Query Attention with fixed 8 KV heads and d_h = 128",
+      "col": 3,
+      "row": 0,
+      "w": 136,
+      "metrics": [
+        ["Head Dimension", "Fixed d_h = 128 across 8B, 70B, and 405B"],
+        ["GQA Sharing", "Always 8 KV heads (4:1 / 8:1 / 16:1 query sharing)"],
+        ["KV-Cache Savings", "16× KV-cache reduction at 405B & 128K context"],
+        ["RoPE Base", "θ = 500,000 for 128K long-context extrapolation"]
+      ]
+    },
+    {
+      "id": "add1",
+      "name": "Residual Add (+)",
+      "kind": "state",
+      "kindLabel": "Residual",
+      "sublabel": "x + GQA(RMS(x))",
+      "role": "Adds GQA output back into un-normalized residual stream",
+      "col": 4,
+      "row": 0,
+      "w": 124,
+      "metrics": [
+        ["Operation", "h_mid = x + GQA(RMSNorm(x))"],
+        ["Multimodal Hook", "Frozen backbone accepts gated image/video cross-attn every 4th layer"],
+        ["Parallelism", "4D: Tensor × Context × Pipeline × FSDP"],
+        ["Utilization", "38–43% MFU (~400 TFLOPS per H100 GPU)"]
+      ]
+    },
+    {
+      "id": "rms2",
+      "name": "Pre-RMSNorm 2",
+      "kind": "norm",
+      "kindLabel": "Norm",
+      "sublabel": "Before SwiGLU",
+      "role": "RMSNorm prior to bias-free SwiGLU feed-forward network",
+      "col": 2,
+      "row": 1,
+      "w": 126,
+      "metrics": [
+        ["Placement", "Pre-norm before W_gate / W_up projections"],
+        ["Bias Terms", "None anywhere in attention or FFN"],
+        ["FP8 Sensitivity", "Inner layers quantize cleanly to FP8"],
+        ["First/Last Layers", "First & last transformer layers stay in BF16"]
+      ]
+    },
+    {
+      "id": "ffn",
+      "name": "SwiGLU FFN",
+      "kind": "ffn",
+      "kindLabel": "FFN",
+      "sublabel": "1.3× widened SwiGLU",
+      "role": "Bias-free 3-matrix gated MLP aligned to 1,024 multiples",
+      "col": 3,
+      "row": 1,
+      "w": 136,
+      "metrics": [
+        ["Equation", "(SiLU(x W_gate) ⊙ (x W_up)) W_down"],
+        ["Width Rule", "1.3× over (8/3)·d_model, rounded to 1,024 multiples"],
+        ["Matrices", "W_gate, W_up, W_down (all bias-free)"],
+        ["Why Dense", "Chosen over MoE for 16K-GPU stability without routing bottlenecks"]
+      ]
+    },
+    {
+      "id": "add2",
+      "name": "Residual Add (+)",
+      "kind": "state",
+      "kindLabel": "Residual",
+      "sublabel": "h + SwiGLU(RMS(h))",
+      "role": "Completes one decoder layer; 126 layers balanced across 16 PP stages",
+      "col": 4,
+      "row": 1,
+      "w": 124,
+      "metrics": [
+        ["Operation", "h_out = h_mid + SwiGLU(RMSNorm(h_mid))"],
+        ["405B Depth Math", "16 PP stages × 8 - 2 = 126 layers (balances Stage 0 & 15)"],
+        ["Total Compute", "3.8 × 10²⁵ FLOPs over 15.6T tokens (405B)"],
+        ["Reliability", ">90% effective training time despite ~1 fault / 3 hrs"]
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Final RMS + Head",
+      "kind": "output",
+      "kindLabel": "Output",
+      "sublabel": "Untied 128K Softmax",
+      "role": "Final RMSNorm + untied linear LM head to 128,256-token vocabulary",
+      "col": 5,
+      "row": 0.5,
+      "w": 132,
+      "metrics": [
+        ["LM Head", "Untied linear projection d_model → 128,256 logits"],
+        ["Precision", "Kept in BF16 alongside embedding for accuracy"],
+        ["Post-Training", "6 rounds of SFT + Rejection Sampling + DPO"],
+        ["Benchmarks", "88.6 MMLU · 96.8 GSM8K · 89.0 HumanEval (405B)"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "tok", "to": "emb", "type": "solid" },
+    { "from": "emb", "to": "rms1", "type": "solid" },
+    { "from": "rms1", "to": "gqa", "type": "solid" },
+    { "from": "gqa", "to": "add1", "type": "solid" },
+    { "from": "emb", "to": "add1", "type": "skip", "fromSide": "top", "toSide": "top", "curve": 30, "label": "residual (+)" },
+    { "from": "add1", "to": "rms2", "type": "solid" },
+    { "from": "rms2", "to": "ffn", "type": "solid" },
+    { "from": "ffn", "to": "add2", "type": "solid" },
+    { "from": "add1", "to": "add2", "type": "skip", "fromSide": "right", "toSide": "right", "curve": 24 },
+    { "from": "add2", "to": "head", "type": "solid" }
+  ]
+}
 ```
 
 ### Anatomy of Each Layer

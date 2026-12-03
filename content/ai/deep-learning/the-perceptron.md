@@ -49,23 +49,86 @@ Rosenblatt framed the paper around three foundational questions about biological
 
 ## Architecture of the Photoperceptron
 
-Rosenblatt illustrated the theory with a **photoperceptron**—a visual pattern-recognition system organized into three functional layers with feedback reinforcement:
+Rosenblatt illustrated the theory with a **photoperceptron**—a visual pattern-recognition system organized into three functional layers with feedback reinforcement. Click, hover, or use `←` / `→` to inspect each stage, or toggle **All Blocks** for a full breakdown:
 
-```mermaid
-flowchart LR
-    S["Sensory Retina (S-points)<br/>Photocells receiving<br/>optical stimuli"] -->|"random excitatory (+)<br/>& inhibitory (-) links"| A["Association Area (A-units)<br/>Thresholded feature detectors<br/>fire when net input >= theta"]
-    A -->|"weighted values (V)<br/>from source-sets"| R["Response Units (R-units)<br/>Mutually inhibitory<br/>binary outputs"]
-    R -.->|"reinforcement feedback<br/>updates active A-unit values"| A
+```model-diagram
+{
+  "title": "Photoperceptron Three-Stage Architecture",
+  "subtitle": "Sensory retina → random association projection → mutually inhibitory response units",
+  "cols": 3,
+  "rows": 1,
+  "padTop": 28,
+  "padBottom": 58,
+  "rowStep": 88,
+  "boxHeight": 58,
+  "crossEdgeLabel": "Reinforcement feedback",
+  "defaultNode": 1,
+  "nodes": [
+    {
+      "id": "s",
+      "name": "Sensory Retina (S-points)",
+      "kind": "input",
+      "kindLabel": "Sensory",
+      "sublabel": "2D optical grid (400 in Mark I)",
+      "role": "Transduces raw optical stimuli into binary or graded impulses",
+      "col": 0,
+      "row": 0,
+      "w": 200,
+      "metrics": [
+        ["Notation", "S-points (photocells)"],
+        ["Input Domain", "2D optical pattern / retina"],
+        ["Outgoing Links", "Random excitatory (+1) & inhibitory (-1) projections"],
+        ["Mark I Hardware", "20 × 20 cadmium sulfide photocells (400 S-units)"],
+        ["Learning", "Fixed sensory transduction (no synaptic updates)"],
+        ["Role", "Encodes raw visual stimulus before statistical mixing"]
+      ]
+    },
+    {
+      "id": "a",
+      "name": "Association Area (A-units)",
+      "kind": "attn",
+      "kindLabel": "Hidden",
+      "sublabel": "Thresholded detectors (512 in Mark I)",
+      "role": "Fires when random excitatory/inhibitory S-inputs meet threshold θ",
+      "col": 1,
+      "row": 0,
+      "w": 208,
+      "metrics": [
+        ["Notation", "A-units (A_I, A_II) grouped into source-sets S_R"],
+        ["Activation Rule", "Fires when algebraic sum of S-inputs ≥ θ"],
+        ["Memory Storage", "Distributed connection values V (motor potentiometers)"],
+        ["Mark I Hardware", "512 A-units (simulated up to 1,000 on IBM 704)"],
+        ["Plasticity", "Reinforced by feedback under α, β, or γ value rules"],
+        ["Role", "Creates high-dimensional statistical overlap P_c for generalization"]
+      ]
+    },
+    {
+      "id": "r",
+      "name": "Response Units (R-units)",
+      "kind": "output",
+      "kindLabel": "Response",
+      "sublabel": "Mutually inhibitory outputs (8 in Mark I)",
+      "role": "Winner-take-all binary decision & reinforcement source",
+      "col": 2,
+      "row": 0,
+      "w": 200,
+      "metrics": [
+        ["Notation", "R-units (R_1, R_2, ...)"],
+        ["Decision Rule", "Σ-system (largest sum of V) or μ-system (largest mean V)"],
+        ["Lateral Inhibition", "Competing R-units suppress rivals so one response wins"],
+        ["Mark I Hardware", "8 R-units"],
+        ["Feedback Signal", "Sends positive/negative reinforcement back to active source-set S_R"],
+        ["Role", "Outputs class response and drives synaptic weight updates"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "s", "to": "a", "type": "solid", "label": "random ± links" },
+    { "from": "a", "to": "r", "type": "solid", "label": "weighted values V" },
+    { "from": "r", "to": "a", "type": "feedback", "fromSide": "bottom", "toSide": "bottom", "curve": 44, "label": "reinforcement updates active S_R" }
+  ]
+}
 ```
-
-### Component Breakdown
-
-| Stage | Notation | Function |
-| --- | --- | --- |
-| **Sensory Units** | `S`-points | A 2D retina of binary or graded light-sensitive cells that transduce raw optical patterns into electrical impulses. |
-| **Projection & Association Units** | `A`-units (`A_I`, `A_II`) | Receive random excitatory (`+1`) and inhibitory (`-1`) connections from `S`-points. An `A`-unit becomes active if the algebraic sum of its inputs meets or exceeds its threshold \(\theta\). |
-| **Source-Set** | `S_R` | The subset of `A`-units connected to a particular response unit `R`. Each `A`-unit in a source-set carries a modifiable **value** \(V\) (synaptic weight) representing its contribution to `R`. |
-| **Response Units** | `R`-units | Emit binary responses and exert **mutual inhibition** on competing `R`-units so a single dominant response wins. Feedback paths transmit reinforcement back to the active `A`-units in the winning source-set. |
 
 ## Learning Dynamics: Phases and Value Systems
 

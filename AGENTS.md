@@ -54,4 +54,9 @@ The following targets access the network, modify dependencies, or run full secur
 - **Prefer Goldmark math passthrough (LaTeX/KaTeX):** Use the configured Goldmark math passthrough (`hugo.toml` + `layouts/_markup/render-passthrough.html`) for equations and mathematical notation rather than plain-text code blocks or Unicode approximations:
   - Block equations: `$$ ... $$` or `\[ ... \]`
   - Inline math: `\( ... \)` (single `$...$` is intentionally not enabled so literal `$` currency values work without escaping)
-- **Function plots & diagrams:** Use `function-plot` fenced code blocks (`layouts/_default/_markup/render-codeblock-function-plot.html`) for 2D mathematical function graphs and `mermaid` fenced code blocks for architecture/flow diagrams.
+- **Function plots & diagrams:**
+  - **2D function graphs:** Use `function-plot` fenced code blocks (`layouts/_default/_markup/render-codeblock-function-plot.html`).
+  - **Model & neural network architectures (required for all model articles):** Do **not** use raw `mermaid` flowcharts or dense multi-column Markdown layer-specification tables for model architectures. Instead, use the interactive, theme-aware SVG render hooks with built-in inspectors and All-Stages/All-Blocks views:
+    - `cnn-diagram` fenced code blocks (`layouts/_default/_markup/render-codeblock-cnn-diagram.html`) for sequential spatial-pyramid / CNN architectures (single- or multi-GPU swimlanes, 3D tensor prisms, post-activation pills, parameter-share bars, and layer-by-layer inspector).
+    - `model-diagram` fenced code blocks (`layouts/_default/_markup/render-codeblock-model-diagram.html`) for Transformer, recurrent/cell, and graph-structured neural architectures (grouped encoder/decoder/layer blocks, residual skip and feedback arcs, interactive model-size `variants` switchers, and block inspector).
+  - **General conceptual & systems diagrams:** Use `mermaid` fenced code blocks for curriculum concept maps, cluster/infrastructure topologies, and non-model process flows.

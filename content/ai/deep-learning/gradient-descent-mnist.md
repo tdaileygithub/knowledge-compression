@@ -61,32 +61,211 @@ Fully connected MLPs on raw images suffer from three flaws: too many parameters 
 
 ## LeNet-5 Architecture
 
-LeNet-5 contains **7 layers** (excluding the input)—alternating convolutions (`C1`, `C3`, `C5`), trainable subsampling (`S2`, `S4`), a fully connected hidden layer (`F6`), and a 10-unit Euclidean Radial Basis Function (`Output`) layer—totalling **60,000 trainable parameters**:
+LeNet-5 contains **7 layers** (excluding the input)—alternating convolutions (`C1`, `C3`, `C5`), trainable subsampling (`S2`, `S4`), a fully connected hidden layer (`F6`), and a 10-unit Euclidean Radial Basis Function (`Output`) layer—totalling **60,000 trainable parameters** and **340,908 connections** (`340,068` trainable + `840` fixed RBF connections).
 
-```mermaid
-flowchart LR
-    IN["Input<br/>32x32x1"] --> C1["C1: Conv 5x5<br/>6 maps, 28x28<br/>156 params"]
-    C1 --> S2["S2: Subsample 2x2<br/>6 maps, 14x14<br/>12 params"]
-    S2 -->|"sparse Table I"| C3["C3: Conv 5x5<br/>16 maps, 10x10<br/>1,516 params"]
-    C3 --> S4["S4: Subsample 2x2<br/>16 maps, 5x5<br/>32 params"]
-    S4 --> C5["C5: Conv 5x5<br/>120 maps, 1x1<br/>48,120 params"]
-    C5 --> F6["F6: Fully Connected<br/>84 units<br/>10,164 params"]
-    F6 --> OUT["Output: 10 RBF Units<br/>7x12 ASCII prototypes<br/>Euclidean distance"]
+### Layer-by-Layer Architecture & Specification
+
+Hover, click, or use `←` / `→` on any stage below to inspect feature map shapes, kernel windows, connection counts, and parameter shares—or toggle **All Stages** to view all eight stages side-by-side:
+
+```cnn-diagram
+{
+  "title": "LeNet-5 Layer-by-Layer Architecture (MNIST 32 × 32)",
+  "subtitle": "7 learned layers · 60,000 trainable parameters · 340,908 total connections",
+  "gpus": 1,
+  "solidEdgeLabel": "Full / local connectivity",
+  "crossEdgeLabel": "Sparse Table I (S2 → C3)",
+  "splitMetricLabel": "Connections",
+  "splitShortLabel": "Links",
+  "lanes": [
+    { "label": "Single-Stream CNN Pipeline", "note": "Alternating convolution, trainable subsampling & RBF output" }
+  ],
+  "layers": [
+    {
+      "id": "input",
+      "name": "Input",
+      "kind": "input",
+      "kindLabel": "Input",
+      "role": "Zero-padded normalized grayscale digit image",
+      "kernel": "28 × 28 digit centered in 32 × 32 canvas",
+      "shape": "32 × 32 × 1",
+      "shortShape": "32²×1",
+      "outputDetail": "32 × 32 × 1",
+      "split": "0 connections (input pixels)",
+      "perGpuShort": "[-0.1, 1.175]",
+      "postShort": ["Normalized"],
+      "postFull": "Scaled to -0.1 (bg) / +1.175 (fg)",
+      "connectivity": "Feeds all 6 C1 feature maps",
+      "neurons": "1,024",
+      "params": 0,
+      "paramsPct": "0%",
+      "paramsLabel": "0 params (0%)",
+      "widthPx": 30,
+      "heightPx": 66,
+      "depthPx": 5
+    },
+    {
+      "id": "c1",
+      "name": "C1",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Low-level stroke & edge detectors",
+      "kernel": "6 × (5 × 5 × 1), stride 1",
+      "shape": "28 × 28 × 6",
+      "shortShape": "28²×6",
+      "outputDetail": "28 × 28 × 6",
+      "split": "122,304 connections",
+      "perGpuShort": "6 maps",
+      "postShort": ["Scaled tanh"],
+      "postFull": "Scaled tanh: 1.7159 · tanh(2a / 3)",
+      "connectivity": "Each kernel reads full 32 × 32 input",
+      "neurons": "4,704",
+      "params": 156,
+      "paramsPct": "0.26%",
+      "paramsLabel": "156 params (0.26%)",
+      "widthPx": 26,
+      "heightPx": 58,
+      "depthPx": 8
+    },
+    {
+      "id": "s2",
+      "name": "S2",
+      "kind": "pool",
+      "kindLabel": "Subsample",
+      "role": "Spatial downsampling for shift invariance",
+      "kernel": "6 × (2 × 2) average + weight & bias, stride 2",
+      "shape": "14 × 14 × 6",
+      "shortShape": "14²×6",
+      "outputDetail": "14 × 14 × 6",
+      "split": "5,880 connections",
+      "perGpuShort": "6 maps",
+      "postShort": ["Sub 2×2", "Scaled tanh"],
+      "postFull": "Sum 2×2 × trainable weight + bias → Scaled tanh",
+      "connectivity": "1-to-1 per feature map from C1",
+      "neurons": "1,176",
+      "params": 12,
+      "paramsPct": "0.02%",
+      "paramsLabel": "12 params (0.02%)",
+      "widthPx": 20,
+      "heightPx": 44,
+      "depthPx": 8
+    },
+    {
+      "id": "c3",
+      "name": "C3",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Compositional stroke & corner motifs",
+      "kernel": "16 × (5 × 5), stride 1 (sparse subsets)",
+      "shape": "10 × 10 × 16",
+      "shortShape": "10²×16",
+      "outputDetail": "10 × 10 × 16",
+      "split": "151,600 connections",
+      "perGpuShort": "16 maps",
+      "postShort": ["Scaled tanh"],
+      "postFull": "Scaled tanh: 1.7159 · tanh(2a / 3)",
+      "connectivity": "Sparse Table I (3, 4, or 6 S2 maps per C3 map)",
+      "edgeType": "sparse",
+      "neurons": "1,600",
+      "params": 1516,
+      "paramsPct": "2.53%",
+      "paramsLabel": "1,516 params (2.53%)",
+      "widthPx": 16,
+      "heightPx": 36,
+      "depthPx": 12
+    },
+    {
+      "id": "s4",
+      "name": "S4",
+      "kind": "pool",
+      "kindLabel": "Subsample",
+      "role": "Coarse spatial pooling across strokes",
+      "kernel": "16 × (2 × 2) average + weight & bias, stride 2",
+      "shape": "5 × 5 × 16",
+      "shortShape": "5²×16",
+      "outputDetail": "5 × 5 × 16",
+      "split": "2,000 connections",
+      "perGpuShort": "16 maps",
+      "postShort": ["Sub 2×2", "Scaled tanh"],
+      "postFull": "Sum 2×2 × trainable weight + bias → Scaled tanh",
+      "connectivity": "1-to-1 per feature map from C3",
+      "neurons": "400",
+      "params": 32,
+      "paramsPct": "0.05%",
+      "paramsLabel": "32 params (0.05%)",
+      "widthPx": 13,
+      "heightPx": 26,
+      "depthPx": 12
+    },
+    {
+      "id": "c5",
+      "name": "C5",
+      "kind": "conv",
+      "kindLabel": "Conv",
+      "role": "Full-field 5×5 convolution (1×1×120)",
+      "kernel": "120 × (5 × 5 × 16), stride 1",
+      "shape": "1 × 1 × 120",
+      "shortShape": "1²×120",
+      "outputDetail": "1 × 1 × 120 (120-D feature vector)",
+      "split": "48,120 connections",
+      "perGpuShort": "120 maps",
+      "postShort": ["Scaled tanh"],
+      "postFull": "Scaled tanh: 1.7159 · tanh(2a / 3)",
+      "connectivity": "Fully connected to all 16 S4 maps (16 × 25 + 1) × 120",
+      "neurons": "120",
+      "params": 48120,
+      "paramsPct": "80.2%",
+      "paramsLabel": "48,120 params (80.20%)",
+      "widthPx": 12,
+      "heightPx": 22,
+      "depthPx": 20
+    },
+    {
+      "id": "f6",
+      "name": "F6",
+      "kind": "fc",
+      "kindLabel": "Dense",
+      "role": "7×12 stylized prototype representation",
+      "kernel": "Fully connected (120 → 84)",
+      "shape": "84",
+      "shortShape": "84",
+      "outputDetail": "84 hidden units (matches 7 × 12 prototype grid)",
+      "split": "10,164 connections",
+      "perGpuShort": "84 units",
+      "postShort": ["Scaled tanh"],
+      "postFull": "Scaled tanh: 1.7159 · tanh(2a / 3)",
+      "connectivity": "Dense connection from all 120 C5 units",
+      "neurons": "84",
+      "params": 10164,
+      "paramsPct": "16.9%",
+      "paramsLabel": "10,164 params (16.94%)",
+      "widthPx": 18,
+      "heightPx": 52
+    },
+    {
+      "id": "output",
+      "name": "Output",
+      "kind": "output",
+      "kindLabel": "RBF",
+      "role": "10-class Euclidean RBF digit classifier",
+      "kernel": "Squared L2 distance to 10 fixed 7×12 bitmaps",
+      "shape": "10",
+      "shortShape": "10",
+      "outputDetail": "10 digit class energies (0–9)",
+      "split": "840 fixed connections",
+      "perGpuShort": "±1 ASCII",
+      "postShort": ["Euclidean RBF"],
+      "postFull": "Fixed ±1 ASCII bitmap prototypes (MAP energy loss)",
+      "connectivity": "Dense L2 distance from all 84 F6 units",
+      "neurons": "10",
+      "params": 0,
+      "paramsPct": "0%",
+      "paramsLabel": "0 trainable params (fixed RBF)",
+      "widthPx": 22,
+      "heightPx": 60
+    }
+  ]
+}
 ```
-
-### Layer-by-Layer Specification
-
-| Layer | Type | Output Shape | Kernel / Window | Trainable Parameters | Connections | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| **Input** | Grayscale image | `32 × 32 × 1` | — | 0 | 0 | Normalized to `[-0.1, 1.175]` |
-| **C1** | Convolution | `28 × 28 × 6` | `5 × 5`, stride 1 | 156 | 122,304 | `(5 × 5 + 1) × 6` |
-| **S2** | Subsampling | `14 × 14 × 6` | `2 × 2`, stride 2 | 12 | 5,880 | Sum `2 × 2` inputs, multiply by trainable weight, add bias, apply squashing |
-| **C3** | Convolution | `10 × 10 × 16` | `5 × 5`, stride 1 | 1,516 | 151,600 | Sparse connectivity to `S2` (Table I) |
-| **S4** | Subsampling | `5 × 5 × 16` | `2 × 2`, stride 2 | 32 | 2,000 | `(1 weight + 1 bias) × 16` |
-| **C5** | Convolution | `1 × 1 × 120` | `5 × 5`, stride 1 | 48,120 | 48,120 | Fully connected to all 16 `S4` maps (`(5 × 5 × 16 + 1) × 120`) |
-| **F6** | Fully connected | `84` | Dense | 10,164 | 10,164 | `(120 + 1) × 84`; matches `7 × 12` prototype grid |
-| **Output** | Euclidean RBF | `10` | `84 → 10` | 0 *(fixed)* | 840 | Squared L2 distance to hand-designed `±1` ASCII bitmaps |
-| **Total** | — | — | — | **60,000** | **340,908** | 340,068 trainable + 840 fixed RBF connections |
 
 ### Sparse `C3` Connectivity (Table I)
 

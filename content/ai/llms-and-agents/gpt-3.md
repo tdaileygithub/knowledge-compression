@@ -52,25 +52,288 @@ Across the eight GPT-3 model sizes, **in-context learning improves dramatically 
 
 ## Architecture & Model Family
 
-GPT-3 keeps the same decoder-only Transformer architecture as GPT-2—including **Pre-LayerNorm**, **byte-level BPE tokenization** (50,257-token vocabulary), **learned positional embeddings** up to \( n_{\text{ctx}} = 2{,}048 \), and **GELU** feed-forward activations with \( d_{ff} = 4 \cdot d_{\text{model}} \)—with one structural addition: **alternating dense and locally banded sparse attention layers** (adapted from the *Sparse Transformer*).
+GPT-3 keeps the same decoder-only Transformer architecture as GPT-2—including **Pre-LayerNorm**, **byte-level BPE tokenization** (50,257-token vocabulary), **learned positional embeddings** up to \( n_{\text{ctx}} = 2{,}048 \), and **GELU** feed-forward activations with \( d_{ff} = 4 \cdot d_{\text{model}} \)—with one structural addition: **alternating dense and locally banded sparse attention layers** (adapted from the *Sparse Transformer*). Select any of the **eight GPT-3 model scales (125M to 175B)** below to update block dimensions and hyperparameters:
 
-```mermaid
-flowchart TB
-    TOK["Input Token IDs (50,257 byte-level BPE vocab)"] --> EMB["Token Embedding + Learned Positional Embedding (n_ctx = 2,048)"]
-
-    subgraph BLOCK["Decoder Layer × L (12 to 96 layers)"]
-        direction TB
-        N1["Pre-LayerNorm"] --> ATT["Causal Multi-Head Self-Attention (Alternating Dense & Locally Banded Sparse)"]
-        ATT --> ADD1["Residual Add (+)"]
-        ADD1 --> N2["Pre-LayerNorm"]
-        N2 --> FFN["Position-Wise FFN (d_model → 4·d_model → d_model, GELU)"]
-        FFN --> ADD2["Residual Add (+)"]
-    end
-
-    EMB --> N1
-    ADD2 --> FN["Final LayerNorm"]
-    FN --> HEAD["Tied Linear LM Head (d_model → 50,257)"]
-    HEAD --> SM["Softmax → Next-Token Probabilities"]
+```model-diagram
+{
+  "title": "GPT-3 Decoder-Only Transformer Architecture (Table 2.1 Family)",
+  "cols": 6,
+  "rows": 2,
+  "padTop": 42,
+  "padBottom": 26,
+  "rowStep": 102,
+  "boxHeight": 54,
+  "defaultVariant": 7,
+  "defaultNode": 3,
+  "variants": [
+    {
+      "id": "125m",
+      "label": "125M",
+      "summary": "GPT-3 Small · 125M params · L=12 · d_model=768 · 12 heads (d_head=64) · batch 0.5M tok · lr=6.0×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 12 (d_model = 768)" },
+      "overrides": {
+        "emb": { "sublabel": "768-D · n_ctx=2,048" },
+        "attn": { "sublabel": "12 heads × 64-D" },
+        "ffn": { "sublabel": "768 → 3,072 → 768" },
+        "head": { "sublabel": "768 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "350m",
+      "label": "350M",
+      "summary": "GPT-3 Medium · 350M params · L=24 · d_model=1,024 · 16 heads (d_head=64) · batch 0.5M tok · lr=3.0×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 24 (d_model = 1,024)" },
+      "overrides": {
+        "emb": { "sublabel": "1,024-D · n_ctx=2,048" },
+        "attn": { "sublabel": "16 heads × 64-D" },
+        "ffn": { "sublabel": "1,024 → 4,096 → 1,024" },
+        "head": { "sublabel": "1,024 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "760m",
+      "label": "760M",
+      "summary": "GPT-3 Large · 760M params · L=24 · d_model=1,536 · 16 heads (d_head=96) · batch 0.5M tok · lr=2.5×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 24 (d_model = 1,536)" },
+      "overrides": {
+        "emb": { "sublabel": "1,536-D · n_ctx=2,048" },
+        "attn": { "sublabel": "16 heads × 96-D" },
+        "ffn": { "sublabel": "1,536 → 6,144 → 1,536" },
+        "head": { "sublabel": "1,536 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "1.3b",
+      "label": "1.3B",
+      "summary": "GPT-3 XL · 1.3B params · L=24 · d_model=2,048 · 16 heads (d_head=128) · batch 1M tok · lr=2.0×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 24 (d_model = 2,048)" },
+      "overrides": {
+        "emb": { "sublabel": "2,048-D · n_ctx=2,048" },
+        "attn": { "sublabel": "16 heads × 128-D" },
+        "ffn": { "sublabel": "2,048 → 8,192 → 2,048" },
+        "head": { "sublabel": "2,048 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "2.7b",
+      "label": "2.7B",
+      "summary": "GPT-3 2.7B · 2.7B params · L=32 · d_model=2,560 · 32 heads (d_head=80) · batch 1M tok · lr=1.6×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 32 (d_model = 2,560)" },
+      "overrides": {
+        "emb": { "sublabel": "2,560-D · n_ctx=2,048" },
+        "attn": { "sublabel": "32 heads × 80-D" },
+        "ffn": { "sublabel": "2,560 → 10,240 → 2,560" },
+        "head": { "sublabel": "2,560 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "6.7b",
+      "label": "6.7B",
+      "summary": "GPT-3 6.7B · 6.7B params · L=32 · d_model=4,096 · 32 heads (d_head=128) · batch 2M tok · lr=1.2×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 32 (d_model = 4,096)" },
+      "overrides": {
+        "emb": { "sublabel": "4,096-D · n_ctx=2,048" },
+        "attn": { "sublabel": "32 heads × 128-D" },
+        "ffn": { "sublabel": "4,096 → 16,384 → 4,096" },
+        "head": { "sublabel": "4,096 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "13b",
+      "label": "13B",
+      "summary": "GPT-3 13B · 13.0B params · L=40 · d_model=5,120 · 40 heads (d_head=128) · batch 2M tok · lr=1.0×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 40 (d_model = 5,120)" },
+      "overrides": {
+        "emb": { "sublabel": "5,120-D · n_ctx=2,048" },
+        "attn": { "sublabel": "40 heads × 128-D" },
+        "ffn": { "sublabel": "5,120 → 20,480 → 5,120" },
+        "head": { "sublabel": "5,120 → 50,257 (Tied)" }
+      }
+    },
+    {
+      "id": "175b",
+      "label": "175B",
+      "summary": "GPT-3 175B · 175.0B params · L=96 · d_model=12,288 · 96 heads (d_head=128) · batch 3.2M tok · lr=0.6×10⁻⁴",
+      "groupLabels": { "block": "Pre-LN Decoder Block × 96 (d_model = 12,288)" },
+      "overrides": {
+        "emb": { "sublabel": "12,288-D · n_ctx=2,048" },
+        "attn": { "sublabel": "96 heads × 128-D" },
+        "ffn": { "sublabel": "12,288 → 49,152 → 12,288" },
+        "head": { "sublabel": "12,288 → 50,257 (Tied)" }
+      }
+    }
+  ],
+  "groups": [
+    { "id": "block", "label": "Pre-LN Decoder Block × L", "colStart": 2, "colEnd": 4, "rowStart": 0, "rowEnd": 1 }
+  ],
+  "nodes": [
+    {
+      "id": "tok",
+      "name": "Input Token IDs",
+      "kind": "input",
+      "kindLabel": "Input",
+      "sublabel": "50,257 BPE vocab",
+      "role": "Byte-level BPE token sequence packed up to 2,048 tokens",
+      "col": 0,
+      "row": 0.5,
+      "w": 126,
+      "metrics": [
+        ["Tokenizer", "50,257-token byte-level BPE (reversible, lossless)"],
+        ["Context Window", "n_ctx = 2,048 tokens"],
+        ["Training Corpus", "300B tokens (filtered Common Crawl, WebText2, Books, Wiki)"],
+        ["Role", "Encodes prompt, demonstrations, and target text uniformly"]
+      ]
+    },
+    {
+      "id": "emb",
+      "name": "Token + Pos Emb",
+      "kind": "embed",
+      "kindLabel": "Embed",
+      "sublabel": "d_model · n_ctx=2,048",
+      "role": "Sum of token embedding and learned absolute positional embedding",
+      "col": 1,
+      "row": 0.5,
+      "w": 132,
+      "metrics": [
+        ["Positional Emb", "Learned absolute embeddings for positions 0..2,047"],
+        ["Weight Sharing", "Token matrix tied with output LM head"],
+        ["Residual Init", "Downstream residual projections scaled by 1/√(2N)"],
+        ["Context Capacity", "Fits 10–100 few-shot examples in one forward pass"]
+      ]
+    },
+    {
+      "id": "ln1",
+      "name": "Pre-LayerNorm 1",
+      "kind": "norm",
+      "kindLabel": "Norm",
+      "sublabel": "Before attention",
+      "role": "Normalizes residual stream prior to self-attention (GPT-2 convention)",
+      "col": 2,
+      "row": 0,
+      "w": 126,
+      "metrics": [
+        ["Placement", "Pre-LN (inside residual branch before MHA)"],
+        ["Benefit", "Improves gradient stability up to 96 layers"],
+        ["Residual Bypass", "Clean un-normalized identity highway alongside sublayer"],
+        ["Optimizer", "Adam (β1=0.9, β2=0.95, clip=1.0, wd=0.1)"]
+      ]
+    },
+    {
+      "id": "attn",
+      "name": "Causal Self-Attn",
+      "kind": "attn",
+      "kindLabel": "Attention",
+      "sublabel": "Dense / Sparse MHA",
+      "role": "Alternating dense and locally banded sparse causal self-attention",
+      "col": 3,
+      "row": 0,
+      "w": 132,
+      "metrics": [
+        ["Pattern", "Alternating dense causal & locally banded sparse layers"],
+        ["Masking", "Strict causal lower-triangular mask (autoregressive)"],
+        ["Parallelism", "Hybrid intra-layer model + pipeline + data parallelism"],
+        ["Scale (175B)", "96 heads × 128 head dim = 12,288 model dim"]
+      ]
+    },
+    {
+      "id": "add1",
+      "name": "Residual Add (+)",
+      "kind": "state",
+      "kindLabel": "Residual",
+      "sublabel": "x + Attn(LN(x))",
+      "role": "Adds attention output back into residual stream",
+      "col": 4,
+      "row": 0,
+      "w": 124,
+      "metrics": [
+        ["Operation", "h_mid = x + Attn(LayerNorm(x))"],
+        ["Projection Scale", "Output projection W_o initialized scaled by 1/√(2N)"],
+        ["Next Step", "Feeds Pre-LayerNorm 2 & FFN residual branch"],
+        ["Gradient Flow", "Direct additive path back to embeddings"]
+      ]
+    },
+    {
+      "id": "ln2",
+      "name": "Pre-LayerNorm 2",
+      "kind": "norm",
+      "kindLabel": "Norm",
+      "sublabel": "Before FFN",
+      "role": "Normalizes post-attention residual stream prior to FFN",
+      "col": 2,
+      "row": 1,
+      "w": 126,
+      "metrics": [
+        ["Placement", "Pre-LN before position-wise MLP"],
+        ["Input", "Post-attention residual stream h_mid"],
+        ["Output", "Normalized activations for 4× FFN expansion"],
+        ["Precision", "Mixed precision training on NVIDIA V100 cluster"]
+      ]
+    },
+    {
+      "id": "ffn",
+      "name": "GELU FFN",
+      "kind": "ffn",
+      "kindLabel": "FFN",
+      "sublabel": "d_model → 4·d → d_model",
+      "role": "Position-wise two-layer MLP with 4× inner expansion and GELU",
+      "col": 3,
+      "row": 1,
+      "w": 132,
+      "metrics": [
+        ["Expansion", "d_ff = 4 · d_model (49,152 at 175B scale)"],
+        ["Activation", "Gaussian Error Linear Unit (GELU)"],
+        ["Parameter Share", "Houses ~2/3 of transformer block parameters"],
+        ["Projection Scale", "W_2 initialized scaled by 1/√(2N)"]
+      ]
+    },
+    {
+      "id": "add2",
+      "name": "Residual Add (+)",
+      "kind": "state",
+      "kindLabel": "Residual",
+      "sublabel": "h + FFN(LN(h))",
+      "role": "Completes one decoder layer; repeats across L layers",
+      "col": 4,
+      "row": 1,
+      "w": 124,
+      "metrics": [
+        ["Operation", "h_out = h_mid + FFN(LayerNorm(h_mid))"],
+        ["Depth", "12 layers (125M) up to 96 layers (175B)"],
+        ["Compute (175B)", "3,640 PF-days (≈ 3.14 × 10²³ FLOPs)"],
+        ["Schedule", "375M-token warmup, cosine decay to 10% LR"]
+      ]
+    },
+    {
+      "id": "head",
+      "name": "Final LN + LM Head",
+      "kind": "output",
+      "kindLabel": "Output",
+      "sublabel": "Tied 50,257 Softmax",
+      "role": "Final LayerNorm followed by tied linear projection & next-token softmax",
+      "col": 5,
+      "row": 0.5,
+      "w": 132,
+      "metrics": [
+        ["Final Norm", "Pre-LN requires one final LayerNorm before logits"],
+        ["LM Head", "Tied linear projection d_model → 50,257 logits"],
+        ["Objective", "Next-token cross-entropy L = -Σ log P(x_t | x_<t)"],
+        ["Emergence", "Strong few-shot accuracy emerges above 13B–175B"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "tok", "to": "emb", "type": "solid" },
+    { "from": "emb", "to": "ln1", "type": "solid" },
+    { "from": "ln1", "to": "attn", "type": "solid" },
+    { "from": "attn", "to": "add1", "type": "solid" },
+    { "from": "emb", "to": "add1", "type": "skip", "fromSide": "top", "toSide": "top", "curve": 30, "label": "residual (+)" },
+    { "from": "add1", "to": "ln2", "type": "solid" },
+    { "from": "ln2", "to": "ffn", "type": "solid" },
+    { "from": "ffn", "to": "add2", "type": "solid" },
+    { "from": "add1", "to": "add2", "type": "skip", "fromSide": "right", "toSide": "right", "curve": 24 },
+    { "from": "add2", "to": "head", "type": "solid" }
+  ]
+}
 ```
 
 ### Model Configurations (Table 2.1)

@@ -24,11 +24,11 @@
     <div class="kc-cnn__legend">
       <span class="kc-cnn__legend-item">
         <span class="kc-cnn__swatch kc-cnn__swatch--solid" aria-hidden="true"></span>
-        <span>Same-GPU flow</span>
+        <span class="kc-cnn__legend-solid">Same-GPU flow</span>
       </span>
-      <span class="kc-cnn__legend-item">
+      <span class="kc-cnn__legend-item kc-cnn__legend-item--cross">
         <span class="kc-cnn__swatch kc-cnn__swatch--cross" aria-hidden="true"></span>
-        <span>Cross-GPU sync</span>
+        <span class="kc-cnn__legend-cross">Cross-GPU sync</span>
       </span>
       <span class="kc-cnn__legend-item">
         <span class="kc-cnn__swatch kc-cnn__swatch--conv" aria-hidden="true"></span>
@@ -74,16 +74,19 @@
       const KIND_COLORS = {
         input: { face: "#64748b", side: "#475569", top: "#94a3b8", text: "#ffffff" },
         conv: { face: "#2563eb", side: "#1d4ed8", top: "#60a5fa", text: "#ffffff" },
+        pool: { face: "#0891b2", side: "#0e7490", top: "#67e8f9", text: "#ffffff" },
         fc: { face: "#7c3aed", side: "#5b21b6", top: "#a78bfa", text: "#ffffff" },
         output: { face: "#059669", side: "#047857", top: "#34d399", text: "#ffffff" },
       };
 
       const POST_STYLES = {
         ReLU: { cls: "relu", bg: "rgba(37, 99, 235, 0.14)", stroke: "#2563eb", fg: "var(--bs-body-color)" },
+        Tanh: { cls: "tanh", bg: "rgba(37, 99, 235, 0.14)", stroke: "#2563eb", fg: "var(--bs-body-color)" },
         LRN: { cls: "lrn", bg: "rgba(124, 58, 237, 0.14)", stroke: "#7c3aed", fg: "var(--bs-body-color)" },
         Pool: { cls: "pool", bg: "rgba(5, 150, 105, 0.14)", stroke: "#059669", fg: "var(--bs-body-color)" },
         Drop: { cls: "drop", bg: "rgba(217, 119, 6, 0.15)", stroke: "#d97706", fg: "var(--bs-body-color)" },
         Softmax: { cls: "softmax", bg: "rgba(5, 150, 105, 0.18)", stroke: "#059669", fg: "var(--bs-body-color)" },
+        RBF: { cls: "rbf", bg: "rgba(5, 150, 105, 0.18)", stroke: "#059669", fg: "var(--bs-body-color)" },
       };
 
       function el(tag, attrs, text) {
@@ -196,10 +199,12 @@
 
       function postPillMeta(opText) {
         const lower = opText.toLowerCase();
+        if (lower.includes("tanh")) return POST_STYLES.Tanh;
         if (lower.includes("relu")) return POST_STYLES.ReLU;
         if (lower.includes("lrn")) return POST_STYLES.LRN;
-        if (lower.includes("pool")) return POST_STYLES.Pool;
+        if (lower.includes("pool") || lower.includes("sub")) return POST_STYLES.Pool;
         if (lower.includes("drop")) return POST_STYLES.Drop;
+        if (lower.includes("rbf")) return POST_STYLES.RBF;
         if (lower.includes("softmax")) return POST_STYLES.Softmax;
         return POST_STYLES.ReLU;
       }
@@ -238,6 +243,14 @@
         root.setAttribute("aria-label", cfg.title || "CNN Layer-by-Layer Architecture");
 
         const dualGpu = (cfg.gpus || 2) === 2;
+        const hasDashedEdge = dualGpu || layers.some((l) => l.edgeType === "sparse" || l.edgeType === "cross-gpu");
+        const solidLegend = root.querySelector(".kc-cnn__legend-solid");
+        const crossLegendWrap = root.querySelector(".kc-cnn__legend-item--cross");
+        const crossLegend = root.querySelector(".kc-cnn__legend-cross");
+        if (solidLegend) solidLegend.textContent = cfg.solidEdgeLabel || (dualGpu ? "Same-GPU flow" : "Dense / local flow");
+        if (crossLegend) crossLegend.textContent = cfg.crossEdgeLabel || (dualGpu ? "Cross-GPU sync" : "Sparse connectivity");
+        if (crossLegendWrap) crossLegendWrap.hidden = !hasDashedEdge;
+
         const lanes = Array.isArray(cfg.lanes) ? cfg.lanes : [
           { label: "GPU 1", note: "" },
           { label: "GPU 2", note: "" },
@@ -335,6 +348,29 @@
               )
             );
           });
+        } else if (lanes[0]) {
+          svg.appendChild(
+            el("rect", {
+              x: 16,
+              y: 82,
+              width: W - 32,
+              height: 212,
+              rx: 8,
+              class: "kc-cnn__lane",
+            })
+          );
+          const singleText = lanes[0].note ? `${lanes[0].label} — ${lanes[0].note}` : lanes[0].label;
+          svg.appendChild(
+            el(
+              "text",
+              {
+                x: 28,
+                y: 99,
+                class: "kc-cnn__lane-label",
+              },
+              singleText
+            )
+          );
         }
 
         // Precompute geometry boxes per layer so edges connect cleanly
@@ -355,7 +391,7 @@
         function edgeAnchors(i, lane) {
           const b = boxes[i];
           const cy = b.isShared ? yMidCenter : lane === 0 ? yTopCenter : yBotCenter;
-          const isPrism = layers[i].kind === "input" || layers[i].kind === "conv";
+          const isPrism = layers[i].kind === "input" || layers[i].kind === "conv" || layers[i].kind === "pool";
           const left = isPrism ? b.cx - b.w / 2 - b.d * 0.35 : b.cx - b.w / 2;
           const right = isPrism ? b.cx + b.w / 2 + b.d * 0.65 : b.cx + b.w / 2;
           return { left, right, cy };
@@ -369,13 +405,14 @@
           if (!dualGpu || (boxes[i].isShared && boxes[i + 1].isShared)) {
             const a = edgeAnchors(i, 0);
             const b = edgeAnchors(i + 1, 0);
+            const isDashed = edgeType === "sparse" || edgeType === "cross-gpu";
             const line = el("line", {
               x1: a.right + 4,
               y1: a.cy,
               x2: b.left - 5,
               y2: b.cy,
-              class: "kc-cnn__edge kc-cnn__edge--solid",
-              "marker-end": `url(#${root.id}-arr-solid)`,
+              class: `kc-cnn__edge ${isDashed ? "kc-cnn__edge--cross" : "kc-cnn__edge--solid"}`,
+              "marker-end": `url(#${root.id}-${isDashed ? "arr-cross" : "arr-solid"})`,
             });
             edgesGroup.appendChild(line);
             pairEdges.push(line);
@@ -504,7 +541,7 @@
 
           // Render tensor prism(s) or dense bar(s)
           const drawOne = (cy) => {
-            if (layer.kind === "input" || layer.kind === "conv") {
+            if (layer.kind === "input" || layer.kind === "conv" || layer.kind === "pool") {
               return drawPrism(g, b.cx, cy, b.w, b.h, b.d, b.palette);
             }
             return drawDenseBar(g, b.cx, cy, b.w, b.h, b.palette);
@@ -657,10 +694,11 @@
             btn.disabled = (dir < 0 && activeIdx === 0) || (dir > 0 && activeIdx === n - 1);
           });
 
+          const splitLabel = layer.splitLabel || cfg.splitMetricLabel || "Per-GPU Split";
           const metricRows = [
             ["Operation / Kernels", layer.kernel || "—"],
             ["Output Shape (Total)", layer.outputDetail || layer.shape || "—"],
-            ["Per-GPU Split", layer.split || "—"],
+            [splitLabel, layer.split || "—"],
             ["Post-Activation", layer.postFull || "—"],
             ["Connectivity", layer.connectivity || "—"],
             ["Neurons & Params", `${layer.neurons || "—"} neurons · ${layer.paramsLabel || "0"}`],
@@ -723,7 +761,7 @@
           const cardRows = [
             ["Op / Kernel", layer.kernel || "—"],
             ["Output", layer.outputDetail || layer.shape || "—"],
-            ["GPU Split", layer.split || "—"],
+            [layer.splitShortLabel || cfg.splitShortLabel || "GPU Split", layer.split || "—"],
             ["Post-Op", layer.postFull || "—"],
             ["Routing", layer.connectivity || "—"],
             ["Scale", `${layer.neurons || "—"} neurons · ${layer.paramsLabel || "0"}`],

@@ -68,22 +68,164 @@ Standard language models cannot simply turn off causal masking, because in a mul
 
 ## BERT Architecture & Input Representation
 
-BERT uses a multi-layer **bidirectional Transformer encoder** based on the original [Vaswani et al. (2017)](/ai/deep-learning/attention-is-all-you-need/) encoder block (without the causal decoder or cross-attention), paired with a unified input encoding that represents either a **single sentence** or a **packed sentence pair** in one token sequence:
+BERT uses a multi-layer **bidirectional Transformer encoder** based on the original [Vaswani et al. (2017)](/ai/deep-learning/attention-is-all-you-need/) encoder block (without the causal decoder or cross-attention), paired with a unified input encoding that represents either a **single sentence** or a **packed sentence pair** in one token sequence. Toggle between **BERT-Base (110M)** and **BERT-Large (340M)** below, or click any block to inspect its dimensions and heads:
 
-```mermaid
-flowchart TB
-    IN["Input Sequence<br/>[CLS] Token_1 ... [SEP] Token_A1 ... [SEP]"] --> EMB["Additive Input Embedding<br/>Token + Segment (E_A / E_B) + Learned Position"]
-    EMB --> ENC["Deep Bidirectional Transformer Encoder<br/>L Layers, Hidden Size H, A Self-Attention Heads<br/>(All tokens attend to all tokens)"]
-
-    ENC -->|"Pre-training"| PT_CLS["Final [CLS] Vector (C)"]
-    ENC -->|"Pre-training"| PT_MLM["Masked Token Vectors (T_i)"]
-    PT_CLS --> NSP["NSP Classifier<br/>IsNext / NotNext"]
-    PT_MLM --> MLM["MLM Linear + Softmax<br/>Predict Masked WordPiece ID"]
-
-    ENC -->|"Fine-tuning"| FT_CLS["Final [CLS] Vector (C)"]
-    ENC -->|"Fine-tuning"| FT_TOK["All Token Vectors (T_1 ... T_N)"]
-    FT_CLS --> SEQ_OUT["Sentence / Pair Classification<br/>(MNLI, SST-2, MRPC, QQP)"]
-    FT_TOK --> TOK_OUT["Span / Token Heads<br/>(SQuAD Start/End, CoNLL NER)"]
+```model-diagram
+{
+  "title": "BERT Bidirectional Transformer Encoder & Dual-Phase Heads",
+  "cols": 5,
+  "rows": 2,
+  "padTop": 42,
+  "padBottom": 26,
+  "rowStep": 102,
+  "boxHeight": 56,
+  "crossEdgeLabel": "Pre-training vs. fine-tuning branches",
+  "defaultVariant": 0,
+  "defaultNode": 2,
+  "variants": [
+    {
+      "id": "base",
+      "label": "BERT-Base (110M)",
+      "summary": "BERT-Base · L=12 layers · H=768 · 4H=3,072 · A=12 heads · 110M params · 4 Cloud TPUs (4 days)",
+      "groupLabels": {
+        "enc": "Deep Bidirectional Encoder (L = 12, H = 768)"
+      },
+      "overrides": {
+        "emb": { "sublabel": "H = 768 (≤ 512 tok)" },
+        "attn": { "sublabel": "A = 12 heads (d_k=64)" },
+        "ffn": { "sublabel": "768 → 3,072 → 768" }
+      }
+    },
+    {
+      "id": "large",
+      "label": "BERT-Large (340M)",
+      "summary": "BERT-Large · L=24 layers · H=1,024 · 4H=4,096 · A=16 heads · 340M params · 16 Cloud TPUs (4 days)",
+      "groupLabels": {
+        "enc": "Deep Bidirectional Encoder (L = 24, H = 1,024)"
+      },
+      "overrides": {
+        "emb": { "sublabel": "H = 1,024 (≤ 512 tok)" },
+        "attn": { "sublabel": "A = 16 heads (d_k=64)" },
+        "ffn": { "sublabel": "1024 → 4,096 → 1024" }
+      }
+    }
+  ],
+  "groups": [
+    { "id": "enc", "label": "Deep Bidirectional Encoder (× L)", "colStart": 2, "colEnd": 3, "rowStart": 0, "rowEnd": 1 }
+  ],
+  "nodes": [
+    {
+      "id": "in",
+      "name": "Packed Input",
+      "kind": "input",
+      "kindLabel": "Input",
+      "sublabel": "[CLS] A [SEP] B [SEP]",
+      "role": "Single sequence or packed sentence pair up to 512 WordPiece tokens",
+      "col": 0,
+      "row": 0.5,
+      "w": 152,
+      "metrics": [
+        ["Tokenizer", "30,000-token WordPiece vocabulary"],
+        ["Special Tokens", "[CLS] aggregate prefix & [SEP] segment delimiter"],
+        ["Max Length", "512 tokens (90% pre-trained at 128, 10% at 512)"],
+        ["Pre-train Mask", "15% tokens corrupted (80% [MASK], 10% random, 10% kept)"]
+      ]
+    },
+    {
+      "id": "emb",
+      "name": "3-Way Embedding",
+      "kind": "embed",
+      "kindLabel": "Embed",
+      "sublabel": "Token + Seg + Pos",
+      "role": "Element-wise sum of Token, Segment (E_A/E_B), and Learned Position vectors",
+      "col": 1,
+      "row": 0.5,
+      "w": 154,
+      "metrics": [
+        ["Equation", "e_i = E_token(x_i) + E_segment(s_i) + E_pos(i)"],
+        ["Segment IDs", "Learned E_A (Sentence A) vs. E_B (Sentence B)"],
+        ["Positional Emb", "Learned embeddings up to 512 positions"],
+        ["Regularization", "LayerNorm + Dropout (0.1)"]
+      ]
+    },
+    {
+      "id": "attn",
+      "name": "Bi-Self-Attention",
+      "kind": "attn",
+      "kindLabel": "Encoder",
+      "sublabel": "All-to-all (unmasked)",
+      "role": "Every token attends jointly to full left and right context",
+      "col": 2,
+      "row": 0.5,
+      "w": 154,
+      "metrics": [
+        ["Context Scope", "Unmasked bidirectional attention across all tokens"],
+        ["Why It Works", "Input masking prevents tokens from seeing themselves"],
+        ["Residual & Norm", "Post-LayerNorm: LayerNorm(x + Attn(x))"],
+        ["Advantage", "Deep cross-attention between Sentence A & B"]
+      ]
+    },
+    {
+      "id": "ffn",
+      "name": "GELU FFN + Norm",
+      "kind": "ffn",
+      "kindLabel": "Encoder",
+      "sublabel": "4× expansion + GELU",
+      "role": "Position-wise MLP with smooth GELU activation",
+      "col": 3,
+      "row": 0.5,
+      "w": 154,
+      "metrics": [
+        ["Activation", "GELU(x) = x·Φ(x) replacing ReLU"],
+        ["Expansion", "4H inner dimension (3,072 Base / 4,096 Large)"],
+        ["Residual & Norm", "LayerNorm(x + FFN(x))"],
+        ["Corpus", "BooksCorpus (800M) + English Wikipedia (2.5B words)"]
+      ]
+    },
+    {
+      "id": "pt",
+      "name": "Pre-training Heads",
+      "kind": "output",
+      "kindLabel": "Pre-train",
+      "sublabel": "NSP ([CLS]) + 15% MLM",
+      "role": "Unsupervised Masked LM (30K softmax) + Next Sentence Prediction",
+      "col": 4,
+      "row": 0,
+      "w": 154,
+      "metrics": [
+        ["MLM Head", "Tied WordPiece softmax over 15% masked positions"],
+        ["NSP Head", "Binary classifier on [CLS] vector C (IsNext / NotNext)"],
+        ["Schedule", "1M steps, batch 256×512 (128K tok), Adam lr=1e-4"],
+        ["Training Time", "4 days on 4 TPUs (Base) or 16 TPUs (Large)"]
+      ]
+    },
+    {
+      "id": "ft",
+      "name": "Fine-tuning Heads",
+      "kind": "state",
+      "kindLabel": "Fine-tune",
+      "sublabel": "Class / SQuAD Span / NER",
+      "role": "Single task-specific output layer fine-tuned end-to-end",
+      "col": 4,
+      "row": 1,
+      "w": 154,
+      "metrics": [
+        ["Sentence / Pair", "Classify from final [CLS] vector C (MNLI, SST-2)"],
+        ["Extractive QA", "Learned Start S & End E dot products (SQuAD 93.2 F1)"],
+        ["Token Tagging", "First-WordPiece token classifier (CoNLL NER 92.8 F1)"],
+        ["Adaptation Cost", "< 1 hr on 1 Cloud TPU (or a few GPU hours)"]
+      ]
+    }
+  ],
+  "edges": [
+    { "from": "in", "to": "emb", "type": "solid" },
+    { "from": "emb", "to": "attn", "type": "solid" },
+    { "from": "attn", "to": "ffn", "type": "solid" },
+    { "from": "ffn", "to": "pt", "type": "cross", "label": "Pre-train" },
+    { "from": "ffn", "to": "ft", "type": "cross", "label": "Fine-tune" },
+    { "from": "emb", "to": "ffn", "type": "skip", "fromSide": "top", "toSide": "top", "curve": 30, "label": "residual (+)" }
+  ]
+}
 ```
 
 ### Model Configurations
