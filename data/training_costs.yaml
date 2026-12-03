@@ -110,6 +110,7 @@ models:
     estimate_type: "cloud-equivalent"
     tokens: 137000000000
     dataset: "BooksCorpus + Wikipedia (3.3B words, ~137B tokens seen)"
+    article: "/ai/deep-learning/bert/"
     source: "Devlin et al. (NAACL 2019 / arXiv:1810.04805)"
 
   - id: "gpt-3-175b-2020"

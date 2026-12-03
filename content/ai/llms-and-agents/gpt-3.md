@@ -23,6 +23,7 @@ timeline:
   milestone: "GPT-3: Language Models are Few-Shot Learners (175B)"
   builds_on:
     - "transformer-2017"
+    - "gpt-1-2018"
 ---
 
 Tom B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda Askell, Sandhini Agarwal, Ariel Herbert-Voss, Gretchen Krueger, Tom Henighan, Rewon Child, Aditya Ramesh, Daniel M. Ziegler, Jeffrey Wu, Clemens Winter, Christopher Hesse, Mark Chen, Eric Sigler, Mateusz Litwin, Scott Gray, Benjamin Chess, Jack Clark, Christopher Berner, Sam McCandlish, Alec Radford, Ilya Sutskever, and Dario Amodei introduced **GPT-3** in [*Language Models are Few-Shot Learners*](https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html) (May 2020 / NeurIPS 2020; [arXiv:2005.14165 PDF](https://arxiv.org/pdf/2005.14165), [local PDF](/pdfs/gpt3_few_shot_learners.pdf)).
@@ -52,7 +53,7 @@ Across the eight GPT-3 model sizes, **in-context learning improves dramatically 
 
 ## Architecture & Model Family
 
-GPT-3 keeps the same decoder-only Transformer architecture as GPT-2—including **Pre-LayerNorm**, **byte-level BPE tokenization** (50,257-token vocabulary), **learned positional embeddings** up to \( n_{\text{ctx}} = 2{,}048 \), and **GELU** feed-forward activations with \( d_{ff} = 4 \cdot d_{\text{model}} \)—with one structural addition: **alternating dense and locally banded sparse attention layers** (adapted from the *Sparse Transformer*). Select any of the **eight GPT-3 model scales (125M to 175B)** below to update block dimensions and hyperparameters:
+GPT-3 builds on the decoder-only Transformer lineage introduced in [GPT-1](/ai/llms-and-agents/gpt-1/) and keeps the same architecture as GPT-2—including **Pre-LayerNorm**, **byte-level BPE tokenization** (50,257-token vocabulary), **learned positional embeddings** up to \( n_{\text{ctx}} = 2{,}048 \), and **GELU** feed-forward activations with \( d_{ff} = 4 \cdot d_{\text{model}} \)—with one structural addition: **alternating dense and locally banded sparse attention layers** (adapted from the *Sparse Transformer*). Select any of the **eight GPT-3 model scales (125M to 175B)** below to update block dimensions and hyperparameters:
 
 ```model-diagram
 {
@@ -426,4 +427,4 @@ Despite these limitations, GPT-3 marked the **inflection point of the LLM era**.
 | Canonical Paper (arXiv) | Tom B. Brown et al. (OpenAI) — *Language Models are Few-Shot Learners* (May 2020, arXiv:2005.14165) | [arXiv PDF](https://arxiv.org/pdf/2005.14165) / [arXiv Abstract](https://arxiv.org/abs/2005.14165) |
 | Local Viewer Copy | Local copy of *Language Models are Few-Shot Learners* (`arXiv:2005.14165`) for in-page PDF.js viewing | [Local PDF](/pdfs/gpt3_few_shot_learners.pdf) |
 | Conference Record | NeurIPS 2020 Proceedings — *Language Models are Few-Shot Learners* | [NeurIPS 2020](https://proceedings.neurips.cc/paper/2020/hash/1457c0d6bfcb4967418bfb8ac142f64a-Abstract.html) |
-| Related Model Pages | Predecessor architecture, modern open-weight successor, and training cost comparison in this site | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) / [Llama 3](/ai/llms-and-agents/llama-3/) / [Cost of Training](/ai/deep-learning/cost-of-training/) |
+| Related Model Pages | Predecessor architectures, modern open-weight successor, and training cost comparison in this site | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) / [GPT-1](/ai/llms-and-agents/gpt-1/) / [Llama 3](/ai/llms-and-agents/llama-3/) / [Cost of Training](/ai/deep-learning/cost-of-training/) |

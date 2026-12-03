@@ -427,7 +427,7 @@ $$
 The Transformer became the unifying backbone of modern AI, branching into three dominant families:
 
 - **Encoder-only models** (e.g., [BERT](/ai/deep-learning/bert/), RoBERTa) for bidirectional representation learning, classification, and dense retrieval embeddings.
-- **Decoder-only autoregressive models** (e.g., GPT, Llama, Gemini, Claude) using causal masked self-attention as the foundation of modern large language models (LLMs).
+- **Decoder-only autoregressive models** (e.g., [GPT-1](/ai/llms-and-agents/gpt-1/), [GPT-3](/ai/llms-and-agents/gpt-3/), [Llama 3](/ai/llms-and-agents/llama-3/), Gemini, Claude) using causal masked self-attention as the foundation of modern large language models (LLMs).
 - **Encoder-decoder & multimodal models** (e.g., T5, Whisper, Vision Transformers / ViT) extending self-attention beyond text to images, audio, video, code, and scientific domains.
 
 ## References & Provenance

@@ -42,7 +42,7 @@ Imagine trying to understand a word with half of the sentence covered up. If you
 
 Before BERT, neural language models faced an awkward compromise:
 
-- **One-way readers (like early GPT)** only looked at words to the *left* when encoding each token, because peeking ahead would let the model cheat at next-word prediction.
+- **One-way readers (like [GPT-1](/ai/llms-and-agents/gpt-1/))** only looked at words to the *left* when encoding each token, because peeking ahead would let the model cheat at next-word prediction.
 - **Two-way stitchers (like ELMo)** trained one left-to-right reader and one separate right-to-left reader, then glued their final outputs together—meaning the two directions never deeply interacted inside the middle layers.
 
 **BERT solved this with a fill-in-the-blank game:**
@@ -56,12 +56,12 @@ Before BERT, neural language models faced an awkward compromise:
 Prior to BERT, applying pre-trained language representations to downstream tasks fell into two camps, each with structural limitations:
 
 - **Feature-based approaches (e.g., ELMo):** Extract contextual embeddings from a task-agnostic pre-trained model and feed them as frozen inputs into a task-specific architecture (such as a BiLSTM with attention). ELMo achieved bidirectional context only *shallowly* by concatenating independent left-to-right and right-to-left recurrent models.
-- **Unidirectional fine-tuning approaches (e.g., OpenAI GPT):** Pre-train a Transformer decoder on standard left-to-right next-token prediction and fine-tune all parameters downstream. Because self-attention is causally masked, every token can only attend to earlier tokens—a major handicap for token-level tasks such as extractive question answering or named entity recognition, where incorporating context from *both* sides is decisive.
+- **Unidirectional fine-tuning approaches (e.g., [OpenAI GPT-1](/ai/llms-and-agents/gpt-1/)):** Pre-train a Transformer decoder on standard left-to-right next-token prediction and fine-tune all parameters downstream. Because self-attention is causally masked, every token can only attend to earlier tokens—a major handicap for token-level tasks such as extractive question answering or named entity recognition, where incorporating context from *both* sides is decisive.
 
 | Approach | Example | Context Conditioning | Pre-train / Fine-tune Architecture | Downstream Adaptation |
 | --- | --- | --- | --- | --- |
 | **Feature-based (shallow bidirectional)** | ELMo | Concatenated independent L-to-R and R-to-L LSTMs | Separate task-specific neural model | Frozen features fed into BiLSTM / MLP |
-| **Fine-tuning (unidirectional)** | OpenAI GPT | Left-to-right causal self-attention only | Transformer decoder | Fine-tune all weights + linear head |
+| **Fine-tuning (unidirectional)** | [OpenAI GPT-1](/ai/llms-and-agents/gpt-1/) | Left-to-right causal self-attention only | Transformer decoder | Fine-tune all weights + linear head |
 | **Fine-tuning (deep bidirectional)** | **BERT** | **Joint left & right context in every layer** | **Multi-layer Transformer encoder** | **Unified architecture + single output layer** |
 
 Standard language models cannot simply turn off causal masking, because in a multi-layer bidirectional network each word would trivially "see itself" through self-attention and predict its own identity with zero effort. BERT breaks this deadlock by **masking** a subset of input tokens before feeding the sequence into a deep bidirectional [Transformer](/ai/deep-learning/attention-is-all-you-need/) encoder.
@@ -230,7 +230,7 @@ BERT uses a multi-layer **bidirectional Transformer encoder** based on the origi
 
 ### Model Configurations
 
-Devlin et al. evaluated two primary model sizes—matching `BERT-Base` in parameter count to OpenAI GPT for an apples-to-apples comparison, and scaling up to `BERT-Large`:
+Devlin et al. evaluated two primary model sizes—matching `BERT-Base` in parameter count to [OpenAI GPT-1](/ai/llms-and-agents/gpt-1/) for an apples-to-apples comparison, and scaling up to `BERT-Large`:
 
 | Parameter | BERT-Base | BERT-Large |
 | --- | --- | --- |
@@ -316,7 +316,7 @@ Because self-attention over concatenated `[CLS] A [SEP] B [SEP]` inputs naturall
 
 ### GELU Activation Function
 
-Following Hendrycks and Gimpel (2016) and OpenAI GPT, BERT replaced the original Transformer's ReLU activation in its feed-forward sub-layers with the **Gaussian Error Linear Unit (GELU)**, which weights inputs by their cumulative probability under a standard Gaussian rather than gating rigidly at zero:
+Following Hendrycks and Gimpel (2016) and [OpenAI GPT-1](/ai/llms-and-agents/gpt-1/), BERT replaced the original Transformer's ReLU activation in its feed-forward sub-layers with the **Gaussian Error Linear Unit (GELU)**, which weights inputs by their cumulative probability under a standard Gaussian rather than gating rigidly at zero:
 
 $$
 \mathrm{GELU}(x) = x \, \Phi(x) \approx 0.5\, x \left(1 + \tanh\!\left(\sqrt{\frac{2}{\pi}}\left(x + 0.044715\, x^3\right)\right)\right)
@@ -369,7 +369,7 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 | System | MNLI-(m/mm) | QQP | QNLI | SST-2 | CoLA | STS-B | MRPC | RTE | Average |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | **BiLSTM+ELMo+Attn** | 76.4 / 76.1 | 64.8 | 79.8 | 90.4 | 36.0 | 73.3 | 84.9 | 56.8 | 70.0 |
-| **OpenAI GPT** | 82.1 / 81.4 | 70.3 | 87.4 | 91.3 | 45.4 | 80.0 | 82.3 | 56.0 | 75.1 |
+| **[OpenAI GPT-1](/ai/llms-and-agents/gpt-1/)** | 82.1 / 81.4 | 70.3 | 87.4 | 91.3 | 45.4 | 80.0 | 82.3 | 56.0 | 75.1 |
 | **BERT-Base** | 84.6 / 83.4 | 71.2 | 90.5 | 93.5 | 52.1 | 85.8 | 88.9 | 66.4 | 79.6 |
 | **BERT-Large** | **86.7 / 85.9** | **72.1** | **92.7** | **94.9** | **60.5** | **86.5** | **89.3** | **70.1** | **82.1** |
 
@@ -381,7 +381,7 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 | --- | --- | --- | --- | --- | --- |
 | **SQuAD v1.1 (Test)** | EM / F1 | 82.3 / 88.5 *(R.M. Reader Ens.)* | — | — / 90.9 | **87.4 / 93.2** *(Ens.+TriviaQA; Human: 82.3 / 91.2)* |
 | **SQuAD v2.0 (Test)** | EM / F1 | 71.4 / 74.9 *(unet Ens.)* | — | **80.0 / 83.1** | — |
-| **SWAG (Test)** | Accuracy (%) | 78.0 *(OpenAI GPT)*; 59.2 *(ESIM+ELMo)* | 81.6 *(Dev)* | **86.3** | — |
+| **SWAG (Test)** | Accuracy (%) | 78.0 *([OpenAI GPT-1](/ai/llms-and-agents/gpt-1/))*; 59.2 *(ESIM+ELMo)* | 81.6 *(Dev)* | **86.3** | — |
 
 ### Key Ablations (Tables 5–7)
 
@@ -396,7 +396,7 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 - **The pre-train-then-fine-tune standard:** BERT transformed NLP from task-specific neural engineering into a two-stage paradigm—self-supervised pre-training on web-scale unlabeled text followed by lightweight task adaptation.
 - **Encoder-only Transformer lineage:** Inspired a generation of encoder architectures optimizing masking, efficiency, and scaling—including **RoBERTa** (removing NSP and using dynamic masking), **DistilBERT** (knowledge distillation), **ALBERT** (parameter sharing), **ELECTRA** (replaced-token detection), **DeBERTa** (disentangled attention), and **ModernBERT**.
 - **Search, retrieval & embeddings:** Bidirectional `[CLS]` and pooled token representations became the foundation for semantic search, cross-encoder rerankers, dense passage retrieval (DPR), Sentence-BERT embeddings, and production search ranking (including Google Search).
-- **Clarifying the encoder vs. decoder split:** Alongside OpenAI's GPT series, BERT crystallized the distinction between **bidirectional encoders** (excelling at understanding, classification, and retrieval) and **autoregressive decoders** (excelling at open-ended generation and in-context learning).
+- **Clarifying the encoder vs. decoder split:** Alongside OpenAI's GPT series ([GPT-1](/ai/llms-and-agents/gpt-1/), [GPT-3](/ai/llms-and-agents/gpt-3/)), BERT crystallized the distinction between **bidirectional encoders** (excelling at understanding, classification, and retrieval) and **autoregressive decoders** (excelling at open-ended generation and in-context learning).
 
 ## References & Provenance
 
@@ -406,4 +406,4 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 | Local Viewer Copy | Local copy of *BERT* (`arXiv:1810.04805`) for in-page PDF.js viewing | [Local PDF](/pdfs/bert.pdf) |
 | Conference Proceedings | NAACL-HLT 2019 Proceedings (Minneapolis, Minnesota, pp. 4171–4186) | [ACL Anthology N19-1423](https://aclanthology.org/N19-1423/) |
 | Predecessor Architecture | Vaswani et al. (2017) — *Attention Is All You Need* | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) |
-| Related Page | Chronological lineage of neural network breakthroughs | [Deep Learning Timeline](/ai/deep-learning/timeline/) |
+| Related Pages | Unidirectional decoder counterpart, chronological lineage, and training cost comparison | [GPT-1](/ai/llms-and-agents/gpt-1/) / [Deep Learning Timeline](/ai/deep-learning/timeline/) / [Cost of Training](/ai/deep-learning/cost-of-training/) |

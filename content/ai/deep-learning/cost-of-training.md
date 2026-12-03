@@ -70,7 +70,7 @@ When comparing headline dollar figures across papers and eras, four distinct cos
 ## Key Historical Shifts
 
 - **Consumer GPUs unlock deep vision (2012):** [AlexNet](/ai/deep-learning/alexnet/) trained 60M parameters on 1.2M ImageNet images in 5–6 days on two NVIDIA GTX 580 cards (~$1K in retail hardware), proving GPU-native deep learning beat hand-engineered pipelines.
-- **Parallelizable sequence models (2017–2018):** [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) trained Transformer Base in 12 hours and Transformer Big in 3.5 days on 8 NVIDIA P100 GPUs (~$200–$1.5K cloud equivalent), replacing sequential RNN bottlenecks with matrix-multiplication-friendly self-attention.
+- **Parallelizable sequence models & pre-training (2017–2018):** [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) trained Transformer Base in 12 hours and Transformer Big in 3.5 days on 8 NVIDIA P100 GPUs (~$200–$1.5K cloud equivalent), replacing sequential RNN bottlenecks with matrix-multiplication-friendly self-attention. In 2018, [GPT-1](/ai/llms-and-agents/gpt-1/) (~1 month on 8 GPUs, 0.96 PF-days, ~$10K est.) and [BERT-Large](/ai/deep-learning/bert/) (64 TPU v3 chips for 4 days, ~$7K est.) showed that investing thousands of dollars in unsupervised pre-training unlocked strong transfer across downstream NLP tasks.
 - **The million-dollar LLM threshold (2020–2022):** [GPT-3 175B](/ai/llms-and-agents/gpt-3/) crossed into multi-million-dollar pre-training (~$4.6M cloud equivalent), followed by compute-optimal Chinchilla 70B (~$2.1M) and PaLM 540B (~$9M).
 - **The $50M–$100M frontier and MoE efficiency (2023–2024):** Dense frontier runs like [Llama 3 405B](/ai/llms-and-agents/llama-3/) (30.84M H100 GPU-hrs, ~$62M–$93M) and GPT-4 (~$78M est.) pushed single-run costs near $100M, while sparse Mixture-of-Experts and FP8 training in DeepSeek-V3 (2.788M H800 GPU-hrs, $5.58M reported at $2/GPU-hr) showed that activating only a fraction of parameters per token dramatically lowers cost per token trained.
 
@@ -106,5 +106,7 @@ training_cost:
 | **Scaling Theory** | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | Derivations of \( C \approx 6ND \) and Chinchilla compute-optimal allocation |
 | **2012 CNN** | [AlexNet](/ai/deep-learning/alexnet/) | 2 × GTX 580, 5–6 days (~$1K hardware baseline) |
 | **2017 Transformer** | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) | 8 × P100, 12 hrs (Base) / 3.5 days (Big) |
+| **2018 Pre-trained LM** | [GPT-1](/ai/llms-and-agents/gpt-1/) | 8 × Pascal GPUs, ~1 month, 0.96 PF-days (~$10K est.) |
+| **2018 Bidirectional LM** | [BERT](/ai/deep-learning/bert/) | 64 × TPU v3 chips, 4 days (~$7K est. for BERT-Large) |
 | **2020 LLM** | [GPT-3](/ai/llms-and-agents/gpt-3/) | 3,640 PF-days on V100s, 300B tokens (~$4.6M est.) |
 | **2024 Frontier** | [Llama 3](/ai/llms-and-agents/llama-3/) | 16,384 × H100, 30.84M GPU-hrs, 15.6T tokens (~$62M–$93M est.) |
