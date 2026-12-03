@@ -97,7 +97,7 @@ Meta does not publish internal dollar accounting for Llama 3. However, combining
 | **Direct Electricity (GPU + Overhead)** | 700 W/GPU × ~1.3–1.5× host/network/PUE factor at $0.06–$0.10/kWh | $1.7M – $3.2M (~28–32 GWh) | $2.1M – $4.1M (~35–41 GWh) |
 | **Cluster CapEx (16K–24K H100s)** | Hardware, Grand Teton servers, 400G RoCE/IB switches, 240 PB storage | — | $400M – $750M+ (shared multi-year asset) |
 
-Two important caveats apply to frontier training economics (see [Cost of Training Deep Learning Models](/ai/deep-learning/cost-of-training/) for how Llama 3 compares across eras):
+Two important caveats apply to frontier training economics (see [Cost of Training Deep Learning Models](/ai/llms-and-agents/cost-of-training/) for how Llama 3 compares across eras):
 
 1. **Cluster CapEx is amortized, not single-run:** A $400M–$750M+ H100 cluster operates over a 3–5 year lifecycle across many research programs, post-training runs, and internal workloads—not solely a single Llama 3 run.
 2. **R&D and ablation multiplier:** The 39.3M GPU-hour figure reflects the final training runs for the released models. Scaling-law sweeps, data-filtering classifiers, synthetic data generation, architecture ablations, and iterative post-training add substantial compute overhead beyond the headline final-run cost.

@@ -406,4 +406,4 @@ On the **General Language Understanding Evaluation (GLUE)** test server, both `B
 | Local Viewer Copy | Local copy of *BERT* (`arXiv:1810.04805`) for in-page PDF.js viewing | [Local PDF](/pdfs/bert.pdf) |
 | Conference Proceedings | NAACL-HLT 2019 Proceedings (Minneapolis, Minnesota, pp. 4171–4186) | [ACL Anthology N19-1423](https://aclanthology.org/N19-1423/) |
 | Predecessor Architecture | Vaswani et al. (2017) — *Attention Is All You Need* | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) |
-| Related Pages | Unidirectional decoder counterpart, chronological lineage, and training cost comparison | [GPT-1](/ai/llms-and-agents/gpt-1/) / [Deep Learning Timeline](/ai/deep-learning/timeline/) / [Cost of Training](/ai/deep-learning/cost-of-training/) |
+| Related Pages | Unidirectional decoder counterpart, chronological lineage, and training cost comparison | [GPT-1](/ai/llms-and-agents/gpt-1/) / [Deep Learning Timeline](/ai/deep-learning/timeline/) / [Cost of Training](/ai/llms-and-agents/cost-of-training/) |

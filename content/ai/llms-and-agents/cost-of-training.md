@@ -4,6 +4,8 @@ linkTitle: "Cost of Training"
 weight: 15
 date: 2026-12-01
 description: "Compiled dollar cost, GPU count, training hours, and token scale of landmark deep learning models from AlexNet to frontier LLMs, with an interactive multi-axis scatterplot and extensible dataset."
+aliases:
+  - "/ai/deep-learning/cost-of-training/"
 domains:
   - "AI"
 tags:
@@ -72,7 +74,7 @@ When comparing headline dollar figures across papers and eras, four distinct cos
 - **Consumer GPUs unlock deep vision (2012):** [AlexNet](/ai/deep-learning/alexnet/) trained 60M parameters on 1.2M ImageNet images in 5–6 days on two NVIDIA GTX 580 cards (~$1K in retail hardware), proving GPU-native deep learning beat hand-engineered pipelines.
 - **Parallelizable sequence models & pre-training (2017–2018):** [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) trained Transformer Base in 12 hours and Transformer Big in 3.5 days on 8 NVIDIA P100 GPUs (~$200–$1.5K cloud equivalent), replacing sequential RNN bottlenecks with matrix-multiplication-friendly self-attention. In 2018, [GPT-1](/ai/llms-and-agents/gpt-1/) (~1 month on 8 GPUs, 0.96 PF-days, ~$10K est.) and [BERT-Large](/ai/deep-learning/bert/) (64 TPU v3 chips for 4 days, ~$7K est.) showed that investing thousands of dollars in unsupervised pre-training unlocked strong transfer across downstream NLP tasks.
 - **The million-dollar LLM threshold (2020–2022):** [GPT-3 175B](/ai/llms-and-agents/gpt-3/) crossed into multi-million-dollar pre-training (~$4.6M cloud equivalent), followed by compute-optimal Chinchilla 70B (~$2.1M) and PaLM 540B (~$9M).
-- **The $50M–$100M frontier and MoE efficiency (2023–2024):** Dense frontier runs like [Llama 3 405B](/ai/llms-and-agents/llama-3/) (30.84M H100 GPU-hrs, ~$62M–$93M) and GPT-4 (~$78M est.) pushed single-run costs near $100M, while sparse Mixture-of-Experts and FP8 training in DeepSeek-V3 (2.788M H800 GPU-hrs, $5.58M reported at $2/GPU-hr) showed that activating only a fraction of parameters per token dramatically lowers cost per token trained.
+- **The $50M–$100M frontier, open specialization, and MoE efficiency (2023–2024):** Domain-specialized open-weight models like [StarCoder (15.5B)](/ai/llms-and-agents/starcoder/) (331K A100 GPU-hrs, 1.035T tokens, ~$750K cloud equivalent) and Meta's [Code Llama (7B–70B Suite)](/ai/llms-and-agents/code-llama/) (1.40M incremental A100 GPU-hrs across 12 models warm-started from Llama 2, ~$3.15M cloud equivalent) showed that strong vertical coding capability could be trained at a fraction of frontier pre-training budgets. At the frontier, dense runs like [Llama 3 405B](/ai/llms-and-agents/llama-3/) (30.84M H100 GPU-hrs, ~$62M–$93M) and GPT-4 (~$78M est.) pushed single-run costs near $100M, while sparse Mixture-of-Experts and FP8 training in DeepSeek-V3 (2.788M H800 GPU-hrs, $5.58M reported at $2/GPU-hr) showed that activating only a fraction of parameters per token dramatically lowers cost per token trained.
 
 ## Adding More Models to This Page
 
@@ -109,4 +111,6 @@ training_cost:
 | **2018 Pre-trained LM** | [GPT-1](/ai/llms-and-agents/gpt-1/) | 8 × Pascal GPUs, ~1 month, 0.96 PF-days (~$10K est.) |
 | **2018 Bidirectional LM** | [BERT](/ai/deep-learning/bert/) | 64 × TPU v3 chips, 4 days (~$7K est. for BERT-Large) |
 | **2020 LLM** | [GPT-3](/ai/llms-and-agents/gpt-3/) | 3,640 PF-days on V100s, 300B tokens (~$4.6M est.) |
+| **2023 Open Code LLM** | [StarCoder](/ai/llms-and-agents/starcoder/) | 512 × A100 80GB, 331,464 GPU-hrs, 1.035T tokens (~$750K est.) |
+| **2023 Open Code LLM** | [Code Llama](/ai/llms-and-agents/code-llama/) | A100 80GB, 1.40M incremental GPU-hrs across 12 models (7B–70B), 500B–1T code tokens (~$3.15M est.) |
 | **2024 Frontier** | [Llama 3](/ai/llms-and-agents/llama-3/) | 16,384 × H100, 30.84M GPU-hrs, 15.6T tokens (~$62M–$93M est.) |
