@@ -26,6 +26,7 @@ timeline:
   builds_on:
     - "transformer-2017"
     - "scaling-laws-gpt3-2020"
+    - "dalle-clip-2021"
     - "instructgpt-rlhf-2022"
 training_cost:
   id: "gpt-4-2023"
