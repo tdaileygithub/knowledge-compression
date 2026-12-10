@@ -1,6 +1,6 @@
 ---
-title: "Trojan neurons - Open Weights RIP"
-linkTitle: "Trojan neurons - Open Weights RIP"
+title: "Trojan neurons - Lazarus"
+linkTitle: "Trojan neurons - Lazarus"
 date: 2026-11-29
 description: "Summary of Microsoft Research's Lazarus attack, which edits fewer than ten dormant neurons in an LLM's final layer to turn AI agents into sleeper agents."
 domains:
