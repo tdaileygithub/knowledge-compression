@@ -11,7 +11,7 @@ Welcome to Knowledge Compression.
 
 ## Domains
 
-- [AI](/ai/) — Foundations, deep learning, LLMs and agents, MLOps, and AI safety.
+- [AI](/ai/) — Foundations, deep learning, LLM models, MLOps, and AI safety.
 - [Finance](/finance/) — Markets, corporate finance, portfolio and risk management, quantitative finance, and personal finance.
 - [Software Security](/software-security/) — Cryptography, application security, systems and binary security, cloud/supply chain, and detection and response.
 - [Embedded](/embedded/) — Microcontrollers, firmware and RTOS, hardware interfaces, debugging, and embedded security.

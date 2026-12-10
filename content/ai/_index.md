@@ -1,7 +1,7 @@
 ---
 title: "AI"
 linkTitle: "AI"
-description: "Foundations, deep learning, LLMs and agents, MLOps, and AI safety."
+description: "Foundations, deep learning, LLM models, MLOps, and AI safety."
 domains:
   - "AI"
 menu:

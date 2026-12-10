@@ -407,7 +407,7 @@ The paper also demonstrates a **compositional multimodal approach**—attaching 
 
 ## Key Benchmark Results
 
-On standard post-trained evaluations, **Llama 3.1 405B Instruct** matched or narrowed the gap to leading closed-weight models of its generation (GPT-4, GPT-4o, Claude 3.5 Sonnet):
+On standard post-trained evaluations, **Llama 3.1 405B Instruct** matched or narrowed the gap to leading closed-weight models of its generation ([GPT-4](/ai/llms-and-agents/gpt-4/), GPT-4o, Claude 3.5 Sonnet):
 
 | Benchmark | Evaluation Setting | Llama 3.1 405B Instruct |
 | --- | --- | --- |

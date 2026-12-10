@@ -213,7 +213,8 @@ models:
     estimate_type: "industry-estimate"
     tokens: 13000000000000
     dataset: "~13T tokens (widely cited industry estimate)"
-    source: "Stanford HAI AI Index (2024); SemiAnalysis industry estimates"
+    article: "/ai/llms-and-agents/gpt-4/"
+    source: "OpenAI (Mar 2023, arXiv:2303.08774); Stanford HAI AI Index (2024); SemiAnalysis industry estimates"
 
   - id: "llama-3-405b-2024"
     name: "Llama 3 405B"

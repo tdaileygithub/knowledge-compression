@@ -59,7 +59,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 ## Simplified in Plain English
 
-In mid-2023, developers wanting an AI coding assistant faced a frustrating split: proprietary models like GPT-4 led on accuracy, while open code models either stopped at ~15B parameters or struggled to read whole repositories at once. Meanwhile, general-purpose open models like Llama 2 knew English well but lagged on programming benchmarks.
+In mid-2023, developers wanting an AI coding assistant faced a frustrating split: proprietary models like [GPT-4](/ai/llms-and-agents/gpt-4/) led on accuracy, while open code models either stopped at ~15B parameters or struggled to read whole repositories at once. Meanwhile, general-purpose open models like Llama 2 knew English well but lagged on programming benchmarks.
 
 **Code Llama closed that gap with four pragmatic ideas:**
 

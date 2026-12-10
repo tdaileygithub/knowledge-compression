@@ -1,13 +1,12 @@
 ---
-title: "LLMs & Agents"
-linkTitle: "LLMs & Agents"
+title: "LLM Models"
+linkTitle: "LLM Models"
 weight: 30
-description: "Large language models, prompting, retrieval-augmented generation, tool use, and agentic systems."
+description: "Landmark large language models, architectures, scaling laws, alignment, and training economics."
 domains:
   - "AI"
 tags:
   - "llm"
-  - "agents"
 ---
 
-Large language model capabilities, context engineering, retrieval, and multi-step agent design.
+Landmark large language models, architectures, scaling behavior, post-training alignment, and training costs.
