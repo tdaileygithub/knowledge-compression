@@ -1,7 +1,7 @@
 ---
 title: "Safety & Alignment"
 linkTitle: "Safety & Alignment"
-weight: 50
+weight: 40
 description: "Alignment, interpretability, red-teaming, and AI security."
 domains:
   - "AI"
