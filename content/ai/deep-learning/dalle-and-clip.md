@@ -99,7 +99,7 @@ Before 2021, computer vision was trapped in two separate silos. Image classifier
 3. **Learn a shared map for text and images (CLIP):** Instead of trying to predict every word of a noisy web caption, CLIP plays a massive matching game. Given a batch of **32,768** images and their captions from the internet, CLIP encodes all images with a vision network and all captions with a text Transformer, then trains both networks so matching pairs land close together in the same vector space while all mismatched pairs are pushed apart.
 4. **Generate many, keep the best (DALL-E + CLIP Reranking):** Autoregressive generation can be hit-or-miss on a single draw. When generating images for a user prompt, DALL-E samples **512 candidate images**, and **CLIP** acts as an automated judge—scoring how closely each candidate aligns with the prompt text and surfacing the top-ranked results.
 
-Even after diffusion models (DALL-E 2, Imagen, Stable Diffusion) replaced DALL-E 1's autoregressive generator in 2022, **CLIP's shared text-image space** remained the foundational bridge powering modern text-to-image conditioning and multimodal LLMs.
+Even after diffusion models (DALL-E 2, Imagen, [Stable Diffusion](/ai/deep-learning/stable-diffusion/)) replaced DALL-E 1's autoregressive generator in 2022, **CLIP's shared text-image space** remained the foundational bridge powering modern text-to-image conditioning and multimodal LLMs.
 
 ## Why DALL-E & CLIP?
 
@@ -589,9 +589,9 @@ Both models were trained on **NVIDIA V100** clusters in late 2020 / early 2021, 
 
 ### Lasting Architectural Legacy
 
-While **DALL-E 1's** autoregressive dVAE architecture was quickly superseded in 2022 by **diffusion models** (**DALL-E 2**, **Imagen**, **Midjourney**, and **Stable Diffusion**), the January 2021 pair reshaped the entire multimodal field:
+While **DALL-E 1's** autoregressive dVAE architecture was quickly superseded in 2022 by **diffusion models** (**DALL-E 2**, **Imagen**, **Midjourney**, and **[Stable Diffusion](/ai/deep-learning/stable-diffusion/)**), the January 2021 pair reshaped the entire multimodal field:
 
-1. **CLIP became universal multimodal glue:** Stable Diffusion v1 used a frozen **CLIP ViT-L/14** text encoder to condition latent diffusion; DALL-E 2 inverted CLIP image embeddings via a diffusion prior; and open-weight vision-language LLMs (such as **LLaVA**) paired frozen CLIP vision encoders directly with Llama-family decoders.
+1. **CLIP became universal multimodal glue:** [Stable Diffusion](/ai/deep-learning/stable-diffusion/) v1 used a frozen **CLIP ViT-L/14** text encoder to condition latent diffusion; DALL-E 2 inverted CLIP image embeddings via a diffusion prior; and open-weight vision-language LLMs (such as **LLaVA**) paired frozen CLIP vision encoders directly with Llama-family decoders.
 2. **Proof of zero-shot multimodality at scale:** Together with [GPT-3](/ai/llms-and-agents/gpt-3/), DALL-E and CLIP established that web-scale pre-training transfers across modalities—paving the road directly to unified multimodal frontier models like [GPT-4](/ai/llms-and-agents/gpt-4/).
 
 ## References & Provenance
@@ -603,4 +603,4 @@ While **DALL-E 1's** autoregressive dVAE architecture was quickly superseded in 
 | **Local Viewer Copies** | Repository static PDFs (DALL-E & CLIP) | [DALL-E PDF](/pdfs/dalle_zero_shot_text_to_image.pdf) · [CLIP PDF](/pdfs/clip_learning_transferable_visual_models.pdf) |
 | **Official Announcements** | OpenAI Research Blogs (Jan 5, 2021) | [DALL-E Blog](https://openai.com/index/dall-e/) · [CLIP Blog](https://openai.com/index/clip/) |
 | **Official Code** | OpenAI GitHub Repositories (dVAE & CLIP) | [openai/DALL-E](https://github.com/openai/DALL-E) · [openai/CLIP](https://github.com/openai/CLIP) |
-| **Related Site Pages** | Prerequisite & successor architectures | [AlexNet](/ai/deep-learning/alexnet/) · [Transformer](/ai/deep-learning/attention-is-all-you-need/) · [GPT-3](/ai/llms-and-agents/gpt-3/) · [GPT-4](/ai/llms-and-agents/gpt-4/) · [Deep Learning Timeline](/ai/deep-learning/timeline/) · [Cost of Training](/ai/llms-and-agents/cost-of-training/) |
+| **Related Site Pages** | Prerequisite & successor architectures | [AlexNet](/ai/deep-learning/alexnet/) · [Transformer](/ai/deep-learning/attention-is-all-you-need/) · [Stable Diffusion](/ai/deep-learning/stable-diffusion/) · [GPT-3](/ai/llms-and-agents/gpt-3/) · [GPT-4](/ai/llms-and-agents/gpt-4/) · [Deep Learning Timeline](/ai/deep-learning/timeline/) · [Cost of Training](/ai/llms-and-agents/cost-of-training/) |
