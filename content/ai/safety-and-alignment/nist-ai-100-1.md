@@ -93,7 +93,7 @@ flowchart LR
 
 Because AI RMF 1.0 is intentionally sector-agnostic, NIST pairs the core document with practical companion resources:
 
-- **AI RMF Profiles:** Tailored implementations of the Core for specific use cases, industries, or technologies—most notably the **Generative AI Profile (NIST AI 600-1)**, which maps AI RMF functions to GenAI-specific risks such as confabulation, CBRN misuse, data privacy, and information integrity.
+- **AI RMF Profiles:** Tailored implementations of the Core for specific use cases, industries, or technologies—most notably the [**Generative AI Profile (NIST AI 600-1)**](/ai/safety-and-alignment/nist-ai-600-1/), which maps AI RMF functions to GenAI-specific risks such as confabulation, CBRN misuse, data privacy, and information integrity.
 - **AI RMF Playbook:** Voluntary, actionable guidance and suggested actions, documentation artifacts, and references mapped directly to each GOVERN, MAP, MEASURE, and MANAGE subcategory.
 - **AI RMF Roadmap & Crosswalks:** Prioritized research/standardization areas alongside crosswalks aligning AI RMF 1.0 with ISO/IEC 42001, ISO/IEC 23894, the OECD AI Principles, and the EU AI Act.
 
@@ -112,4 +112,4 @@ Because AI RMF 1.0 is intentionally sector-agnostic, NIST pairs the core documen
 | Canonical DOI | National Institute of Standards and Technology (`10.6028/NIST.AI.100-1`) | [DOI Record](https://doi.org/10.6028/NIST.AI.100-1) |
 | Local PDF Copy | Repository-hosted PDF embedded via `pdf-slides` viewer | [Local PDF](/pdfs/nist_ai_100_1.pdf) |
 | Companion Guide | NIST AI RMF Playbook (actionable subcategory guidance) | [NIST AIRC Playbook](https://airc.nist.gov/airmf-resources/playbook/) |
-| GenAI Profile | NIST AI 600-1 — *AI RMF: Generative Artificial Intelligence Profile* (Jul 2024) | [DOI Record](https://doi.org/10.6028/NIST.AI.600-1) |
+| GenAI Profile | NIST AI 600-1 — *AI RMF: Generative Artificial Intelligence Profile* (Jul 2024) | [NIST AI 600-1 Article](/ai/safety-and-alignment/nist-ai-600-1/) · [DOI Record](https://doi.org/10.6028/NIST.AI.600-1) |
