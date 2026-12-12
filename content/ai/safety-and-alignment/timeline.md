@@ -14,7 +14,7 @@ tags:
   - "timeline"
 ---
 
-A cross-referenced chronology of the research, attacks, and governance frameworks that shaped AI safety and security—from early adversarial examples and RLHF through mechanistic interpretability, risk frameworks, and agentic backdoor threats.
+A cross-referenced chronology of the research, attacks, and governance frameworks that shaped AI safety and security—from early adversarial examples and RLHF through mechanistic interpretability, risk frameworks, agentic backdoor threats, and real-world autonomous agent security incidents.
 
 Entries marked **Deep Dive** link directly to full technical notes on this site; **Milestone** entries provide historical context and cross-references until dedicated notes are written. Click any **Builds on** or **Led to** chip to trace lineage across the timeline.
 
