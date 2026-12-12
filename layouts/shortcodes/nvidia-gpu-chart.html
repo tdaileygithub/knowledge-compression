@@ -1,0 +1,652 @@
+{{- $raw := site.Data.nvidia_gpus.gpus | default (slice) -}}
+{{- $id := printf "kc-gpu-chart-%d" .Ordinal -}}
+{{- $defaultX := .Get "x" | default "year" -}}
+{{- $defaultY := .Get "y" | default "memory_bandwidth_gbs" -}}
+{{- $title := .Get "title" | default "NVIDIA GPU Hardware Scaling Across CUDA Generations" -}}
+
+<figure
+  class="kc-cost-chart kc-gpu-chart"
+  id="{{ $id }}"
+  role="group"
+  aria-label="{{ $title }}"
+  data-gpus="{{ $raw | jsonify }}"
+  data-default-x="{{ $defaultX }}"
+  data-default-y="{{ $defaultY }}"
+>
+  <div class="kc-cost-chart__header">
+    <div class="kc-cost-chart__title-group">
+      <div class="kc-cost-chart__title">{{ $title }}</div>
+      <div class="kc-cost-chart__subtitle"></div>
+    </div>
+    <div class="kc-cost-chart__controls">
+      <label class="kc-cost-chart__control">
+        <span>X-Axis</span>
+        <select class="kc-cost-chart__select" data-axis="x" aria-label="Select X-axis metric">
+          <option value="year">Launch Year</option>
+          <option value="cuda_cores">CUDA Cores (log)</option>
+          <option value="memory_bandwidth_gbs">Memory Bandwidth GB/s (log)</option>
+          <option value="boost_clock_mhz">Boost / Shader Clock (MHz)</option>
+          <option value="tdp_w">TDP (W)</option>
+        </select>
+      </label>
+      <label class="kc-cost-chart__control">
+        <span>Y-Axis</span>
+        <select class="kc-cost-chart__select" data-axis="y" aria-label="Select Y-axis metric">
+          <option value="memory_bandwidth_gbs">Memory Bandwidth GB/s (log)</option>
+          <option value="cuda_cores">CUDA Cores (log)</option>
+          <option value="boost_clock_mhz">Boost / Shader Clock (MHz)</option>
+          <option value="fp32_tflops">FP32 Compute TFLOPS (log)</option>
+          <option value="tensor_tflops">Peak AI Tensor TFLOPS (log)</option>
+          <option value="vram_gb">VRAM Capacity GB (log)</option>
+          <option value="tdp_w">TDP (W)</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="kc-cost-chart__canvas">
+    <svg class="kc-cost-chart__svg" viewBox="0 0 760 440" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="kc-cost-chart__tooltip" role="tooltip" hidden></div>
+  </div>
+
+  <div class="kc-cost-chart__footer">
+    <div class="kc-cost-chart__legend" role="group" aria-label="Filter by GPU segment"></div>
+    <div class="kc-cost-chart__hint">
+      <span>Hover for full specs &middot; Click any point to jump to its table row &middot; Size &prop; VRAM</span>
+    </div>
+  </div>
+</figure>
+
+{{- if not (.Page.Scratch.Get "nvidiaGpuChartLoaded") -}}
+  {{- .Page.Scratch.Set "nvidiaGpuChartLoaded" true -}}
+  <script>
+    (() => {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const SEGMENT_COLORS = {
+        "Consumer": "#059669",
+        "Datacenter": "#2563eb",
+      };
+      const FALLBACK_COLORS = ["#7c3aed", "#d97706", "#0891b2", "#dc2626"];
+
+      function trimZero(s) {
+        return s.replace(/\.00$/, "").replace(/(\.\d)0$/, "$1").replace(/\.0$/, "");
+      }
+
+      function formatCompact(n) {
+        if (n === null || n === undefined || !Number.isFinite(n)) return "—";
+        const abs = Math.abs(n);
+        if (abs >= 1e6) return trimZero((n / 1e6).toFixed(2)) + "M";
+        if (abs >= 1e3) return trimZero((n / 1e3).toFixed(1)) + "K";
+        return trimZero(n.toFixed(1));
+      }
+
+      function formatBandwidth(v, compact) {
+        if (!Number.isFinite(v) || v <= 0) return "—";
+        if (v >= 1000) return trimZero((v / 1000).toFixed(compact ? 1 : 2)) + " TB/s";
+        return trimZero(v.toFixed(compact ? 0 : 1)) + " GB/s";
+      }
+
+      function formatTflops(v, compact) {
+        if (!Number.isFinite(v) || v <= 0) return "—";
+        if (v >= 1000) return trimZero((v / 1000).toFixed(compact ? 1 : 2)) + " PF";
+        return trimZero(v.toFixed(compact ? 0 : 1)) + " TF";
+      }
+
+      const METRICS = {
+        year: {
+          label: "Launch Year",
+          scale: "linear",
+          fmtTick: (v) => String(Math.round(v)),
+          fmtVal: (v) => String(Math.round(v)),
+        },
+        cuda_cores: {
+          label: "CUDA Cores (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatCompact(v),
+          fmtVal: (v) => Math.round(v).toLocaleString("en-US"),
+        },
+        boost_clock_mhz: {
+          label: "Boost / Shader Clock (MHz)",
+          scale: "linear",
+          fmtTick: (v) => Math.round(v) + " MHz",
+          fmtVal: (v) => Math.round(v).toLocaleString("en-US") + " MHz",
+        },
+        memory_bandwidth_gbs: {
+          label: "Memory Bandwidth (log scale)",
+          scale: "log",
+          fmtTick: (v) => formatBandwidth(v, true),
+          fmtVal: (v) => formatBandwidth(v, false),
+        },
+        fp32_tflops: {
+          label: "Peak FP32 Compute (TFLOPS, log scale)",
+          scale: "log",
+          fmtTick: (v) => formatTflops(v, true),
+          fmtVal: (v) => trimZero(v.toFixed(2)) + " TFLOPS",
+        },
+        tensor_tflops: {
+          label: "Peak AI Tensor Compute (Dense TFLOPS, log scale)",
+          scale: "log",
+          fmtTick: (v) => formatTflops(v, true),
+          fmtVal: (v) => formatTflops(v, false),
+        },
+        vram_gb: {
+          label: "VRAM Capacity (GB, log scale)",
+          scale: "log",
+          fmtTick: (v) => trimZero(v.toFixed(1)) + " GB",
+          fmtVal: (v) => trimZero(v.toFixed(2)) + " GB",
+        },
+        tdp_w: {
+          label: "Thermal Design Power (Watts)",
+          scale: "linear",
+          fmtTick: (v) => Math.round(v) + " W",
+          fmtVal: (v) => Math.round(v) + " W",
+        },
+      };
+
+      function el(tag, attrs, text) {
+        const node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            node.setAttribute(k, String(v));
+          }
+        }
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function getSegmentColor(seg, fallbackMap) {
+        if (SEGMENT_COLORS[seg]) return SEGMENT_COLORS[seg];
+        if (!fallbackMap.has(seg)) {
+          fallbackMap.set(seg, FALLBACK_COLORS[fallbackMap.size % FALLBACK_COLORS.length]);
+        }
+        return fallbackMap.get(seg);
+      }
+
+      function computeDomain(values, scale, metricKey) {
+        if (scale === "log") {
+          const logs = values.map((v) => Math.log10(v));
+          const minPow = Math.floor(Math.min(...logs));
+          const maxPow = Math.ceil(Math.max(...logs));
+          const lo = minPow === maxPow ? minPow - 1 : minPow;
+          const hi = minPow === maxPow ? maxPow + 1 : maxPow;
+          const ticks = [];
+          for (let p = lo; p <= hi; p++) ticks.push(Math.pow(10, p));
+          return { min: lo - 0.2, max: hi + 0.2, ticks };
+        }
+        const minV = Math.min(...values);
+        const maxV = Math.max(...values);
+        if (metricKey === "year") {
+          const lo = Math.floor(minV) - 1;
+          const hi = Math.ceil(maxV) + 1;
+          const span = hi - lo;
+          const step = span <= 10 ? 1 : span <= 22 ? 2 : 5;
+          const ticks = [];
+          const start = Math.ceil(lo / step) * step;
+          for (let y = start; y <= hi; y += step) ticks.push(y);
+          return { min: lo, max: hi, ticks };
+        }
+        const rawSpan = maxV - minV || 100;
+        const pad = rawSpan * 0.1;
+        const lo = Math.max(0, Math.floor((minV - pad) / 50) * 50);
+        const hi = Math.ceil((maxV + pad) / 50) * 50;
+        const step = Math.max(50, Math.round((hi - lo) / 5 / 50) * 50);
+        const ticks = [];
+        for (let t = lo; t <= hi; t += step) ticks.push(t);
+        return { min: lo, max: hi, ticks };
+      }
+
+      function initChart(root) {
+        let gpus;
+        try {
+          gpus = JSON.parse(root.dataset.gpus || "[]");
+        } catch (err) {
+          console.error("nvidia-gpu-chart JSON parse error:", err);
+          return;
+        }
+        if (!Array.isArray(gpus) || gpus.length === 0) return;
+
+        const svg = root.querySelector(".kc-cost-chart__svg");
+        const canvasEl = root.querySelector(".kc-cost-chart__canvas");
+        const tooltipEl = root.querySelector(".kc-cost-chart__tooltip");
+        const subtitleEl = root.querySelector(".kc-cost-chart__subtitle");
+        const legendEl = root.querySelector(".kc-cost-chart__legend");
+        const selectX = root.querySelector('select[data-axis="x"]');
+        const selectY = root.querySelector('select[data-axis="y"]');
+
+        let xKey = root.dataset.defaultX || "year";
+        let yKey = root.dataset.defaultY || "memory_bandwidth_gbs";
+        if (METRICS[xKey]) selectX.value = xKey;
+        if (METRICS[yKey]) selectY.value = yKey;
+
+        const fallbackMap = new Map();
+        const segments = [];
+        for (const g of gpus) {
+          const s = g.segment || "Datacenter";
+          if (!segments.includes(s)) segments.push(s);
+        }
+        const activeSegments = new Set(segments);
+
+        function renderLegend() {
+          legendEl.innerHTML = "";
+          for (const seg of segments) {
+            const color = getSegmentColor(seg, fallbackMap);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "kc-cost-chart__cat-btn" + (activeSegments.has(seg) ? " is-active" : "");
+            btn.setAttribute("aria-pressed", String(activeSegments.has(seg)));
+            const dot = document.createElement("span");
+            dot.className = "kc-cost-chart__cat-dot";
+            dot.style.backgroundColor = color;
+            const label = document.createElement("span");
+            label.textContent = seg === "Consumer" ? "Consumer (GeForce)" : "Datacenter (Tesla / AI)";
+            btn.appendChild(dot);
+            btn.appendChild(label);
+            btn.addEventListener("click", () => {
+              if (activeSegments.has(seg)) {
+                if (activeSegments.size > 1) activeSegments.delete(seg);
+              } else {
+                activeSegments.add(seg);
+              }
+              renderLegend();
+              renderPlot();
+            });
+            legendEl.appendChild(btn);
+          }
+        }
+
+        function showTooltip(gpu, clientX, clientY) {
+          tooltipEl.innerHTML = "";
+
+          const head = document.createElement("div");
+          head.className = "kc-cost-chart__tt-head";
+          const nameEl = document.createElement("strong");
+          nameEl.textContent = gpu.name;
+          const metaEl = document.createElement("span");
+          metaEl.textContent = `${gpu.architecture} (${gpu.year})`;
+          head.appendChild(nameEl);
+          head.appendChild(metaEl);
+          tooltipEl.appendChild(head);
+
+          const coresStr = Number(gpu.cuda_cores) > 0
+            ? Number(gpu.cuda_cores).toLocaleString("en-US")
+            : "Undisclosed";
+          const clockStr = Number(gpu.boost_clock_mhz) > 0
+            ? `${Number(gpu.boost_clock_mhz).toLocaleString("en-US")} MHz`
+            : "Undisclosed";
+          const vramStr = Number(gpu.vram_gb) > 0
+            ? `${trimZero(Number(gpu.vram_gb).toFixed(2))} GB ${gpu.memory_type || ""}`.trim()
+            : "—";
+          const bwStr = formatBandwidth(Number(gpu.memory_bandwidth_gbs), false);
+          const fp32Str = Number(gpu.fp32_tflops) > 0
+            ? `${trimZero(Number(gpu.fp32_tflops).toFixed(2))} TFLOPS`
+            : "Undisclosed";
+          const tensorStr = Number(gpu.tensor_tflops) > 0
+            ? `${formatTflops(Number(gpu.tensor_tflops), false)} ${gpu.tensor_precision || ""}`.trim()
+            : "None (pre-Tensor Core)";
+          const tdpStr = Number(gpu.tdp_w) > 0 ? `${Math.round(Number(gpu.tdp_w))} W` : "Undisclosed";
+
+          const grid = document.createElement("dl");
+          grid.className = "kc-cost-chart__tt-grid";
+          const rows = [
+            ["Segment / Node", `${gpu.segment} · ${gpu.process_label || "—"}`],
+            ["CUDA Cores", coresStr],
+            ["Boost / Shader", clockStr],
+            ["VRAM", vramStr],
+            ["Bandwidth", bwStr],
+            ["FP32 / Tensor", `${fp32Str} · ${tensorStr}`],
+            ["TDP / Link", `${tdpStr} · ${gpu.interconnect || "—"}`],
+          ];
+          for (const [k, v] of rows) {
+            const dt = document.createElement("dt");
+            dt.textContent = k;
+            const dd = document.createElement("dd");
+            dd.textContent = v;
+            grid.appendChild(dt);
+            grid.appendChild(dd);
+          }
+          tooltipEl.appendChild(grid);
+
+          if (gpu.notes) {
+            const basis = document.createElement("div");
+            basis.className = "kc-cost-chart__tt-basis";
+            basis.textContent = gpu.notes;
+            tooltipEl.appendChild(basis);
+          }
+
+          const cta = document.createElement("div");
+          cta.className = "kc-cost-chart__tt-cta";
+          cta.textContent = "Click point to jump to table row ↓";
+          tooltipEl.appendChild(cta);
+
+          tooltipEl.hidden = false;
+
+          const cRect = canvasEl.getBoundingClientRect();
+          const tRect = tooltipEl.getBoundingClientRect();
+          let left = clientX - cRect.left + 14;
+          let top = clientY - cRect.top - 12;
+          if (left + tRect.width > cRect.width - 8) {
+            left = clientX - cRect.left - tRect.width - 14;
+          }
+          if (left < 8) left = 8;
+          if (top + tRect.height > cRect.height - 8) {
+            top = cRect.height - tRect.height - 8;
+          }
+          if (top < 8) top = 8;
+          tooltipEl.style.left = `${left}px`;
+          tooltipEl.style.top = `${top}px`;
+        }
+
+        function hideTooltip() {
+          tooltipEl.hidden = true;
+        }
+
+        function activateGpu(gpu) {
+          const row = document.getElementById("gpu-" + gpu.id);
+          if (row) {
+            row.scrollIntoView({ behavior: "smooth", block: "center" });
+            row.classList.remove("kc-cost-table__row--highlight");
+            void row.offsetWidth;
+            row.classList.add("kc-cost-table__row--highlight");
+          }
+        }
+
+        function renderPlot() {
+          const xMeta = METRICS[xKey];
+          const yMeta = METRICS[yKey];
+
+          const segmentFiltered = gpus.filter((g) => activeSegments.has(g.segment || "Datacenter"));
+          const visible = [];
+          let hiddenMissing = 0;
+
+          for (const g of segmentFiltered) {
+            const xv = g[xKey] === null || g[xKey] === undefined ? NaN : Number(g[xKey]);
+            const yv = g[yKey] === null || g[yKey] === undefined ? NaN : Number(g[yKey]);
+            const xValid = Number.isFinite(xv) && (xMeta.scale !== "log" || xv > 0);
+            const yValid = Number.isFinite(yv) && (yMeta.scale !== "log" || yv > 0);
+            if (xValid && yValid) {
+              visible.push({ gpu: g, xv, yv });
+            } else {
+              hiddenMissing++;
+            }
+          }
+
+          const noteParts = [`Showing ${visible.length} of ${gpus.length} GPUs`];
+          if (hiddenMissing > 0) {
+            const reason =
+              yKey === "tensor_tflops"
+                ? "pre-Tensor Core"
+                : "undisclosed metric";
+            noteParts.push(`${hiddenMissing} omitted (${reason})`);
+          }
+          subtitleEl.textContent = noteParts.join(" · ");
+
+          const W = 760;
+          const H = 440;
+          const pad = { top: 22, right: 32, bottom: 52, left: 78 };
+          const plotW = W - pad.left - pad.right;
+          const plotH = H - pad.top - pad.bottom;
+
+          svg.innerHTML = "";
+
+          if (visible.length === 0) {
+            svg.appendChild(
+              el(
+                "text",
+                { x: W / 2, y: H / 2, "text-anchor": "middle", class: "kc-cost-chart__empty" },
+                "No GPUs have data for both selected axes."
+              )
+            );
+            return;
+          }
+
+          const xDom = computeDomain(visible.map((d) => d.xv), xMeta.scale, xKey);
+          const yDom = computeDomain(visible.map((d) => d.yv), yMeta.scale, yKey);
+
+          const mapX = (v) => {
+            const tv = xMeta.scale === "log" ? Math.log10(v) : v;
+            return pad.left + ((tv - xDom.min) / (xDom.max - xDom.min)) * plotW;
+          };
+          const mapY = (v) => {
+            const tv = yMeta.scale === "log" ? Math.log10(v) : v;
+            return pad.top + ((yDom.max - tv) / (yDom.max - yDom.min)) * plotH;
+          };
+
+          // Frame
+          svg.appendChild(
+            el("rect", {
+              x: pad.left,
+              y: pad.top,
+              width: plotW,
+              height: plotH,
+              class: "kc-cost-chart__frame",
+            })
+          );
+
+          // Grid & ticks
+          const grid = el("g", { class: "kc-cost-chart__grid" });
+          for (const tx of xDom.ticks) {
+            const px = mapX(tx);
+            if (px < pad.left - 1 || px > pad.left + plotW + 1) continue;
+            grid.appendChild(el("line", { x1: px, y1: pad.top, x2: px, y2: pad.top + plotH }));
+            svg.appendChild(
+              el(
+                "text",
+                { x: px, y: pad.top + plotH + 18, "text-anchor": "middle", class: "kc-cost-chart__tick" },
+                xMeta.fmtTick(tx)
+              )
+            );
+          }
+          for (const ty of yDom.ticks) {
+            const py = mapY(ty);
+            if (py < pad.top - 1 || py > pad.top + plotH + 1) continue;
+            grid.appendChild(el("line", { x1: pad.left, y1: py, x2: pad.left + plotW, y2: py }));
+            svg.appendChild(
+              el(
+                "text",
+                { x: pad.left - 10, y: py + 4, "text-anchor": "end", class: "kc-cost-chart__tick" },
+                yMeta.fmtTick(ty)
+              )
+            );
+          }
+          svg.appendChild(grid);
+
+          // Axis labels
+          svg.appendChild(
+            el(
+              "text",
+              { x: pad.left + plotW / 2, y: H - 12, "text-anchor": "middle", class: "kc-cost-chart__axis-label" },
+              xMeta.label
+            )
+          );
+          const midY = pad.top + plotH / 2;
+          svg.appendChild(
+            el(
+              "text",
+              {
+                x: 18,
+                y: midY,
+                "text-anchor": "middle",
+                transform: `rotate(-90 18 ${midY})`,
+                class: "kc-cost-chart__axis-label",
+              },
+              yMeta.label
+            )
+          );
+
+          // Marker radii proportional to VRAM when VRAM is not on an axis
+          const useVramSize = xKey !== "vram_gb" && yKey !== "vram_gb";
+          const radiusFor = (g) => {
+            if (!useVramSize) return 6;
+            const v = Number(g.vram_gb);
+            if (!Number.isFinite(v) || v <= 0) return 5.5;
+            const logV = Math.log10(Math.max(1, v));
+            return Math.max(4.8, Math.min(11.5, 4.8 + logV * 2.4));
+          };
+
+          const plotted = visible.map((d) => ({
+            ...d,
+            px: mapX(d.xv),
+            py: mapY(d.yv),
+            r: radiusFor(d.gpu),
+            color: getSegmentColor(d.gpu.segment || "Datacenter", fallbackMap),
+          }));
+
+          // Draw subtle chronological trend lines per segment when X-axis is year
+          if (xKey === "year") {
+            const trendsLayer = el("g", { class: "kc-gpu-chart__trends" });
+            for (const seg of segments) {
+              if (!activeSegments.has(seg)) continue;
+              const segPts = plotted
+                .filter((p) => (p.gpu.segment || "Datacenter") === seg)
+                .sort((a, b) => a.xv - b.xv || a.yv - b.yv);
+              if (segPts.length >= 2) {
+                const dPath = segPts
+                  .map((p, idx) => `${idx === 0 ? "M" : "L"}${p.px.toFixed(1)},${p.py.toFixed(1)}`)
+                  .join(" ");
+                trendsLayer.appendChild(
+                  el("path", {
+                    d: dPath,
+                    fill: "none",
+                    stroke: getSegmentColor(seg, fallbackMap),
+                    class: "kc-gpu-chart__trend",
+                  })
+                );
+              }
+            }
+            svg.appendChild(trendsLayer);
+          }
+
+          const pointsLayer = el("g", { class: "kc-cost-chart__points" });
+          const labelsLayer = el("g", { class: "kc-cost-chart__labels" });
+          const placedBoxes = [];
+
+          for (const p of plotted) {
+            placedBoxes.push({ x1: p.px - p.r - 2, y1: p.py - p.r - 2, x2: p.px + p.r + 2, y2: p.py + p.r + 2 });
+          }
+
+          function overlaps(box) {
+            if (box.x1 < pad.left + 2 || box.x2 > pad.left + plotW - 2 || box.y1 < pad.top + 2 || box.y2 > pad.top + plotH - 2) {
+              return true;
+            }
+            for (const b of placedBoxes) {
+              if (box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1) return true;
+            }
+            return false;
+          }
+
+          const shortLabel = (name) =>
+            name
+              .replace(/^GeForce\s+/i, "")
+              .replace(/^NVIDIA\s+/i, "")
+              .replace(/\s*\(SXM\d?(?:\s*80GB)?\)/i, "")
+              .replace(/\s*\(Blackwell Ultra\)/i, "")
+              .replace(/\s*\(R200\)/i, "");
+
+          for (const p of plotted) {
+            const g = el("g", {
+              class: "kc-cost-chart__point is-linked",
+              tabindex: "0",
+              role: "button",
+              "aria-label": `${p.gpu.name} (${p.gpu.year}): ${yMeta.fmtVal(p.yv)}`,
+            });
+
+            g.appendChild(
+              el("circle", {
+                cx: p.px,
+                cy: p.py,
+                r: p.r,
+                fill: p.color,
+                "fill-opacity": 0.88,
+                stroke: "var(--bs-body-bg, #ffffff)",
+                "stroke-width": 1.6,
+              })
+            );
+
+            g.addEventListener("mousemove", (evt) => showTooltip(p.gpu, evt.clientX, evt.clientY));
+            g.addEventListener("mouseleave", hideTooltip);
+            g.addEventListener("focus", () => {
+              const rect = svg.getBoundingClientRect();
+              const cx = rect.left + (p.px / W) * rect.width;
+              const cy = rect.top + (p.py / H) * rect.height;
+              showTooltip(p.gpu, cx, cy);
+            });
+            g.addEventListener("blur", hideTooltip);
+            g.addEventListener("click", () => activateGpu(p.gpu));
+            g.addEventListener("keydown", (evt) => {
+              if (evt.key === "Enter" || evt.key === " ") {
+                evt.preventDefault();
+                activateGpu(p.gpu);
+              }
+            });
+
+            pointsLayer.appendChild(g);
+
+            const lbl = shortLabel(p.gpu.name);
+            const textW = lbl.length * 5.8 + 4;
+            const textH = 12;
+            const gap = p.r + 4;
+            const candidates = [
+              { x: p.px + gap, y: p.py + 3.5, anchor: "start", box: { x1: p.px + gap, y1: p.py - 8, x2: p.px + gap + textW, y2: p.py + 4 } },
+              { x: p.px - gap, y: p.py + 3.5, anchor: "end", box: { x1: p.px - gap - textW, y1: p.py - 8, x2: p.px - gap, y2: p.py + 4 } },
+              { x: p.px, y: p.py - gap - 2, anchor: "middle", box: { x1: p.px - textW / 2, y1: p.py - gap - textH, x2: p.px + textW / 2, y2: p.py - gap } },
+              { x: p.px, y: p.py + gap + 10, anchor: "middle", box: { x1: p.px - textW / 2, y1: p.py + gap, x2: p.px + textW / 2, y2: p.py + gap + textH } },
+              { x: p.px + gap, y: p.py - gap, anchor: "start", box: { x1: p.px + gap, y1: p.py - gap - textH, x2: p.px + gap + textW, y2: p.py - gap } },
+              { x: p.px - gap, y: p.py - gap, anchor: "end", box: { x1: p.px - gap - textW, y1: p.py - gap - textH, x2: p.px - gap, y2: p.py - gap } },
+            ];
+
+            let chosen = null;
+            for (const c of candidates) {
+              if (!overlaps(c.box)) {
+                chosen = c;
+                break;
+              }
+            }
+            if (chosen) {
+              placedBoxes.push(chosen.box);
+              labelsLayer.appendChild(
+                el(
+                  "text",
+                  {
+                    x: chosen.x,
+                    y: chosen.y,
+                    "text-anchor": chosen.anchor,
+                    class: "kc-cost-chart__point-label",
+                  },
+                  lbl
+                )
+              );
+            }
+          }
+
+          svg.appendChild(labelsLayer);
+          svg.appendChild(pointsLayer);
+        }
+
+        selectX.addEventListener("change", () => {
+          xKey = selectX.value;
+          hideTooltip();
+          renderPlot();
+        });
+        selectY.addEventListener("change", () => {
+          yKey = selectY.value;
+          hideTooltip();
+          renderPlot();
+        });
+
+        renderLegend();
+        renderPlot();
+      }
+
+      function boot() {
+        document.querySelectorAll(".kc-gpu-chart").forEach(initChart);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+{{- end -}}

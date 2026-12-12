@@ -1,0 +1,202 @@
+{{- $all := site.Data.nvidia_gpus.gpus | default (slice) -}}
+{{- $segFilter := lower (.Get "segment" | default "all") -}}
+{{- $items := slice -}}
+{{- range $all -}}
+  {{- if or (eq $segFilter "all") (eq (lower .segment) $segFilter) -}}
+    {{- $items = $items | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- $id := printf "kc-gpu-table-%d" .Ordinal -}}
+
+<div class="kc-cost-table-wrap kc-gpu-table-wrap" id="{{ $id }}">
+  {{- if eq (len $items) 0 -}}
+    <p class="text-body-secondary">No NVIDIA GPU entries found for segment <code>{{ $segFilter }}</code>.</p>
+  {{- else -}}
+    <div class="table-responsive">
+      <table class="kc-cost-table kc-gpu-table">
+        <thead>
+          <tr>
+            <th scope="col" data-sort-col="0" data-sort-type="text" tabindex="0">GPU / Architecture</th>
+            <th scope="col" data-sort-col="1" data-sort-type="num" tabindex="0" class="is-num">Year</th>
+            <th scope="col" data-sort-col="2" data-sort-type="num" tabindex="0" class="is-num">Process</th>
+            <th scope="col" data-sort-col="3" data-sort-type="num" tabindex="0" class="is-num">CUDA Cores</th>
+            <th scope="col" data-sort-col="4" data-sort-type="num" tabindex="0" class="is-num">Clock (MHz)</th>
+            <th scope="col" data-sort-col="5" data-sort-type="num" tabindex="0" class="is-num">VRAM</th>
+            <th scope="col" data-sort-col="6" data-sort-type="num" tabindex="0" class="is-num">Bandwidth</th>
+            <th scope="col" data-sort-col="7" data-sort-type="num" tabindex="0" class="is-num">FP32</th>
+            <th scope="col" data-sort-col="8" data-sort-type="num" tabindex="0" class="is-num">Peak Tensor</th>
+            <th scope="col" data-sort-col="9" data-sort-type="num" tabindex="0" class="is-num">TDP</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{- range $items -}}
+            {{- $coresSort := -1 -}}
+            {{- $coresFmt := "—" -}}
+            {{- if ne .cuda_cores nil -}}
+              {{- $coresSort = int .cuda_cores -}}
+              {{- $coresFmt = lang.FormatNumber 0 .cuda_cores -}}
+            {{- end -}}
+
+            {{- $clockSort := -1 -}}
+            {{- $clockFmt := "—" -}}
+            {{- if ne .boost_clock_mhz nil -}}
+              {{- $clockSort = int .boost_clock_mhz -}}
+              {{- $clockFmt = printf "%s MHz" (lang.FormatNumber 0 .boost_clock_mhz) -}}
+            {{- end -}}
+
+            {{- $vramSort := float (.vram_gb | default 0) -}}
+            {{- $vramFmt := "—" -}}
+            {{- if gt $vramSort 0.0 -}}
+              {{- if lt $vramSort 1.0 -}}
+                {{- $vramFmt = printf "%.0f MB" (mul $vramSort 1024.0) -}}
+              {{- else if eq $vramSort (math.Floor $vramSort) -}}
+                {{- $vramFmt = printf "%.0f GB" $vramSort -}}
+              {{- else -}}
+                {{- $vramFmt = printf "%.1f GB" $vramSort -}}
+              {{- end -}}
+            {{- end -}}
+
+            {{- $bwSort := float (.memory_bandwidth_gbs | default 0) -}}
+            {{- $bwFmt := "—" -}}
+            {{- if ge $bwSort 1000.0 -}}
+              {{- $bwFmt = printf "%.2f TB/s" (div $bwSort 1000.0) -}}
+            {{- else if gt $bwSort 0.0 -}}
+              {{- $bwFmt = printf "%.1f GB/s" $bwSort -}}
+            {{- end -}}
+
+            {{- $fp32Sort := -1.0 -}}
+            {{- $fp32Fmt := "—" -}}
+            {{- if ne .fp32_tflops nil -}}
+              {{- $fp32Sort = float .fp32_tflops -}}
+              {{- $fp32Fmt = printf "%.2f TF" $fp32Sort -}}
+            {{- end -}}
+
+            {{- $tensorSort := -1.0 -}}
+            {{- $tensorFmt := "—" -}}
+            {{- if ne .tensor_tflops nil -}}
+              {{- $tensorSort = float .tensor_tflops -}}
+              {{- if ge $tensorSort 1000.0 -}}
+                {{- $tensorFmt = printf "%.1f PF" (div $tensorSort 1000.0) -}}
+              {{- else -}}
+                {{- $tensorFmt = printf "%.1f TF" $tensorSort -}}
+              {{- end -}}
+            {{- end -}}
+
+            {{- $tdpSort := -1 -}}
+            {{- $tdpFmt := "—" -}}
+            {{- if ne .tdp_w nil -}}
+              {{- $tdpSort = int .tdp_w -}}
+              {{- $tdpFmt = printf "%d W" $tdpSort -}}
+            {{- end -}}
+
+            <tr id="gpu-{{ .id }}">
+              <td data-sort="{{ .name | lower }}">
+                <div class="kc-cost-table__model">
+                  {{- if .nvidia_url -}}
+                    <a href="{{ .nvidia_url }}" target="_blank" rel="noopener noreferrer">{{ .name }}</a>
+                  {{- else -}}
+                    <span>{{ .name }}</span>
+                  {{- end -}}
+                </div>
+                <div class="kc-cost-table__sub">{{ .architecture }} &middot; {{ .die }}</div>
+              </td>
+              <td class="is-num" data-sort="{{ .year }}">{{ .year }}</td>
+              <td class="is-num" data-sort="{{ .process_nm | default 999 }}">
+                <div>{{ .process_label | default "—" }}</div>
+              </td>
+              <td class="is-num" data-sort="{{ $coresSort }}">
+                <div>{{ $coresFmt }}</div>
+                {{- if and .tensor_cores (gt (int .tensor_cores) 0) -}}
+                  <div class="kc-cost-table__sub">{{ lang.FormatNumber 0 .tensor_cores }} Tensor</div>
+                {{- end -}}
+              </td>
+              <td class="is-num" data-sort="{{ $clockSort }}">
+                <div>{{ $clockFmt }}</div>
+                {{- with .clock_note }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.2f" $vramSort }}">
+                <div>{{ $vramFmt }}</div>
+                {{- with .memory_type }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.1f" $bwSort }}">
+                <div class="kc-cost-table__cost">{{ $bwFmt }}</div>
+                {{- with .interconnect }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+              <td class="is-num" data-sort="{{ printf "%.2f" $fp32Sort }}">{{ $fp32Fmt }}</td>
+              <td class="is-num" data-sort="{{ printf "%.1f" $tensorSort }}">
+                <div>{{ $tensorFmt }}</div>
+                {{- with .tensor_precision }}<div class="kc-cost-table__sub">{{ . }}</div>{{ end -}}
+              </td>
+              <td class="is-num" data-sort="{{ $tdpSort }}">{{ $tdpFmt }}</td>
+            </tr>
+          {{- end -}}
+        </tbody>
+      </table>
+    </div>
+    <p class="kc-cost-table__caption">Click any column header to sort. GPU names link to official NVIDIA product or architecture pages; Peak Tensor values report dense throughput unless noted otherwise.</p>
+  {{- end -}}
+</div>
+
+{{- if not (.Page.Scratch.Get "nvidiaGpuTableLoaded") -}}
+  {{- .Page.Scratch.Set "nvidiaGpuTableLoaded" true -}}
+  <script>
+    (() => {
+      function initTable(wrap) {
+        const table = wrap.querySelector("table.kc-gpu-table");
+        if (!table) return;
+        const headers = table.querySelectorAll("thead th[data-sort-col]");
+        const tbody = table.querySelector("tbody");
+        let activeCol = -1;
+        let asc = true;
+
+        function sortBy(th) {
+          const col = Number(th.dataset.sortCol);
+          const type = th.dataset.sortType || "text";
+          if (activeCol === col) {
+            asc = !asc;
+          } else {
+            activeCol = col;
+            asc = type === "text";
+          }
+
+          headers.forEach((h) => h.removeAttribute("aria-sort"));
+          th.setAttribute("aria-sort", asc ? "ascending" : "descending");
+
+          const rows = Array.from(tbody.querySelectorAll("tr"));
+          rows.sort((a, b) => {
+            const av = a.children[col]?.dataset.sort ?? "";
+            const bv = b.children[col]?.dataset.sort ?? "";
+            if (type === "num") {
+              const an = Number(av);
+              const bn = Number(bv);
+              if (an === bn) return 0;
+              return asc ? an - bn : bn - an;
+            }
+            return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+          });
+          rows.forEach((r) => tbody.appendChild(r));
+        }
+
+        headers.forEach((th) => {
+          th.addEventListener("click", () => sortBy(th));
+          th.addEventListener("keydown", (evt) => {
+            if (evt.key === "Enter" || evt.key === " ") {
+              evt.preventDefault();
+              sortBy(th);
+            }
+          });
+        });
+      }
+
+      function boot() {
+        document.querySelectorAll(".kc-gpu-table-wrap").forEach(initTable);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", boot, { once: true });
+      } else {
+        boot();
+      }
+    })();
+  </script>
+{{- end -}}

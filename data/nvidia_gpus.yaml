@@ -1,0 +1,610 @@
+# NVIDIA GPU Hardware Generations Dataset (CUDA Era, 2006–2026)
+# Powering {{< nvidia-gpu-chart >}} and {{< nvidia-gpu-table >}}
+# Note: Peak Tensor TFLOPS values report dense throughput unless otherwise noted in tensor_precision.
+
+gpus:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # CONSUMER GPUs (GeForce GTX / RTX Flagships)
+  # ─────────────────────────────────────────────────────────────────────────────
+  - id: "geforce-8800-gtx"
+    name: "GeForce 8800 GTX"
+    segment: "Consumer"
+    architecture: "Tesla"
+    die: "G80"
+    year: 2006
+    release_date: "2006-11"
+    process_nm: 90
+    process_label: "TSMC 90nm"
+    cuda_cores: 128
+    tensor_cores: 0
+    boost_clock_mhz: 1350
+    clock_note: "Shader clock (575 MHz core)"
+    vram_gb: 0.75
+    memory_type: "GDDR3"
+    memory_bandwidth_gbs: 86.4
+    fp32_tflops: 0.35
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 155
+    interconnect: "PCIe 1.0 x16"
+    nvidia_url: "https://developer.nvidia.com/cuda-zone"
+    notes: "First unified-shader GPU and launch vehicle for CUDA 1.0."
+
+  - id: "gtx-480"
+    name: "GeForce GTX 480"
+    segment: "Consumer"
+    architecture: "Fermi"
+    die: "GF100"
+    year: 2010
+    release_date: "2010-03"
+    process_nm: 40
+    process_label: "TSMC 40nm"
+    cuda_cores: 480
+    tensor_cores: 0
+    boost_clock_mhz: 1401
+    clock_note: "Shader clock (700 MHz core)"
+    vram_gb: 1.5
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 177.4
+    fp32_tflops: 1.35
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 250
+    interconnect: "PCIe 2.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/"
+    notes: "First consumer Fermi GPU with L1/L2 cache hierarchy and IEEE 754-2008 FP32/FP64."
+
+  - id: "gtx-580"
+    name: "GeForce GTX 580"
+    segment: "Consumer"
+    architecture: "Fermi"
+    die: "GF110"
+    year: 2010
+    release_date: "2010-11"
+    process_nm: 40
+    process_label: "TSMC 40nm"
+    cuda_cores: 512
+    tensor_cores: 0
+    boost_clock_mhz: 1544
+    clock_note: "Shader clock (772 MHz core)"
+    vram_gb: 1.5
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 192.4
+    fp32_tflops: 1.58
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 244
+    interconnect: "PCIe 2.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/"
+    notes: "Fully enabled GF110; two 3 GB variants trained AlexNet (2012)."
+
+  - id: "gtx-680"
+    name: "GeForce GTX 680"
+    segment: "Consumer"
+    architecture: "Kepler"
+    die: "GK104"
+    year: 2012
+    release_date: "2012-03"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 1536
+    tensor_cores: 0
+    boost_clock_mhz: 1058
+    clock_note: "GPU Boost 1.0 (1,006 MHz base)"
+    vram_gb: 2
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 192.2
+    fp32_tflops: 3.09
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 195
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/"
+    notes: "Dropped 2x shader clock in favor of wide 192-core SMX units and GPU Boost."
+
+  - id: "gtx-780-ti"
+    name: "GeForce GTX 780 Ti"
+    segment: "Consumer"
+    architecture: "Kepler"
+    die: "GK110B"
+    year: 2013
+    release_date: "2013-11"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 2880
+    tensor_cores: 0
+    boost_clock_mhz: 928
+    clock_note: "GPU Boost 2.0 (876 MHz base)"
+    vram_gb: 3
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 336.0
+    fp32_tflops: 5.35
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 250
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/"
+    notes: "Full 15-SMX GK110 silicon brought to consumer desktops."
+
+  - id: "gtx-980-ti"
+    name: "GeForce GTX 980 Ti"
+    segment: "Consumer"
+    architecture: "Maxwell"
+    die: "GM200"
+    year: 2015
+    release_date: "2015-06"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 2816
+    tensor_cores: 0
+    boost_clock_mhz: 1075
+    clock_note: "Boost (1,000 MHz base)"
+    vram_gb: 6
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 336.5
+    fp32_tflops: 6.06
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 250
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/"
+    notes: "Redesigned 128-core SMM and 3 MB L2 cache delivered major perf/watt gains on 28nm."
+
+  - id: "gtx-1080-ti"
+    name: "GeForce GTX 1080 Ti"
+    segment: "Consumer"
+    architecture: "Pascal"
+    die: "GP102"
+    year: 2017
+    release_date: "2017-03"
+    process_nm: 16
+    process_label: "TSMC 16nm FinFET"
+    cuda_cores: 3584
+    tensor_cores: 0
+    boost_clock_mhz: 1582
+    clock_note: "Boost (1,480 MHz base)"
+    vram_gb: 11
+    memory_type: "GDDR5X"
+    memory_bandwidth_gbs: 484.0
+    fp32_tflops: 11.34
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 250
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/10-series/"
+    notes: "16nm FinFET leap with 11 GB GDDR5X; long-lived academic ML workstation staple."
+
+  - id: "rtx-2080-ti"
+    name: "GeForce RTX 2080 Ti"
+    segment: "Consumer"
+    architecture: "Turing"
+    die: "TU102"
+    year: 2018
+    release_date: "2018-09"
+    process_nm: 12
+    process_label: "TSMC 12nm FFN"
+    cuda_cores: 4352
+    tensor_cores: 544
+    boost_clock_mhz: 1545
+    clock_note: "Boost (1,350 MHz base)"
+    vram_gb: 11
+    memory_type: "GDDR6"
+    memory_bandwidth_gbs: 616.0
+    fp32_tflops: 13.45
+    tensor_tflops: 107.6
+    tensor_precision: "FP16 (dense)"
+    tdp_w: 250
+    interconnect: "PCIe 3.0 x16 / NVLink"
+    nvidia_url: "https://developer.nvidia.com/blog/nvidia-turing-architecture-in-depth/"
+    notes: "First consumer GPU with dedicated RT Cores and 2nd-gen Tensor Cores."
+
+  - id: "rtx-3090"
+    name: "GeForce RTX 3090"
+    segment: "Consumer"
+    architecture: "Ampere"
+    die: "GA102"
+    year: 2020
+    release_date: "2020-09"
+    process_nm: 8
+    process_label: "Samsung 8N"
+    cuda_cores: 10496
+    tensor_cores: 328
+    boost_clock_mhz: 1695
+    clock_note: "Boost (1,395 MHz base)"
+    vram_gb: 24
+    memory_type: "GDDR6X"
+    memory_bandwidth_gbs: 936.2
+    fp32_tflops: 35.58
+    tensor_tflops: 142.0
+    tensor_precision: "FP16/BF16 (dense)"
+    tdp_w: 350
+    interconnect: "PCIe 4.0 x16 / NVLink"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/30-series/"
+    notes: "24 GB GDDR6X and 2x FP32/SM made it the go-to local LLM fine-tuning card."
+
+  - id: "rtx-4090"
+    name: "GeForce RTX 4090"
+    segment: "Consumer"
+    architecture: "Ada Lovelace"
+    die: "AD102"
+    year: 2022
+    release_date: "2022-10"
+    process_nm: 4
+    process_label: "TSMC 4N"
+    cuda_cores: 16384
+    tensor_cores: 512
+    boost_clock_mhz: 2520
+    clock_note: "Boost (2,235 MHz base)"
+    vram_gb: 24
+    memory_type: "GDDR6X"
+    memory_bandwidth_gbs: 1008.0
+    fp32_tflops: 82.58
+    tensor_tflops: 660.6
+    tensor_precision: "FP8 (dense)"
+    tdp_w: 450
+    interconnect: "PCIe 4.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/ada-lovelace-architecture/"
+    notes: "TSMC 4N clocks past 2.5 GHz, 72 MB L2 cache, and 4th-gen FP8 Tensor Cores."
+
+  - id: "rtx-5090"
+    name: "GeForce RTX 5090"
+    segment: "Consumer"
+    architecture: "Blackwell"
+    die: "GB202"
+    year: 2025
+    release_date: "2025-01"
+    process_nm: 4
+    process_label: "TSMC 4NP"
+    cuda_cores: 21760
+    tensor_cores: 680
+    boost_clock_mhz: 2407
+    clock_note: "Boost (2,017 MHz base)"
+    vram_gb: 32
+    memory_type: "GDDR7"
+    memory_bandwidth_gbs: 1792.0
+    fp32_tflops: 104.8
+    tensor_tflops: 1676.0
+    tensor_precision: "FP4 (dense)"
+    tdp_w: 575
+    interconnect: "PCIe 5.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/"
+    notes: "512-bit GDDR7 (1.79 TB/s), 32 GB VRAM, and 5th-gen Tensor Cores with native FP4."
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # DATACENTER GPUs (Tesla / Data Center / AI Accelerators)
+  # ─────────────────────────────────────────────────────────────────────────────
+  - id: "tesla-c870"
+    name: "Tesla C870"
+    segment: "Datacenter"
+    architecture: "Tesla"
+    die: "G80"
+    year: 2007
+    release_date: "2007-06"
+    process_nm: 90
+    process_label: "TSMC 90nm"
+    cuda_cores: 128
+    tensor_cores: 0
+    boost_clock_mhz: 1350
+    clock_note: "Shader clock (600 MHz core)"
+    vram_gb: 1.5
+    memory_type: "GDDR3"
+    memory_bandwidth_gbs: 76.8
+    fp32_tflops: 0.35
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 171
+    interconnect: "PCIe 1.0 x16"
+    nvidia_url: "https://developer.nvidia.com/cuda-zone"
+    notes: "First dedicated headless GPGPU compute board built on G80."
+
+  - id: "tesla-c1060"
+    name: "Tesla C1060"
+    segment: "Datacenter"
+    architecture: "Tesla 2.0"
+    die: "GT200"
+    year: 2008
+    release_date: "2008-06"
+    process_nm: 65
+    process_label: "TSMC 65nm"
+    cuda_cores: 240
+    tensor_cores: 0
+    boost_clock_mhz: 1296
+    clock_note: "Shader clock (602 MHz core)"
+    vram_gb: 4
+    memory_type: "GDDR3"
+    memory_bandwidth_gbs: 102.4
+    fp32_tflops: 0.62
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 188
+    interconnect: "PCIe 2.0 x16"
+    nvidia_url: "https://developer.nvidia.com/cuda-zone"
+    notes: "Added native IEEE 754 FP64 double-precision units and 4 GB memory."
+
+  - id: "tesla-m2090"
+    name: "Tesla M2090"
+    segment: "Datacenter"
+    architecture: "Fermi"
+    die: "GF110"
+    year: 2011
+    release_date: "2011-05"
+    process_nm: 40
+    process_label: "TSMC 40nm"
+    cuda_cores: 512
+    tensor_cores: 0
+    boost_clock_mhz: 1300
+    clock_note: "Shader clock (650 MHz core)"
+    vram_gb: 6
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 177.6
+    fp32_tflops: 1.33
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 225
+    interconnect: "PCIe 2.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/"
+    notes: "Introduced ECC memory and full 1:2 FP64 compute for HPC clusters."
+
+  - id: "tesla-k40"
+    name: "Tesla K40"
+    segment: "Datacenter"
+    architecture: "Kepler"
+    die: "GK110B"
+    year: 2013
+    release_date: "2013-11"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 2880
+    tensor_cores: 0
+    boost_clock_mhz: 875
+    clock_note: "Boost (745 MHz base)"
+    vram_gb: 12
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 288.0
+    fp32_tflops: 5.04
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 235
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/"
+    notes: "Dynamic Parallelism, Hyper-Q, and 12 GB ECC GDDR5 for early deep learning clusters."
+
+  - id: "tesla-k80"
+    name: "Tesla K80"
+    segment: "Datacenter"
+    architecture: "Kepler"
+    die: "2× GK210"
+    year: 2014
+    release_date: "2014-11"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 4992
+    tensor_cores: 0
+    boost_clock_mhz: 875
+    clock_note: "Boost (560 MHz base, dual-GPU)"
+    vram_gb: 24
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 480.0
+    fp32_tflops: 8.74
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 300
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/"
+    notes: "Dual-GPU workhorse of early cloud AI (AWS p2, Google Colab)."
+
+  - id: "tesla-m40"
+    name: "Tesla M40"
+    segment: "Datacenter"
+    architecture: "Maxwell"
+    die: "GM200"
+    year: 2015
+    release_date: "2015-11"
+    process_nm: 28
+    process_label: "TSMC 28nm"
+    cuda_cores: 3072
+    tensor_cores: 0
+    boost_clock_mhz: 1114
+    clock_note: "Boost (948 MHz base)"
+    vram_gb: 24
+    memory_type: "GDDR5"
+    memory_bandwidth_gbs: 288.0
+    fp32_tflops: 6.84
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 250
+    interconnect: "PCIe 3.0 x16"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/"
+    notes: "First Tesla accelerator explicitly marketed for single-precision deep learning training."
+
+  - id: "tesla-p100"
+    name: "Tesla P100 (SXM2)"
+    segment: "Datacenter"
+    architecture: "Pascal"
+    die: "GP100"
+    year: 2016
+    release_date: "2016-04"
+    process_nm: 16
+    process_label: "TSMC 16nm FinFET"
+    cuda_cores: 3584
+    tensor_cores: 0
+    boost_clock_mhz: 1480
+    clock_note: "Boost (1,328 MHz base)"
+    vram_gb: 16
+    memory_type: "HBM2"
+    memory_bandwidth_gbs: 732.0
+    fp32_tflops: 10.60
+    tensor_tflops: null
+    tensor_precision: ""
+    tdp_w: 300
+    interconnect: "NVLink 1.0 (160 GB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/tesla-p100/"
+    notes: "Introduced CoWoS HBM2, NVLink 1.0, and native 2x FP16; trained the original Transformer (2017)."
+
+  - id: "tesla-v100"
+    name: "Tesla V100 (SXM2)"
+    segment: "Datacenter"
+    architecture: "Volta"
+    die: "GV100"
+    year: 2017
+    release_date: "2017-06"
+    process_nm: 12
+    process_label: "TSMC 12nm FFN"
+    cuda_cores: 5120
+    tensor_cores: 640
+    boost_clock_mhz: 1530
+    clock_note: "Boost (1,312 MHz base)"
+    vram_gb: 32
+    memory_type: "HBM2"
+    memory_bandwidth_gbs: 900.0
+    fp32_tflops: 15.70
+    tensor_tflops: 125.0
+    tensor_precision: "FP16 (dense)"
+    tdp_w: 300
+    interconnect: "NVLink 2.0 (300 GB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/v100/"
+    notes: "Debuted 1st-gen Tensor Cores (8x FP16 matrix boost); powered GPT-3, CLIP, and DALL-E."
+
+  - id: "a100-sxm4"
+    name: "NVIDIA A100 (SXM4 80GB)"
+    segment: "Datacenter"
+    architecture: "Ampere"
+    die: "GA100"
+    year: 2020
+    release_date: "2020-05"
+    process_nm: 7
+    process_label: "TSMC N7"
+    cuda_cores: 6912
+    tensor_cores: 432
+    boost_clock_mhz: 1410
+    clock_note: "Boost (1,095 MHz base)"
+    vram_gb: 80
+    memory_type: "HBM2e"
+    memory_bandwidth_gbs: 2039.0
+    fp32_tflops: 19.50
+    tensor_tflops: 312.0
+    tensor_precision: "BF16/FP16 (dense)"
+    tdp_w: 400
+    interconnect: "NVLink 3.0 (600 GB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/a100/"
+    notes: "Added TF32, BF16, 2:4 structured sparsity, and MIG; trained GPT-4, Stable Diffusion, and Code Llama."
+
+  - id: "h100-sxm5"
+    name: "NVIDIA H100 (SXM5)"
+    segment: "Datacenter"
+    architecture: "Hopper"
+    die: "GH100"
+    year: 2022
+    release_date: "2022-09"
+    process_nm: 4
+    process_label: "TSMC 4N"
+    cuda_cores: 16896
+    tensor_cores: 528
+    boost_clock_mhz: 1980
+    clock_note: "Boost (1,593 MHz base)"
+    vram_gb: 80
+    memory_type: "HBM3"
+    memory_bandwidth_gbs: 3350.0
+    fp32_tflops: 67.00
+    tensor_tflops: 1979.0
+    tensor_precision: "FP8 (dense)"
+    tdp_w: 700
+    interconnect: "NVLink 4.0 (900 GB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/h100/"
+    notes: "Introduced the FP8 Transformer Engine and TMA; powered Llama 3 405B (16,384 GPUs)."
+
+  - id: "h200-sxm"
+    name: "NVIDIA H200 (SXM)"
+    segment: "Datacenter"
+    architecture: "Hopper"
+    die: "GH100"
+    year: 2024
+    release_date: "2024-06"
+    process_nm: 4
+    process_label: "TSMC 4N"
+    cuda_cores: 16896
+    tensor_cores: 528
+    boost_clock_mhz: 1980
+    clock_note: "Boost (1,593 MHz base)"
+    vram_gb: 141
+    memory_type: "HBM3e"
+    memory_bandwidth_gbs: 4800.0
+    fp32_tflops: 67.00
+    tensor_tflops: 1979.0
+    tensor_precision: "FP8 (dense)"
+    tdp_w: 700
+    interconnect: "NVLink 4.0 (900 GB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/h200/"
+    notes: "First GPU with HBM3e (141 GB, 4.8 TB/s), targeting memory-bound LLM decode throughput."
+
+  - id: "b200-sxm"
+    name: "NVIDIA B200 (SXM)"
+    segment: "Datacenter"
+    architecture: "Blackwell"
+    die: "GB100 (Dual-Die)"
+    year: 2024
+    release_date: "2024-12"
+    process_nm: 4
+    process_label: "TSMC 4NP"
+    cuda_cores: 20480
+    tensor_cores: 640
+    boost_clock_mhz: 1837
+    clock_note: "Dual reticle-limit dies (10 TB/s NV-HBI)"
+    vram_gb: 192
+    memory_type: "HBM3e"
+    memory_bandwidth_gbs: 8000.0
+    fp32_tflops: 90.00
+    tensor_tflops: 9000.0
+    tensor_precision: "FP4 (dense)"
+    tdp_w: 1000
+    interconnect: "NVLink 5.0 (1.8 TB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/technologies/blackwell-architecture/"
+    notes: "208B transistors across two dies, 2nd-gen Transformer Engine (NVFP4/FP6), and 72-GPU NVLink domains."
+
+  - id: "b300-ultra"
+    name: "NVIDIA B300 (Blackwell Ultra)"
+    segment: "Datacenter"
+    architecture: "Blackwell Ultra"
+    die: "GB300 (Dual-Die)"
+    year: 2025
+    release_date: "2025-09"
+    process_nm: 4
+    process_label: "TSMC 4NP"
+    cuda_cores: 20480
+    tensor_cores: 640
+    boost_clock_mhz: 1900
+    clock_note: "High-TDP reasoning-optimized bin"
+    vram_gb: 288
+    memory_type: "HBM3e"
+    memory_bandwidth_gbs: 8000.0
+    fp32_tflops: 120.0
+    tensor_tflops: 15000.0
+    tensor_precision: "FP4 (dense)"
+    tdp_w: 1400
+    interconnect: "NVLink 5.0 (1.8 TB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/gb300-nvl72/"
+    notes: "Expands HBM3e to 288 GB per GPU and boosts FP4 throughput for long-context reasoning models."
+
+  - id: "rubin-r200"
+    name: "NVIDIA Rubin (R200)"
+    segment: "Datacenter"
+    architecture: "Rubin"
+    die: "R200 (MCM)"
+    year: 2026
+    release_date: "2026-09"
+    process_nm: 3
+    process_label: "TSMC 3nm"
+    cuda_cores: null
+    tensor_cores: null
+    boost_clock_mhz: null
+    clock_note: "Undisclosed"
+    vram_gb: 288
+    memory_type: "HBM4"
+    memory_bandwidth_gbs: 22000.0
+    fp32_tflops: null
+    tensor_tflops: 50000.0
+    tensor_precision: "NVFP4 (reported peak)"
+    tdp_w: null
+    interconnect: "NVLink 6.0 (3.6 TB/s)"
+    nvidia_url: "https://www.nvidia.com/en-us/data-center/technologies/rubin/"
+    notes: "336B transistors on 3nm with HBM4 (22 TB/s), 3rd-gen Transformer Engine, and NVLink 6."

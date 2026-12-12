@@ -105,6 +105,7 @@ training_cost:
 | Topic | Article | Num GPUs (Type) | Total Time | Estimated Cost | Relevance to Training Cost |
 | --- | --- | --- | --- | --- | --- |
 | **Chronology** | [Deep Learning Timeline](/ai/deep-learning/timeline/) | — | — | — | Architectural lineage connecting the models plotted above |
+| **Hardware** | [NVIDIA GPU Hardware Generations](/ai/llms-and-agents/nvidia-gpu-generations/) | GTX 580 \(\to\) H100 / B200 / Rubin | — | — | CUDA-era consumer & datacenter GPU scaling (cores, clocks, bandwidth, Tensor FLOPS) |
 | **Scaling Theory** | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | — | — | — | Derivations of \( C \approx 6ND \) and Chinchilla compute-optimal allocation |
 | **2012 CNN** | [AlexNet](/ai/deep-learning/alexnet/) | 2 × NVIDIA GTX 580 3GB | 5–6 days (264 GPU-hrs) | ~$1K (hardware baseline) | 60M params on ImageNet (1.2M images); consumer-GPU baseline |
 | **2017 Transformer** | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) | 8 × NVIDIA P100 | 12 hrs (Base) / 3.5 days (Big) (96 / 672 GPU-hrs) | ~$200 (Base) / ~$1.5K (Big) | 65M (Base) / 213M (Big); parallel self-attention replaces RNN bottlenecks |

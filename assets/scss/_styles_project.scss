@@ -1734,3 +1734,11 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+// NVIDIA GPU scaling chart trend lines
+.kc-gpu-chart__trend {
+  stroke-width: 1.75;
+  stroke-opacity: 0.35;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}

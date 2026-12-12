@@ -1,0 +1,159 @@
+title: "NVIDIA GPU Hardware Generations Timeline (CUDA Era)"
+url: "/ai/llms-and-agents/nvidia-gpu-generations/#hardware-generation-timeline"
+milestones:
+  - id: "tesla-2006"
+    date: "2006-11"
+    display_date: "Nov 2006"
+    era: "Unified Shaders & GPGPU Foundations"
+    title: "Tesla (G80) & Launch of CUDA"
+    summary: "Replaced fixed-function vertex/pixel pipelines with 128 unified scalar processors on GeForce 8800 GTX and launched CUDA 1.0, turning GPUs into general-purpose C-programmable parallel processors (followed by Tesla C870/C1060 in the datacenter)."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on: []
+
+  - id: "fermi-2010"
+    date: "2010-03"
+    display_date: "Mar 2010"
+    era: "Unified Shaders & GPGPU Foundations"
+    title: "Fermi (GF100 / GF110): First Ground-Up Compute Architecture"
+    summary: "Introduced a true L1/L2 cache hierarchy, configurable shared memory, ECC RAM (Tesla M2090), and IEEE 754-2008 fused multiply-add. Dual consumer GTX 580 3 GB cards trained AlexNet in 2012, igniting the deep learning boom."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "tesla-2006"
+
+  - id: "kepler-2012"
+    date: "2012-03"
+    display_date: "Mar 2012"
+    era: "Unified Shaders & GPGPU Foundations"
+    title: "Kepler (GK104 / GK110): SMX Efficiency & Early Cloud AI"
+    summary: "Eliminated the double-pumped shader clock in favor of wide 192-core SMX blocks, GPU Boost, Dynamic Parallelism, and Hyper-Q. Dual-GPU Tesla K80 boards became the standard workhorse of early cloud deep learning."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "fermi-2010"
+
+  - id: "maxwell-2014"
+    date: "2014-02"
+    display_date: "Feb 2014"
+    era: "Unified Shaders & GPGPU Foundations"
+    title: "Maxwell (GM107 / GM200): SMM Partitioning & Large L2 Cache"
+    summary: "Reorganized the SM into four 32-core warp partitions (SMM) and expanded L2 cache to reduce off-chip GDDR5 traffic, doubling performance-per-watt on 28nm (GTX 980 Ti, Tesla M40)."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "kepler-2012"
+
+  - id: "pascal-2016"
+    date: "2016-04"
+    display_date: "Apr 2016"
+    era: "HBM, NVLink & Tensor Cores"
+    title: "Pascal (GP100 / GP102): 16nm FinFET, HBM2 & NVLink 1.0"
+    summary: "Shrank to TSMC 16nm FinFET, pushing clocks past 1.5 GHz. Datacenter Tesla P100 debuted CoWoS-stacked HBM2 (732 GB/s), NVLink 1.0 (160 GB/s), and native 2x FP16 throughput—training the original 2017 Transformer."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "maxwell-2014"
+
+  - id: "volta-2017"
+    date: "2017-06"
+    display_date: "Jun 2017"
+    era: "HBM, NVLink & Tensor Cores"
+    title: "Volta (GV100): Debut of Dedicated Tensor Cores"
+    summary: "Introduced 640 first-generation Tensor Cores on Tesla V100 delivering 125 TFLOPS of mixed-precision FP16 matrix math—an ~8x leap over FP32—alongside Independent Thread Scheduling and NVLink 2.0 (300 GB/s). Powered GPT-3 and CLIP."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "pascal-2016"
+
+  - id: "turing-2018"
+    date: "2018-09"
+    display_date: "Sep 2018"
+    era: "HBM, NVLink & Tensor Cores"
+    title: "Turing (TU102): Consumer Tensor Cores & Real-Time Ray Tracing"
+    summary: "Brought 2nd-gen Tensor Cores (FP16/INT8/INT4) and dedicated RT Cores to the GeForce RTX 20 series with GDDR6 memory, enabling DLSS and consumer mixed-precision AI."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "volta-2017"
+
+  - id: "ampere-2020"
+    date: "2020-05"
+    display_date: "May 2020"
+    era: "HBM, NVLink & Tensor Cores"
+    title: "Ampere (GA100 / GA102): TF32, BF16, 2:4 Sparsity & MIG"
+    summary: "A100 (TSMC 7nm, 80 GB HBM2e at 2.0 TB/s) standardized BF16/TF32 Tensor Cores, 2:4 structured sparsity, and Multi-Instance GPU (MIG)—powering GPT-4, Stable Diffusion, and Code Llama. Consumer RTX 3090 brought 24 GB GDDR6X to desktops."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "volta-2017"
+      - "turing-2018"
+
+  - id: "hopper-2022"
+    date: "2022-09"
+    display_date: "Sep 2022"
+    era: "Transformer Engine & Rack-Scale AI"
+    title: "Hopper (GH100): FP8 Transformer Engine & HBM3 / HBM3e"
+    summary: "Purpose-built for frontier LLMs on TSMC 4N with a dynamic FP8/FP16 Transformer Engine, Tensor Memory Accelerator (TMA), Thread Block Clusters, and 900 GB/s NVLink 4.0. H100 trained Llama 3 405B; H200 expanded memory to 141 GB HBM3e (4.8 TB/s)."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "ampere-2020"
+
+  - id: "ada-lovelace-2022"
+    date: "2022-10"
+    display_date: "Oct 2022"
+    era: "Transformer Engine & Rack-Scale AI"
+    title: "Ada Lovelace (AD102): TSMC 4N Consumer Leap & 72 MB L2 Cache"
+    summary: "Paired 16,384 CUDA cores at 2.52 GHz with 4th-gen FP8 Tensor Cores, Shader Execution Reordering, and a massive 72 MB L2 cache on GeForce RTX 4090 (82.6 FP32 TFLOPS, 1.0 TB/s GDDR6X)."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "ampere-2020"
+
+  - id: "blackwell-2024"
+    date: "2024-12"
+    display_date: "Dec 2024 – 2025"
+    era: "Transformer Engine & Rack-Scale AI"
+    title: "Blackwell & Blackwell Ultra (GB100 / GB202 / GB300): Dual-Die & NVFP4"
+    summary: "Unified two reticle-limit dies over a 10 TB/s chip-to-chip link (208B transistors), adding 5th-gen Tensor Cores with native NVFP4/FP6, 8 TB/s HBM3e (192–288 GB), and 1.8 TB/s NVLink 5.0 in 72-GPU racks. Consumer RTX 5090 introduced 32 GB GDDR7 (1.79 TB/s)."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "hopper-2022"
+      - "ada-lovelace-2022"
+
+  - id: "rubin-2026"
+    date: "2026-09"
+    display_date: "2026"
+    era: "Transformer Engine & Rack-Scale AI"
+    title: "Rubin (R200): TSMC 3nm, HBM4 (22 TB/s) & NVLink 6"
+    summary: "Moves to a 336B-transistor 3nm multi-chip module with 288 GB HBM4 delivering 22 TB/s of memory bandwidth, 3rd-gen Transformer Engine (50 PFLOPS NVFP4), and 3.6 TB/s NVLink 6 rack-scale fabrics."
+    tags:
+      - "cuda"
+      - "nvidia"
+      - "hardware"
+    builds_on:
+      - "blackwell-2024"
