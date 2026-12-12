@@ -16,6 +16,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         ca-certificates \
         curl \
         fd-find \
+        ghostscript \
         git \
         gnupg \
         make \
@@ -180,6 +181,7 @@ RUN node --version \
     && govulncheck -h >/dev/null \
     && hugo version \
     && sass --version \
+    && gs --version \
     && rumdl --version \
     && lychee --version \
     && taplo --version \

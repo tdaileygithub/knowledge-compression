@@ -23,7 +23,7 @@ ifneq ($(BASE_URL),)
 	HUGO_FLAGS += --baseURL $(BASE_URL)
 endif
 
-.PHONY: help deps upgrade-go build preview serve lint fmt vuln-go vuln-rust vuln-deps vuln check-links check clean
+.PHONY: help deps upgrade-go build preview serve lint fmt compress-pdfs vuln-go vuln-rust vuln-deps vuln check-links check clean
 
 help: ## Show available targets
 	@awk 'BEGIN {FS = ":.*##"} /^[a-zA-Z0-9_-]+:.*##/ { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -53,6 +53,9 @@ lint: ## Lint Markdown (rumdl) and TOML (taplo)
 fmt: ## Format Markdown (rumdl) and TOML (taplo)
 	rumdl fmt .
 	taplo fmt
+
+compress-pdfs: ## Compress PDFs in static/pdfs/ for web viewing (Ghostscript)
+	bash scripts/compress-pdfs.sh
 
 vuln-go: ## Scan Go modules and toolchain for known vulnerabilities (govulncheck)
 	govulncheck -scan=module
