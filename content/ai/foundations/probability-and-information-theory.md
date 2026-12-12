@@ -1,7 +1,7 @@
 ---
 title: "Probability & Information Theory: Next-Token Prediction as Compression"
-linkTitle: "Probability & Information Theory"
-weight: 20
+linkTitle: "(1978) Probability & Information Theory"
+weight: 1978
 date: 2026-11-30
 description: "Intuitive guide and formal definitions for autoregressive probability factorization, maximum likelihood estimation, Shannon entropy, cross-entropy, KL divergence, perplexity, and the equivalence between language modeling and lossless compression (MDL)."
 domains:
@@ -12,6 +12,17 @@ tags:
   - "probability"
   - "information-theory"
   - "compression"
+timeline:
+  id: "rissanen-mdl-1978"
+  timelines:
+    - "foundations"
+  date: "1978-09"
+  display_date: "Sep 1978"
+  era: "Statistical Learning, Compression & Expressivity"
+  milestone: "Probability, MDL & Next-Token Prediction as Compression"
+  builds_on:
+    - "shannon-1948"
+    - "kullback-leibler-1951"
 ---
 
 At its core, **probability** is the math of measuring uncertainty—putting percentages on which word might come next—while **information theory** measures how much "surprise" a message contains in **bits**. Put them together, and you uncover one of the deepest ideas in AI: **predicting the next word well is mathematically the exact same problem as compressing text into the smallest possible file.**
@@ -36,7 +47,7 @@ Mathematically, an autoregressive LLM is a parameterized probability distributio
 
 > **Reading tip:** You do not need to read Shannon's original paper first—the sections below introduce every concept in plain English with small numerical examples before presenting the formal equations.
 
-Browse Claude E. Shannon's landmark 1948 paper [*A Mathematical Theory of Communication*](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) (*Bell System Technical Journal*, Vol. 27, pp. 379–423, 623–656), which established entropy, channel capacity, and source coding theory. Use the arrows or `←` / `→` keys to navigate:
+Browse Claude E. Shannon's landmark 1948 paper [*A Mathematical Theory of Communication*](https://people.math.harvard.edu/~ctm/home/text/others/shannon/entropy/entropy.pdf) (*Bell System Technical Journal*, Vol. 27, pp. 379–423, 623–656), which established entropy, channel capacity, and source coding theory—or read our dedicated deep dive on [Shannon's Information Theory](/ai/foundations/shannon-information-theory/). Use the arrows or `←` / `→` keys to navigate:
 
 {{< pdf-slides src="/pdfs/shannon_1948_communication.pdf" title="A Mathematical Theory of Communication (Claude E. Shannon, 1948)" aspect="17/22" >}}
 

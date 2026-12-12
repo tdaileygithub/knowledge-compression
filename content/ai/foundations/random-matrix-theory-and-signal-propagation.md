@@ -1,7 +1,7 @@
 ---
 title: "Random Matrix Theory, Initialization & Feature Learning"
-linkTitle: "Random Matrix Theory & Signal Propagation"
-weight: 70
+linkTitle: "(2018) Random Matrix Theory & NTK"
+weight: 2018
 date: 2026-11-30
 description: "Intuitive guide and formal analysis of variance-preserving initialization (Xavier, He, 1/√d_k), Marchenko–Pastur spectral distributions, the Neural Tangent Kernel (NTK) infinite-width limit, and Maximal Update Parametrization (μP) for LLM scale transfer."
 domains:
@@ -12,6 +12,17 @@ tags:
   - "random-matrix-theory"
   - "ntk"
   - "mup"
+timeline:
+  id: "ntk-2018"
+  timelines:
+    - "foundations"
+  date: "2018-06"
+  display_date: "Jun 2018"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Random Matrix Theory, NTK & Signal Propagation"
+  builds_on:
+    - "marchenko-pastur-1967"
+    - "adamw-2017"
 ---
 
 Imagine passing a spoken message down a chain of `80` people: if each person speaks slightly too softly, the message fades into silence before reaching the end; if each speaks slightly too loudly, it turns into deafening static. Before a neural network learns a single word, its giant weight tables start as **random numbers**—and **Random Matrix Theory (RMT)** is the mathematics of how those random tables behave. It tells us how to calibrate starting volume so signals stay crystal clear (`variance-preserving initialization`), how to tell *real learned knowledge* apart from *random noise* (`Marchenko–Pastur law`), and how to tune a cheap `40M`-parameter prototype so its exact settings work out-of-the-box on a `10B+`-parameter frontier LLM (`μP`).

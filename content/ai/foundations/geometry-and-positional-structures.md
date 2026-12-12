@@ -1,7 +1,7 @@
 ---
 title: "Geometry, Symmetries & Positional Encodings"
-linkTitle: "Geometry & Positional Structures"
-weight: 60
+linkTitle: "(2021) Geometry & Positional Encodings"
+weight: 2021
 date: 2026-11-30
 description: "Intuitive guide and formal treatment of permutation equivariance in self-attention, Fourier sinusoidal encodings, SO(2) Lie-group rotations in Rotary Position Embeddings (RoPE), and hyperspherical geometry induced by LayerNorm and RMSNorm."
 domains:
@@ -12,6 +12,16 @@ tags:
   - "geometry"
   - "group-theory"
   - "rope"
+timeline:
+  id: "roformer-rope-2021"
+  timelines:
+    - "foundations"
+  date: "2021-04"
+  display_date: "Apr 2021"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Geometry, Symmetries & Rotary Positional Encodings (RoPE)"
+  builds_on:
+    - "mml-linear-algebra-2020"
 ---
 
 On its own, pure self-attention treats a sentence like a **bag of Scrabble tiles**—without positional clues, `"dog bites man"` and `"man bites dog"` look identical to the attention mechanism! Teaching a Transformer word order in a way that tracks *relative distance* (`"3 words apart"`) and generalizes cleanly to super-long documents is fundamentally a triumph of geometry: spinning word vectors like clock hands (**RoPE**) and keeping activations balanced on the surface of a high-dimensional sphere (**LayerNorm / RMSNorm**).

@@ -1,7 +1,7 @@
 ---
 title: "Linear Algebra & High-Dimensional Vector Spaces"
-linkTitle: "Linear Algebra"
-weight: 10
+linkTitle: "(2020) Linear Algebra & Vector Spaces"
+weight: 2020
 date: 2026-11-30
 description: "Intuitive guide and formal definitions for inner-product spaces, linear projections, Singular Value Decomposition (SVD), and high-dimensional concentration of measure underpinning token embeddings, multi-head attention, and low-rank adaptation (LoRA)."
 domains:
@@ -12,6 +12,16 @@ tags:
   - "linear-algebra"
   - "embeddings"
   - "transformers"
+timeline:
+  id: "mml-linear-algebra-2020"
+  timelines:
+    - "foundations"
+  date: "2020-04"
+  display_date: "Apr 2020"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Linear Algebra & High-Dimensional Vector Spaces"
+  builds_on:
+    - "eckart-young-svd-1936"
 ---
 
 At its core, **linear algebra** is the mathematics of lists of numbers—how to measure whether two lists point in a similar direction, how to rotate or filter them cleanly, and how to compress massive tables of numbers down to their essential patterns.

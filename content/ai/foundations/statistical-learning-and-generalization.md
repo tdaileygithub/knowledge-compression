@@ -1,7 +1,7 @@
 ---
 title: "Statistical Learning Theory, Generalization & Double Descent"
-linkTitle: "Statistical Learning & Generalization"
-weight: 40
+linkTitle: "(2019) Statistical Learning & Double Descent"
+weight: 2019
 date: 2026-11-30
 description: "Intuitive guide and formal definitions for empirical risk minimization, bias-variance decomposition, VC dimension, Rademacher complexity, PAC-Bayes bounds, double descent, and implicit regularization explaining why overparameterized LLMs generalize."
 domains:
@@ -12,6 +12,17 @@ tags:
   - "statistical-learning"
   - "generalization"
   - "double-descent"
+timeline:
+  id: "double-descent-2019"
+  timelines:
+    - "foundations"
+  date: "2019-07"
+  display_date: "Jul 2019"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Statistical Learning, Generalization & Double Descent"
+  builds_on:
+    - "vc-dimension-1971"
+    - "rissanen-mdl-1978"
 ---
 
 What is the difference between a student who **memorizes** an answer key and one who actually **understands** the subject? Only the student who understands the underlying rules performs well on *new, unseen* test questions (**generalization**). For decades, classical statistics warned that giving a model more adjustable knobs (`parameters`) than training examples (`data points`) was disastrous—predicting it would memorize random noise and fail on new inputs. Yet modern LLMs have billions of knobs and generalize remarkably well.

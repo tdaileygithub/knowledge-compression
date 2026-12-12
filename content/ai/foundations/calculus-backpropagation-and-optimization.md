@@ -1,7 +1,7 @@
 ---
 title: "Multivariable Calculus, Backpropagation & Non-Convex Optimization"
-linkTitle: "Calculus & Optimization"
-weight: 30
+linkTitle: "(2017) Calculus & Optimization"
+weight: 2017
 date: 2026-11-30
 description: "Intuitive guide and formal definitions for gradients, Jacobians, Hessians, reverse-mode automatic differentiation, residual gradient flow, adaptive moment optimizers (Adam/AdamW), and cosine decay schedules for training deep neural networks and LLMs."
 domains:
@@ -12,6 +12,16 @@ tags:
   - "calculus"
   - "optimization"
   - "backpropagation"
+timeline:
+  id: "adamw-2017"
+  timelines:
+    - "foundations"
+  date: "2017-11"
+  display_date: "Nov 2017"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Calculus, Backpropagation & AdamW Optimization"
+  builds_on:
+    - "backprop-1986"
 ---
 
 Imagine trying to find the lowest point in a vast, foggy mountain range with billions of compass directions—each direction corresponding to one weight inside a neural network. You cannot see the whole landscape at once, but you *can* feel the slope directly under your boots. **Calculus** measures that slope (**gradient**), **backpropagation** efficiently passes error feedback backward through dozens of stacked layers, and **optimizers** (`AdamW`) adjust your stride so you glide smoothly into low valleys without bouncing wildly off steep canyon walls.

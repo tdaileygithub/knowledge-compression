@@ -1,7 +1,7 @@
 ---
 title: "Universal Approximation, Functional Analysis & Transformer Expressivity"
-linkTitle: "Universal Approximation & Expressivity"
-weight: 50
+linkTitle: "(2019) Universal Approximation & Expressivity"
+weight: 2019
 date: 2026-11-30
 description: "Intuitive guide and formal statements of the Cybenko–Hornik universal approximation theorem, depth-vs-width separation, Yun et al.'s Transformer sequence-to-sequence universality, continuous integral-operator views of attention, and circuit complexity bounds (TC⁰ vs. Chain-of-Thought)."
 domains:
@@ -12,6 +12,16 @@ tags:
   - "functional-analysis"
   - "universal-approximation"
   - "transformers"
+timeline:
+  id: "transformer-universality-2019"
+  timelines:
+    - "foundations"
+  date: "2019-12"
+  display_date: "Dec 2019"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Universal Approximation & Transformer Expressivity"
+  builds_on:
+    - "cybenko-uat-1989"
 ---
 
 Before asking whether an LLM can *learn* a rule from training data, mathematicians first ask a more basic question: **can the architecture even represent that rule in principle?** Think of neural network layers like LEGO bricks. **Universal approximation** proves that with enough simple bricks, neural networks and Transformers can match almost any continuous input-output pattern. **Depth separation** explains why stacking layers vertically builds complex patterns exponentially faster than laying bricks in one flat row. Finally, **circuit complexity** reveals why letting an LLM write out step-by-step **Chain-of-Thought** scratchpad notes gives it vastly more reasoning power than answering in a single instant pass.

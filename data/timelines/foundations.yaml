@@ -1,0 +1,98 @@
+title: "Foundations Timeline"
+url: "/ai/foundations/timeline/"
+milestones:
+  - id: "hartley-1928"
+    date: "1928-07"
+    display_date: "Jul 1928"
+    era: "Classical Mathematical Foundations"
+    title: "Hartley's Transmission of Information"
+    summary: "Ralph Hartley introduces a logarithmic measure of information H = n log s for equally likely symbols and the bandwidth–time transmission limit H ∝ B·T, laying the precursor for Shannon's probabilistic entropy."
+    tags:
+      - "information-theory"
+      - "communication"
+      - "hartley"
+    builds_on: []
+
+  - id: "kolmogorov-probability-1933"
+    date: "1933"
+    display_date: "1933"
+    era: "Classical Mathematical Foundations"
+    title: "Kolmogorov's Axioms of Probability"
+    summary: "Andrey Kolmogorov formalizes probability theory on measure spaces, establishing the rigorous foundation for random variables, conditional expectation, and stochastic processes."
+    tags:
+      - "probability"
+      - "mathematics"
+    builds_on: []
+
+  - id: "eckart-young-svd-1936"
+    date: "1936-09"
+    display_date: "Sep 1936"
+    era: "Classical Mathematical Foundations"
+    title: "Eckart–Young Low-Rank Approximation (SVD)"
+    summary: "Carl Eckart and Gale Young prove that truncated Singular Value Decomposition yields the optimal low-rank matrix approximation under Frobenius and spectral norms."
+    tags:
+      - "linear-algebra"
+      - "mathematics"
+    builds_on: []
+
+  - id: "kullback-leibler-1951"
+    date: "1951-03"
+    display_date: "Mar 1951"
+    era: "Classical Mathematical Foundations"
+    title: "Kullback–Leibler Divergence"
+    summary: "Solomon Kullback and Richard Leibler generalize Shannon entropy to relative entropy, measuring the directed information loss between two probability distributions."
+    tags:
+      - "information-theory"
+      - "probability"
+    builds_on:
+      - "shannon-1948"
+      - "kolmogorov-probability-1933"
+
+  - id: "marchenko-pastur-1967"
+    date: "1967"
+    display_date: "1967"
+    era: "Classical Mathematical Foundations"
+    title: "Marchenko–Pastur Random Matrix Law"
+    summary: "Vladimir Marchenko and Leonid Pastur derive the limiting eigenvalue density of large sample covariance matrices, establishing the spectral baseline for random neural weights."
+    tags:
+      - "random-matrix-theory"
+      - "mathematics"
+    builds_on:
+      - "kolmogorov-probability-1933"
+      - "eckart-young-svd-1936"
+
+  - id: "vc-dimension-1971"
+    date: "1971"
+    display_date: "1971"
+    era: "Statistical Learning, Compression & Expressivity"
+    title: "Vapnik–Chervonenkis (VC) Theory"
+    summary: "Vladimir Vapnik and Alexey Chervonenkis establish uniform convergence bounds for empirical risk minimization via VC dimension, launching statistical learning theory."
+    tags:
+      - "statistical-learning"
+      - "generalization"
+    builds_on:
+      - "kolmogorov-probability-1933"
+
+  - id: "backprop-1986"
+    date: "1986-10"
+    display_date: "Oct 1986"
+    era: "Statistical Learning, Compression & Expressivity"
+    title: "Reverse-Mode Autodiff & Backpropagation"
+    summary: "Rumelhart, Hinton, and Williams demonstrate practical reverse-mode differentiation for multi-layer neural networks, enabling gradient-based learning of internal representations."
+    tags:
+      - "calculus"
+      - "optimization"
+      - "backpropagation"
+    builds_on: []
+
+  - id: "cybenko-uat-1989"
+    date: "1989-12"
+    display_date: "Dec 1989"
+    era: "Statistical Learning, Compression & Expressivity"
+    title: "Universal Approximation Theorem (Cybenko & Hornik)"
+    summary: "George Cybenko and Kurt Hornik prove that single-hidden-layer neural networks with nonlinear activations are dense in continuous functions on compact domains."
+    tags:
+      - "universal-approximation"
+      - "functional-analysis"
+    builds_on:
+      - "eckart-young-svd-1936"

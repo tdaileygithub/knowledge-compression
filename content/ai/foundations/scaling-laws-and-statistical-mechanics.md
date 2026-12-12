@@ -1,7 +1,7 @@
 ---
 title: "Scaling Laws, Power Laws & Statistical Mechanics of LLMs"
-linkTitle: "Scaling Laws & Statistical Mechanics"
-weight: 80
+linkTitle: "(2022) Scaling Laws & Statistical Mechanics"
+weight: 2022
 date: 2026-11-30
 description: "Intuitive guide and formal derivations of Kaplan and Chinchilla empirical power-law scaling (N, D, C), Lagrange-multiplier compute-optimal allocation (C ≈ 6ND), manifold intrinsic-dimension theory, Zipfian quanta models, and statistical-mechanics phase transitions."
 domains:
@@ -12,6 +12,18 @@ tags:
   - "scaling-laws"
   - "statistical-mechanics"
   - "power-laws"
+timeline:
+  id: "chinchilla-scaling-2022"
+  timelines:
+    - "foundations"
+  date: "2022-03"
+  display_date: "Mar 2022"
+  era: "Modern Deep Learning & LLM Theory"
+  milestone: "Chinchilla Compute-Optimal Scaling Laws"
+  builds_on:
+    - "shannon-1948"
+    - "rissanen-mdl-1978"
+    - "double-descent-2019"
 ---
 
 You might expect making an AI system ten times larger to behave erratically—sometimes improving, sometimes stalling without warning. Instead, one of the biggest surprises in modern AI is that LLM prediction error drops along **smooth, ruler-straight power laws** across a million-fold increase in compute! That predictability lets researchers budget multi-million-dollar training runs in advance—calculating the exact sweet spot between **model brain size** (`N` parameters) and **reading material** (`D` training tokens)—while ideas from geometry and physics explain *why* language follows such clean laws.
