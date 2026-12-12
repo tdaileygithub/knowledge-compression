@@ -102,18 +102,18 @@ training_cost:
 
 ## Related Articles & Cross-Links
 
-| Topic | Article | Relevance to Training Cost |
-| --- | --- | --- |
-| **Chronology** | [Deep Learning Timeline](/ai/deep-learning/timeline/) | Architectural lineage connecting the models plotted above |
-| **Scaling Theory** | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | Derivations of \( C \approx 6ND \) and Chinchilla compute-optimal allocation |
-| **2012 CNN** | [AlexNet](/ai/deep-learning/alexnet/) | 2 × GTX 580, 5–6 days (~$1K hardware baseline) |
-| **2017 Transformer** | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) | 8 × P100, 12 hrs (Base) / 3.5 days (Big) |
-| **2018 Pre-trained LM** | [GPT-1](/ai/llms-and-agents/gpt-1/) | 8 × Pascal GPUs, ~1 month, 0.96 PF-days (~$10K est.) |
-| **2018 Bidirectional LM** | [BERT](/ai/deep-learning/bert/) | 64 × TPU v3 chips, 4 days (~$7K est. for BERT-Large) |
-| **2020 LLM** | [GPT-3](/ai/llms-and-agents/gpt-3/) | 3,640 PF-days on V100s, 300B tokens (~$4.6M est.) |
-| **2021 Multimodal** | [DALL-E & CLIP](/ai/deep-learning/dalle-and-clip/) | CLIP ViT-L/14: 256 × V100, 12 days (~$185K); DALL-E 12B: 1,024 × V100 (~$800K est.) |
-| **2022 Latent Diffusion** | [Stable Diffusion](/ai/deep-learning/stable-diffusion/) | 256 × A100 40GB, 150,000 GPU-hrs (~$600K reported for SD v1.4) |
-| **2023 Frontier Multimodal LLM** | [GPT-4](/ai/llms-and-agents/gpt-4/) | ~25K × A100 (est.), ~90–100 days, ~57M GPU-hrs, ~13T tokens (~$78M est.; $63M–$100M+) |
-| **2023 Open Code LLM** | [StarCoder](/ai/llms-and-agents/starcoder/) | 512 × A100 80GB, 331,464 GPU-hrs, 1.035T tokens (~$750K est.) |
-| **2023 Open Code LLM** | [Code Llama](/ai/llms-and-agents/code-llama/) | A100 80GB, 1.40M incremental GPU-hrs across 12 models (7B–70B), 500B–1T code tokens (~$3.15M est.) |
-| **2024 Frontier** | [Llama 3](/ai/llms-and-agents/llama-3/) | 16,384 × H100, 30.84M GPU-hrs, 15.6T tokens (~$62M–$93M est.) |
+| Topic | Article | Num GPUs (Type) | Total Time | Estimated Cost | Relevance to Training Cost |
+| --- | --- | --- | --- | --- | --- |
+| **Chronology** | [Deep Learning Timeline](/ai/deep-learning/timeline/) | — | — | — | Architectural lineage connecting the models plotted above |
+| **Scaling Theory** | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | — | — | — | Derivations of \( C \approx 6ND \) and Chinchilla compute-optimal allocation |
+| **2012 CNN** | [AlexNet](/ai/deep-learning/alexnet/) | 2 × NVIDIA GTX 580 3GB | 5–6 days (264 GPU-hrs) | ~$1K (hardware baseline) | 60M params on ImageNet (1.2M images); consumer-GPU baseline |
+| **2017 Transformer** | [Attention Is All You Need](/ai/deep-learning/attention-is-all-you-need/) | 8 × NVIDIA P100 | 12 hrs (Base) / 3.5 days (Big) (96 / 672 GPU-hrs) | ~$200 (Base) / ~$1.5K (Big) | 65M (Base) / 213M (Big); parallel self-attention replaces RNN bottlenecks |
+| **2018 Pre-trained LM** | [GPT-1](/ai/llms-and-agents/gpt-1/) | 8 × NVIDIA Pascal GPUs | ~1 month (~5,760 GPU-hrs) | ~$10K ($8K–$15K est.) | 0.96 PF-days; unsupervised pre-training on BooksCorpus |
+| **2018 Bidirectional LM** | [BERT](/ai/deep-learning/bert/) | 64 × Google TPU v3 chips (Large; 16 for Base) | 4 days (6,144 chip-hrs for Large) | ~$7K (Large; $5K–$10K est.) | 340M params (BERT-Large), ~137B tokens seen; bidirectional pre-training |
+| **2020 LLM** | [GPT-3](/ai/llms-and-agents/gpt-3/) | ~10,000 × NVIDIA V100 (est.) | ~14.8 days (~3.55M GPU-hrs est.) | ~$4.6M ($4M–$12M est.) | 175B params, 3,640 PF-days, 300B tokens; first multi-million-dollar LLM |
+| **2021 Multimodal** | [DALL-E & CLIP](/ai/deep-learning/dalle-and-clip/) | CLIP: 256 × V100; DALL-E: 1,024 × V100 | CLIP: 12 days (73.7K GPU-hrs); DALL-E: ~13 days (~328K GPU-hrs est.) | CLIP: ~$185K; DALL-E: ~$800K (est.) | CLIP ViT-L/14 (428M) & DALL-E (12B); vision-language & text-to-image |
+| **2022 Latent Diffusion** | [Stable Diffusion](/ai/deep-learning/stable-diffusion/) | 256 × NVIDIA A100 40GB (SD v1.4) | ~24.4 days (150,000 GPU-hrs) | ~$600K (reported for SD v1.4) | 1.06B params; latent-space compression brings image synthesis under $1M |
+| **2023 Frontier Multimodal LLM** | [GPT-4](/ai/llms-and-agents/gpt-4/) | ~25,000 × NVIDIA A100 (est.) | ~90–100 days (~57M GPU-hrs est.) | ~$78M ($63M–$100M+ est.) | ~1.8T MoE (est.), ~13T tokens; frontier multimodal pre-training |
+| **2023 Open Code LLM** | [StarCoder](/ai/llms-and-agents/starcoder/) | 512 × NVIDIA A100 80GB | ~27 days (331,464 GPU-hrs) | ~$750K ($660K–$830K est.) | 15.5B params, 1.035T tokens; sub-$1M open code LLM |
+| **2023 Open Code LLM** | [Code Llama](/ai/llms-and-agents/code-llama/) | NVIDIA A100 80GB (cluster size undisclosed) | 1.40M incremental GPU-hrs (wall-clock undisclosed) | ~$3.15M ($2.8M–$3.5M est.) | 12 models (7B–70B), 500B–1T code tokens; warm-started from Llama 2 |
+| **2024 Frontier** | [Llama 3](/ai/llms-and-agents/llama-3/) | 16,384 × NVIDIA H100 80GB (405B flagship) | ~78 days (30.84M GPU-hrs) | ~$77.5M ($62M–$93M est.) | 405B flagship, 15.6T tokens; open-weight frontier scaling |
