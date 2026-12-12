@@ -1,6 +1,7 @@
 ---
 title: "MITRE SAFE-AI: A Framework for Securing AI-Enabled Systems"
-linkTitle: "MITRE SAFE-AI"
+linkTitle: "(2025) MITRE SAFE-AI"
+weight: 2025
 date: 2026-12-12
 description: "Summary of MITRE's SAFE-AI framework, which bridges MITRE ATLAS adversarial AI threats with NIST RMF workflows and NIST SP 800-53 Rev. 5 controls across four AI system elements."
 domains:
@@ -14,6 +15,17 @@ tags:
   - "nist"
   - "risk-management"
   - "supply-chain"
+timeline:
+  id: "mitre-safe-ai-2025"
+  timelines:
+    - "safety-and-alignment"
+  date: "2025-04"
+  display_date: "Apr 2025"
+  era: "Agentic Security, Sleeper Threats & Governance Standards"
+  milestone: "MITRE SAFE-AI: Securing AI-Enabled Systems"
+  builds_on:
+    - "mitre-atlas-2020"
+    - "nist-ai-100-1-2023"
 ---
 
 **MITRE** published [*SAFE-AI: A Framework for Securing AI-Enabled Systems*](https://atlas.mitre.org/pdf-files/SAFEAI_Full_Report.pdf) ([local PDF](/pdfs/mitre_safeai_full_report.pdf)) in April 2025 (Public Release Case Number `25-1028`). **SAFE-AI** provides a threat-informed methodology that bridges traditional enterprise cybersecurity risk management—specifically the **NIST Risk Management Framework (RMF)** and **NIST SP 800-53 Rev. 5**—with AI-specific adversary tactics and techniques cataloged in **MITRE ATLAS™** (*Adversarial Threat Landscape for Artificial-Intelligence Systems*) and **MITRE ATT&CK®**.

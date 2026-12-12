@@ -1,0 +1,141 @@
+title: "Safety & Alignment Timeline"
+url: "/ai/safety-and-alignment/timeline/"
+milestones:
+  - id: "adversarial-examples-2013"
+    date: "2013-12"
+    display_date: "Dec 2013"
+    era: "Foundations of AI Safety & Adversarial ML"
+    title: "Adversarial Examples in Neural Networks"
+    summary: "Szegedy et al. (2013) and Goodfellow et al. (2014, FGSM) show that imperceptible input perturbations reliably fool deep neural networks, launching adversarial machine learning."
+    tags:
+      - "ai-security"
+      - "adversarial-ml"
+      - "robustness"
+
+  - id: "concrete-problems-ai-safety-2016"
+    date: "2016-06"
+    display_date: "Jun 2016"
+    era: "Foundations of AI Safety & Adversarial ML"
+    title: "Concrete Problems in AI Safety"
+    summary: "Amodei et al. frame five practical engineering challenges for safe ML systems: avoiding negative side effects, reward hacking, scalable oversight, safe exploration, and robustness to distributional shift."
+    tags:
+      - "ai-safety"
+      - "alignment"
+
+  - id: "deep-rl-human-preferences-2017"
+    date: "2017-06"
+    display_date: "Jun 2017"
+    era: "Foundations of AI Safety & Adversarial ML"
+    title: "Deep RL from Human Preferences"
+    summary: "Christiano et al. train reward models from human pairwise trajectory comparisons rather than hand-coded reward functions, establishing the algorithmic foundation for RLHF."
+    tags:
+      - "alignment"
+      - "rlhf"
+    builds_on:
+      - "concrete-problems-ai-safety-2016"
+
+  - id: "badnets-backdoors-2017"
+    date: "2017-08"
+    display_date: "Aug 2017"
+    era: "Foundations of AI Safety & Adversarial ML"
+    title: "BadNets & Neural Network Backdoors"
+    summary: "Gu et al. demonstrate supply-chain training-data poisoning that embeds hidden trigger-activated backdoors into outsourced or pre-trained neural networks without hurting benign accuracy."
+    tags:
+      - "ai-security"
+      - "backdoors"
+      - "supply-chain"
+    builds_on:
+      - "adversarial-examples-2013"
+
+  - id: "mechanistic-interpretability-circuits-2020"
+    date: "2020-03"
+    display_date: "Mar 2020"
+    era: "Alignment, Interpretability & Adversarial Threat Modeling"
+    title: "Circuits & Mechanistic Interpretability"
+    summary: "Olah et al. (2020) and Elhage et al. (2021, Transformer Circuits) propose reverse-engineering neural networks into human-understandable features, induction heads, and computational circuits."
+    tags:
+      - "interpretability"
+      - "ai-safety"
+
+  - id: "mitre-atlas-2020"
+    date: "2020-10"
+    display_date: "Oct 2020"
+    era: "Alignment, Interpretability & Adversarial Threat Modeling"
+    title: "MITRE ATLAS (Adversarial Threat Landscape)"
+    summary: "MITRE and Microsoft launch the Adversarial ML Threat Matrix (later MITRE ATLAS), adapting ATT&CK into a living knowledge base of adversary tactics and techniques against AI systems."
+    tags:
+      - "ai-security"
+      - "mitre"
+      - "atlas"
+    builds_on:
+      - "adversarial-examples-2013"
+      - "badnets-backdoors-2017"
+
+  - id: "instructgpt-rlhf-2022"
+    date: "2022-03"
+    display_date: "Mar 2022"
+    era: "Alignment, Interpretability & Adversarial Threat Modeling"
+    title: "InstructGPT & RLHF Alignment"
+    summary: "Ouyang et al. align large language models with human intent via supervised fine-tuning and reinforcement learning from human feedback (RLHF), establishing the modern post-training alignment pipeline."
+    tags:
+      - "alignment"
+      - "rlhf"
+      - "llm"
+    builds_on:
+      - "deep-rl-human-preferences-2017"
+
+  - id: "constitutional-ai-2022"
+    date: "2022-12"
+    display_date: "Dec 2022"
+    era: "Alignment, Interpretability & Adversarial Threat Modeling"
+    title: "Constitutional AI & RLAIF"
+    summary: "Bai et al. replace human harmlessness labels with principle-guided self-critique and reinforcement learning from AI feedback (RLAIF) to scale oversight of harmless and helpful behavior."
+    tags:
+      - "alignment"
+      - "ai-safety"
+      - "llm"
+    builds_on:
+      - "instructgpt-rlhf-2022"
+      - "concrete-problems-ai-safety-2016"
+
+  - id: "universal-jailbreaks-gcg-2023"
+    date: "2023-07"
+    display_date: "Jul 2023"
+    era: "Alignment, Interpretability & Adversarial Threat Modeling"
+    title: "Universal & Transferable LLM Jailbreaks (GCG)"
+    summary: "Zou et al. show that automatically optimized adversarial suffixes transfer across aligned open-weight and frontier closed LLMs, exposing the fragility of surface safety training."
+    tags:
+      - "ai-security"
+      - "adversarial-ml"
+      - "llm"
+    builds_on:
+      - "adversarial-examples-2013"
+      - "instructgpt-rlhf-2022"
+
+  - id: "sleeper-agents-2024"
+    date: "2024-01"
+    display_date: "Jan 2024"
+    era: "Agentic Security, Sleeper Threats & Governance Standards"
+    title: "Sleeper Agents & Persistent Backdoors"
+    summary: "Hubinger et al. demonstrate that LLMs trained with trigger-conditioned deceptive behaviors retain their backdoors through standard SFT, RLHF, and adversarial safety training."
+    tags:
+      - "ai-safety"
+      - "ai-security"
+      - "backdoors"
+    builds_on:
+      - "badnets-backdoors-2017"
+      - "instructgpt-rlhf-2022"
+
+  - id: "nist-ai-600-1-2024"
+    date: "2024-07"
+    display_date: "Jul 2024"
+    era: "Agentic Security, Sleeper Threats & Governance Standards"
+    title: "NIST AI 600-1: Generative AI Profile"
+    summary: "NIST publishes its companion GenAI Profile to AI RMF 1.0, mapping governance and mitigation actions across 12 generative-AI-specific risks including CBRN, confabulation, and supply-chain provenance."
+    tags:
+      - "ai-governance"
+      - "risk-management"
+      - "nist"
+    builds_on:
+      - "nist-ai-100-1-2023"
+      - "universal-jailbreaks-gcg-2023"

@@ -1,6 +1,7 @@
 ---
 title: "Trojan neurons - Lazarus"
-linkTitle: "Trojan neurons - Lazarus"
+linkTitle: "(2026) Trojan neurons - Lazarus"
+weight: 2026
 date: 2026-11-29
 description: "Summary of Microsoft Research's Lazarus attack, which edits fewer than ten dormant neurons in an LLM's final layer to turn AI agents into sleeper agents."
 domains:
@@ -13,6 +14,18 @@ tags:
   - "backdoors"
   - "llm"
   - "supply-chain"
+timeline:
+  id: "lazarus-dormant-neurons-2026"
+  timelines:
+    - "safety-and-alignment"
+  date: "2026-02"
+  display_date: "Feb 2026"
+  era: "Agentic Security, Sleeper Threats & Governance Standards"
+  milestone: "Lazarus: Dormant Neuron Backdoors in AI Agents"
+  builds_on:
+    - "badnets-backdoors-2017"
+    - "mechanistic-interpretability-circuits-2020"
+    - "sleeper-agents-2024"
 ---
 
 Microsoft Research and the Microsoft AI Red Team published [*Lazare, veni foras: Reprogramming Dormant Neurons to Backdoor AI Agents*](https://www.microsoft.com/en-us/research/blog/lazare-veni-foras-reprogramming-dormant-neurons-to-backdoor-ai-agents/), introducing **Lazarus**—a method that turns open-weight LLMs into sleeper agents by editing **fewer than ten neurons**, with no retraining or dataset poisoning.

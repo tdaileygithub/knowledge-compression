@@ -1,6 +1,7 @@
 ---
 title: "NIST AI 100-1: AI Risk Management Framework (AI RMF 1.0)"
-linkTitle: "NIST AI 100-1 (AI RMF 1.0)"
+linkTitle: "(2023) NIST AI 100-1 (AI RMF 1.0)"
+weight: 2023
 date: 2026-12-12
 description: "Summary and local PDF of NIST AI 100-1 (AI RMF 1.0)—the U.S. voluntary framework for managing AI risks across the GOVERN, MAP, MEASURE, and MANAGE functions and seven characteristics of trustworthy AI."
 domains:
@@ -13,6 +14,17 @@ tags:
   - "nist"
   - "standards"
   - "trustworthy-ai"
+timeline:
+  id: "nist-ai-100-1-2023"
+  timelines:
+    - "safety-and-alignment"
+  date: "2023-01"
+  display_date: "Jan 2023"
+  era: "Alignment, Interpretability & Adversarial Threat Modeling"
+  milestone: "NIST AI 100-1: AI Risk Management Framework (AI RMF 1.0)"
+  builds_on:
+    - "concrete-problems-ai-safety-2016"
+    - "mitre-atlas-2020"
 ---
 
 The National Institute of Standards and Technology (NIST) published **NIST AI 100-1**, [*Artificial Intelligence Risk Management Framework (AI RMF 1.0)*](https://doi.org/10.6028/NIST.AI.100-1) ([NIST PDF](https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=936225), [local PDF](/pdfs/nist_ai_100_1.pdf)), in January 2023 in response to the National Artificial Intelligence Initiative Act of 2020. It provides a **voluntary, sector-agnostic, rights-preserving framework** for organizations designing, developing, deploying, or using AI systems to identify, assess, and manage sociotechnical risks throughout the AI lifecycle.
