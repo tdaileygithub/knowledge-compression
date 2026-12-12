@@ -50,12 +50,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/baydin_2015_autodiff_survey.pdf" title="Automatic Differentiation in Machine Learning: a Survey (Baydin et al., arXiv:1502.05767)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/1502.05767.pdf" -o static/pdfs/baydin_2015_autodiff_survey.pdf
-```
-
 ## 1. Forward Pass vs. Backward Pass (Reverse-Mode AD)
 
 **In plain English:** Picture an assembly line of `100` workers, where each worker slightly modifies a product before handing it to the next, and a quality inspector at the end assigns a single error score \( \mathcal{L} \). Instead of testing every worker one by one from the front (`100` separate runs), the inspector walks **backward** from the end of the line: each worker takes the error feedback from the worker ahead of them, multiplies it by their own local sensitivity, updates their own knob, and hands the remaining feedback to the worker behind them.

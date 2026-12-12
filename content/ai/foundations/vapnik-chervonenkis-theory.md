@@ -51,12 +51,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/luxburg_scholkopf_2008_statistical_learning_theory.pdf" title="Statistical Learning Theory: Models, Concepts, and Results (Luxburg & Schölkopf, arXiv:0810.4752)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/0810.4752.pdf" -o static/pdfs/luxburg_scholkopf_2008_statistical_learning_theory.pdf
-```
-
 ## 1. Shattering, VC Dimension & the Growth Function
 
 **In plain English:** Imagine placing \( n \) colored dots on a sheet of paper and trying to separate red dots from blue dots with a single straight line.

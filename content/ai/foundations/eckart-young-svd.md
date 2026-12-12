@@ -50,12 +50,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/shlens_2014_pca_svd_tutorial.pdf" title="A Tutorial on Principal Component Analysis & SVD (Jonathon Shlens, arXiv:1404.1100)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/1404.1100.pdf" -o static/pdfs/shlens_2014_pca_svd_tutorial.pdf
-```
-
 ## 1. Geometry of Singular Value Decomposition (SVD)
 
 **In plain English:** Any linear transformation \( A \)—no matter how skewed, rectangular, or high-dimensional—can be broken down into three simple geometric steps: (1) **rotate** the input space with \( V^\top \), (2) **stretch or squash** each coordinate axis independently by \( \sigma_i \), and (3) **rotate** into the output space with \( U \). Equivalently, \( A \) is a weighted sum of rank-1 "layers" \( u_i v_i^\top \), ordered from strongest signal \( \sigma_1 \) to faintest detail \( \sigma_r \).

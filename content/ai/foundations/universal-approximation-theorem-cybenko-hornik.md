@@ -53,12 +53,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/augustine_2024_universal_approximation_survey.pdf" title="A Survey on Universal Approximation Theorems (Midhun T. Augustine, arXiv:2407.12895)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/2407.12895.pdf" -o static/pdfs/augustine_2024_universal_approximation_survey.pdf
-```
-
 ## 1. Constructive Intuition: Building Any Curve from Sigmoid Bumps
 
 **In plain English:** How can a sum of smooth S-shaped curves \( \sigma(wx + b) \) match *any* squiggly continuous function? Crank up the weight \( w \) so each sigmoid becomes a sharp step from `0` to `1`. Subtracting a shifted step \( \sigma(w(x - a)) - \sigma(w(x - b)) \) creates a **localized rectangular tower** on the interval \( [a, b] \). Multiply that tower by height \( c_j = f\!\left(\frac{a+b}{2}\right) \) and line up enough narrow towers side-by-side, and you can tile any continuous curve to arbitrary precision—just like Riemann rectangles in calculus!

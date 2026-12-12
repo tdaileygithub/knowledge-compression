@@ -52,12 +52,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/shlens_2014_kl_divergence.pdf" title="Notes on Kullback–Leibler Divergence and Likelihood (Jonathon Shlens, arXiv:1404.2000)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/1404.2000.pdf" -o static/pdfs/shlens_2014_kl_divergence.pdf
-```
-
 ## 1. Definition, Cross-Entropy Decomposition & Gibbs' Inequality
 
 **In plain English:** Imagine compressing English text using a zip code table built for French. Because common English letters like `t` and `h` occur at different rates than in French, your compressed file comes out bloated. **KL divergence** is the exact average bloat—in bits per symbol—caused by using the wrong probability table \( Q \) when reality follows \( P \).

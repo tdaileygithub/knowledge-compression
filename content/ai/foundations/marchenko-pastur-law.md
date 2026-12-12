@@ -51,12 +51,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/fleermann_kirsch_2022_rmt_proof_methods.pdf" title="Proof Methods in Random Matrix Theory (Fleermann & Kirsch, arXiv:2203.02551)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/2203.02551.pdf" -o static/pdfs/fleermann_kirsch_2022_rmt_proof_methods.pdf
-```
-
 ## 1. The Marchenko–Pastur Theorem
 
 **In plain English:** Imagine measuring `500` completely uncorrelated coin-flip features across `1,000` people (`γ = 0.5`). Even though the true covariance matrix is the identity \( I_{500} \) (all true eigenvalues equal `1.0`), the finite sample size creates accidental spurious correlations between features. Some sample eigenvalues inflate all the way up to \( (1 + \sqrt{0.5})^2 \approx 2.91 \), while others shrink down to \( (1 - \sqrt{0.5})^2 \approx 0.086 \)! Marchenko and Pastur derived the exact shape of this noise distortion.

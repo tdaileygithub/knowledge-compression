@@ -51,12 +51,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/shafer_vovk_2006_kolmogorov_grundbegriffe.pdf" title="The Sources of Kolmogorov's Grundbegriffe (Shafer & Vovk, arXiv:math/0606533)" aspect="17/22" >}}
 
-To download the open-access arXiv companion PDF locally into `static/pdfs/`:
-
-```bash
-curl -fL "https://arxiv.org/pdf/math/0606533.pdf" -o static/pdfs/shafer_vovk_2006_kolmogorov_grundbegriffe.pdf
-```
-
 ## 1. The Probability Triple \( (\Omega, \mathcal{F}, P) \) & Kolmogorov's Three Axioms
 
 **In plain English:** Think of probability as spreading exactly `1 kilogram` of modeling clay over a board representing all possible outcomes \( \Omega \). An **event** \( A \) is any valid region drawn on that board, and its **probability** \( P(A) \) is simply the weight of clay sitting inside region \( A \). Because clay cannot have negative weight, the total clay weighs `1`, and non-overlapping regions add up cleanly, every rule of probability follows automatically from three simple axioms.
