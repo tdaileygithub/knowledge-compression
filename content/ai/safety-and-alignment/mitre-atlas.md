@@ -66,6 +66,7 @@ flowchart LR
 ## Findings from the Founding Industry Study (2020)
 
 Siva Kumar et al. interviewed 28 industry organizations across cloud, finance, healthcare, and tech and documented a stark **readiness gap**:
+
 - **25 of 28 organizations** lacked tactical tools or incident-response playbooks to detect or respond to attacks against their ML systems.
 - **Misaligned focus:** Academic literature focused heavily on \(\ell_p\)-norm image evasion, whereas industry practitioners worried most about **data poisoning**, **model supply-chain tampering**, **model theft**, and **classic software vulnerabilities wrapping ML pipelines**.
 - **Organizational divide:** ML engineers lacked security training while security responders lacked ML literacy—motivating a shared ATT&CK-style vocabulary.
@@ -73,6 +74,7 @@ Siva Kumar et al. interviewed 28 industry organizations across cloud, finance, h
 ## Relationship to Governance & Defensive Frameworks
 
 MITRE ATLAS serves as the **threat intelligence layer** beneath modern AI risk and security control frameworks:
+
 - **[NIST AI 100-1 (AI RMF 1.0)](/ai/safety-and-alignment/nist-ai-100-1/)** and **[NIST AI 600-1 (GenAI Profile)](/ai/safety-and-alignment/nist-ai-600-1/)** define organizational governance and risk-management processes (`GOVERN`, `MAP`, `MEASURE`, `MANAGE`).
 - **[MITRE SAFE-AI](/ai/safety-and-alignment/mitre-safe-ai/)** (2025) builds directly on ATLAS by mapping ATLAS adversary techniques to concrete NIST SP 800-53 / AI-specific defensive controls.
 

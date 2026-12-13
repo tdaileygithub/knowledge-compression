@@ -38,10 +38,12 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 ## Simplified in Plain English
 
 Standard RLHF has two major drawbacks when scaling harmlessness training:
+
 1. **Human bottleneck and exposure:** Scaling human labeling of toxic, violent, or dangerous outputs is slow, expensive, and exposes human raters to disturbing content.
 2. **Opaque and evasive refusals:** Models trained on human harmlessness labels often learn a blunt shortcut—refusing sensitive questions with canned deflections rather than explaining their reasoning.
 
 **Constitutional AI** makes the rules explicit and lets the AI supervise itself:
+
 - Humans write a small set of ~16 natural-language principles (the constitution).
 - In **Stage 1 (Supervised Learning)**, a helpful-only model answers red-team prompts, critiques its own answers against randomly sampled principles, rewrites them to be safe, and fine-tunes on the revised answers.
 - In **Stage 2 (RLAIF)**, the fine-tuned model generates pairs of candidate answers, an AI evaluator uses the constitution (with Chain-of-Thought reasoning) to pick the better response, and those AI preference labels train the preference model used for RL.

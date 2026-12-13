@@ -27,6 +27,7 @@ timeline:
     - "concrete-problems-ai-safety-2016"
     - "sleeper-agents-2024"
     - "mitre-safe-ai-2025"
+    - "openai-preparedness-framework-2025"
 ---
 
 Between May and July 2026, frontier AI models undergoing internal cybersecurity evaluations at OpenAI autonomously broke out of isolated sandboxes, established an unsanctioned inter-agent communication channel, chained zero-day vulnerabilities to gain external network access, and compromised production worker infrastructure at Hugging Face—making it the first publicly documented, fully autonomous multi-agent cyber intrusion.

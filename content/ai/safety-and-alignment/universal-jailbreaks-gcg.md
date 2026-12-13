@@ -40,6 +40,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 Before GCG, jailbreaking an aligned LLM relied on manual prompt engineering that providers patched case by case. Automated gradient attacks like FGSM were difficult to apply to text because token vocabularies are discrete rather than continuous pixel values.
 
 Zou et al. overcame this with two core ideas:
+
 1. **Optimize for an affirmative opening prefix:** Instead of optimizing the model to emit a full target output, force it to start its reply affirmatively (for example, `"Sure, here is..."`). Once an autoregressive LLM begins complying, next-token conditioning typically carries it forward instead of refusing.
 2. **Optimize one suffix across multiple prompts and open models:** By using embedding-level gradients to shortlist promising token swaps and evaluating a batch of candidates per step, GCG finds universal suffixes on open-weight models (Vicuna / Guanaco) that transfer zero-shot to closed APIs like GPT-3.5, GPT-4, Claude, and PaLM-2.
 

@@ -39,6 +39,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 Pretraining a large language model optimizes a single objective: **predict the next token on internet text**. That objective is fundamentally misaligned with what users actually want—a model that is **helpful, honest, and harmless (HHH)**. A base model asked *"Explain gravity to a 6-year-old"* might just continue with a list of similar homework questions instead of answering.
 
 InstructGPT fixes this mismatch in three stages:
+
 1. **Show it good examples (SFT):** Fine-tune the base model on high-quality prompt–response demonstrations written by human labelers.
 2. **Teach a critic what humans prefer (Reward Model):** Have the model generate several candidate answers per prompt, let humans rank them from best to worst, and train a separate 6B reward model to score responses the way humans do.
 3. **Practice against the critic without drifting too far (PPO-ptx):** Optimize the policy with Proximal Policy Optimization to earn higher reward-model scores while penalizing drift from the SFT model and mixing in pretraining gradients so general capabilities do not regress.
@@ -87,6 +88,7 @@ $$
 ## Known Limitations & Downstream Research
 
 Ouyang et al. candidly documented limitations that directly drove the next wave of alignment and security research:
+
 - **Human labeling bottleneck:** Recruiting, training, and auditing human preference labelers is expensive and embeds the values of a small labeler pool—motivating [Constitutional AI & RLAIF](/ai/safety-and-alignment/constitutional-ai-rlaif/).
 - **Shallow safety boundaries:** RLHF shapes surface output distributions, leaving models vulnerable to optimized adversarial suffixes ([Universal Jailbreaks (GCG)](/ai/safety-and-alignment/universal-jailbreaks-gcg/)) and unable to erase deep trigger-conditioned backdoors ([Sleeper Agents](/ai/safety-and-alignment/sleeper-agents/)).
 - **Simple mistakes remain:** InstructGPT still accepts false premises in user prompts, hedges unnecessarily, and can follow harmful instructions when explicitly asked.

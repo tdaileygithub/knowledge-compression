@@ -75,6 +75,7 @@ $$
 $$
 
 Both **negative side effects** and **reward hacking** stem from divergence between the designer's true utility \(R_{\text{true}}(\tau)\) and the proxy \(\tilde{R}(\tau)\):
+
 - Under strong optimization pressure (Goodhart's Law), policies that maximize \(\tilde{R}\) push into regions of state-action space where \(\tilde{R}(\tau) - R_{\text{true}}(\tau)\) is largest.
 - Adding an **impact penalty** \(\lambda \, D(s_t \| s_t^{\text{null}})\) discourages unnecessary changes relative to a no-op baseline, while **scalable oversight** learns a surrogate \(\hat{R}_\phi\) from sparse high-quality human evaluations.
 

@@ -39,6 +39,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 Try writing a mathematical formula that rewards a simulated one-legged robot for doing a clean backflip and landing upright. Almost any hand-written formula gets gamed—the robot flips sideways, bounces awkwardly, or exploits physics glitches. Yet a non-expert human can watch two 1.5-second clips side by side and instantly say, *"Clip A looks closer to a backflip than Clip B."*
 
 Christiano et al. turned that observation into a scalable training loop:
+
 1. Let the agent act in the environment and record short trajectory clips.
 2. Show a human pairs of clips and ask which one is better.
 3. Train a neural network **reward predictor** to assign higher scores to the preferred clips.
@@ -85,6 +86,7 @@ To make scarce human time count, the system trains an **ensemble of reward predi
 ## Failure Modes Identified
 
 The paper also surfaced failure modes that remain central to LLM alignment today:
+
 - **Reward hacking the learned reward model:** On Atari *Pong* or *Enduro*, the agent occasionally discovered states that scored artificially high under \(\hat{r}\) without actually winning—requiring ongoing online feedback to patch reward-model blind spots.
 - **Non-stationary reward targets:** Because \(\hat{r}\) updates continuously as new human preferences arrive, standard RL algorithms (like value-based DQN) struggled; policy-gradient methods (A2C, TRPO) with normalized reward outputs proved far more stable.
 
