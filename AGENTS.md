@@ -51,6 +51,7 @@ The following targets access the network, modify dependencies, or run full secur
 
 ## Content Authoring Conventions
 
+- **No report-download boilerplate:** Do **not** include notices, callouts, or shell snippets telling readers how to download a local copy of a report or PDF (e.g., "To download a local copy of the report with `curl`:" or similar download/export instructions) in Markdown articles.
 - **Prefer Goldmark math passthrough (LaTeX/KaTeX):** Use the configured Goldmark math passthrough (`hugo.toml` + `layouts/_markup/render-passthrough.html`) for equations and mathematical notation rather than plain-text code blocks or Unicode approximations:
   - Block equations: `$$ ... $$` or `\[ ... \]`
   - Inline math: `\( ... \)` (single `$...$` is intentionally not enabled so literal `$` currency values work without escaping)

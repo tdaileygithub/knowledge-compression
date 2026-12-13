@@ -39,12 +39,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/mitre_safeai_full_report.pdf" title="SAFE-AI: A Framework for Securing AI-Enabled Systems (MITRE, April 2025)" aspect="17/22" >}}
 
-To download a local copy of the report with `curl`:
-
-```bash
-curl -fsSL -o SAFEAI_Full_Report.pdf https://atlas.mitre.org/pdf-files/SAFEAI_Full_Report.pdf
-```
-
 ## Framework Architecture
 
 SAFE-AI connects threat intelligence to control selection and validation through a structured mapping pipeline:
