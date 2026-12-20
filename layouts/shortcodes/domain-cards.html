@@ -1,0 +1,36 @@
+{{- $sections := slice -}}
+{{- $seen := dict -}}
+{{- range site.Menus.main -}}
+  {{- with .Page -}}
+    {{- if and .IsSection .Params.domains -}}
+      {{- $sections = $sections | append . -}}
+      {{- $seen = merge $seen (dict .RelPermalink true) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range site.Home.Sections.ByTitle -}}
+  {{- if and .Params.domains (not (index $seen .RelPermalink)) -}}
+    {{- $sections = $sections | append . -}}
+  {{- end -}}
+{{- end -}}
+
+<div class="kc-home-grid kc-home-grid--domains">
+  {{- range $sections -}}
+    {{- $pageCount := len .RegularPagesRecursive -}}
+    {{- $subCount := len .Sections -}}
+    <a class="kc-home-card kc-home-card--domain" href="{{ .RelPermalink }}">
+      <div class="kc-home-card__head">
+        <span class="kc-home-card__title">{{ .Title }}</span>
+        {{- if gt $pageCount 0 -}}
+          <span class="kc-home-card__pill">{{ $pageCount }} {{ cond (eq $pageCount 1) "page" "pages" }}</span>
+        {{- else if gt $subCount 0 -}}
+          <span class="kc-home-card__pill">{{ $subCount }} {{ cond (eq $subCount 1) "topic" "topics" }}</span>
+        {{- end -}}
+      </div>
+      {{- with .Description -}}
+        <p class="kc-home-card__desc">{{ . }}</p>
+      {{- end -}}
+      <span class="kc-home-card__cta">Explore {{ .Title }} &rarr;</span>
+    </a>
+  {{- end -}}
+</div>

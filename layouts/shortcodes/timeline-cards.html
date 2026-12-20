@@ -1,0 +1,22 @@
+{{- $timelines := where site.RegularPages "Params.tags" "intersect" (slice "timeline") -}}
+{{- $timelines = sort $timelines "RelPermalink" "asc" -}}
+
+{{- if gt (len $timelines) 0 -}}
+  <div class="kc-home-grid kc-home-grid--timelines">
+    {{- range $timelines -}}
+      <a class="kc-home-card kc-home-card--timeline" href="{{ .RelPermalink }}">
+        <div class="kc-home-card__head">
+          {{- with .FirstSection -}}
+            <span class="kc-home-card__eyebrow">{{ .Title }}</span>
+          {{- end -}}
+          <span class="kc-home-card__pill kc-home-card__pill--accent">Timeline</span>
+        </div>
+        <span class="kc-home-card__title">{{ .Title }}</span>
+        {{- with .Description -}}
+          <p class="kc-home-card__desc">{{ . }}</p>
+        {{- end -}}
+        <span class="kc-home-card__cta">View timeline &rarr;</span>
+      </a>
+    {{- end -}}
+  </div>
+{{- end -}}
