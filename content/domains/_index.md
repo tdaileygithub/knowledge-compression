@@ -1,7 +1,7 @@
 ---
 title: "Domains"
 linkTitle: "Domains"
-description: "Cross-cutting knowledge domains across AI, Finance, Software Security, and Embedded."
+description: "Cross-cutting knowledge domains across AI, Finance, Software Security, Embedded, and Software Development."
 ---
 
-Browse notes and references across the four core knowledge domains.
+Browse notes and references across the five core knowledge domains.

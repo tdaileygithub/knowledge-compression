@@ -42,6 +42,7 @@ flowchart TB
         LA["15. Linear Algebra &<br/>Vector Spaces"]
         GP["16. Geometry, Symmetries &<br/>Positional Encodings (RoPE)"]
         SC["17. Scaling Laws &<br/>Statistical Mechanics"]
+        JP["18. Pearl's Seven Tools of<br/>Causal Inference (2019)"]
     end
 
     subgraph DL["Landmark Architectures (ai/deep-learning)"]
@@ -72,6 +73,8 @@ flowchart TB
     PI --> SC
     CO --> RM
     SL --> SC
+    KO --> JP
+    VC --> JP
 
     LA -.-> ATT
     CO -.-> GD
@@ -101,3 +104,4 @@ flowchart TB
 | 15 | [Linear Algebra & Vector Spaces](/ai/foundations/linear-algebra-and-vector-spaces/) | Inner products, projections, SVD, high-dimensional concentration | Token embeddings, \(Q/K/V\) subspaces, LoRA |
 | 16 | [Geometry & Positional Structures](/ai/foundations/geometry-and-positional-structures/) | Permutation equivariance, Fourier bases, \(SO(2)\) rotations | Sinusoidal encodings, RoPE, LayerNorm hyperspheres |
 | 17 | [Scaling Laws & Statistical Mechanics](/ai/foundations/scaling-laws-and-statistical-mechanics/) | Power laws, constrained optimization, Zipfian manifolds | Compute-optimal training (\(C \approx 6ND\)) and phase transitions |
+| 18 | [Pearl's Seven Tools of Causal Inference](/ai/foundations/pearl-seven-tools-of-causal-inference/) | Ladder of Causation, SCMs \(M = \langle U, V, F \rangle\), do-calculus, counterfactuals | Limits of Rung 1 curve fitting, OOD robustness, mediation, and causal world models |
