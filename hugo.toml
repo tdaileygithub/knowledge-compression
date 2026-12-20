@@ -57,6 +57,7 @@ taxonomyPageHeader = ["domains", "tags"]
 [params.ui]
 navbar_translucent_over_cover_disable = true
 sidebar_menu_foldable = true
+sidebar_menu_truncate = 300
 showLightDarkModeMenu = true
 sidebar_search_disable = true
 

@@ -30,6 +30,7 @@ The tools coding capabilites then enable these tools to potentially shake up wha
 - [Finance](/finance/) — Markets, corporate finance, portfolio and risk management, quantitative finance, and personal finance.
 - [Software Security](/software-security/) — Cryptography, application security, systems and binary security, cloud/supply chain, and detection and response.
 - [Embedded](/embedded/) — Microcontrollers, firmware and RTOS, hardware interfaces, debugging, and embedded security.
+- [Computer Science](/computer-science/) — ACM A.M. Turing Award laureates, foundational papers, and the history of computing.
 
 Browse cross-cutting topics across all areas via [Domains](/domains/).
 
