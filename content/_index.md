@@ -1,7 +1,7 @@
 ---
 title: "Knowledge Compression"
 linkTitle: "Home"
-description: "Notes, paper summaries, and timelines across AI, software, security, finance, embedded systems, and computer science."
+description: "Notes, paper summaries, and timelines across AI, software, security, embedded systems, and computer science."
 menu:
   main:
     name: "Home"
