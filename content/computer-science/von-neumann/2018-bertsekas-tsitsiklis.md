@@ -43,9 +43,9 @@ flowchart TD
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Dimitri P. Bertsekas's MIT lecture slides ([local slides PDF](/pdfs/von_neumann_2018_bertsekas_tsitsiklis_slides.pdf), [canonical slides PDF](https://web.mit.edu/dimitrib/www/NDP_Overview.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Dimitri P. Bertsekas's MIT/ASU lecture slides ([local slides PDF](/pdfs/von_neumann_2018_bertsekas_tsitsiklis_slides.pdf), [canonical slides PDF](https://web.mit.edu/dimitrib/www/RLTopics_2024_Lect1.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2018_bertsekas_tsitsiklis_slides.pdf" title="Neuro-Dynamic Programming: An Overview (Dimitri P. Bertsekas, MIT Slides)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2018_bertsekas_tsitsiklis_slides.pdf" title="Topics in Reinforcement Learning — Lecture 1 Slides (Dimitri P. Bertsekas, MIT/ASU)" aspect="4/3" >}}
 
 ## Core Technical & Mathematical Contributions
 

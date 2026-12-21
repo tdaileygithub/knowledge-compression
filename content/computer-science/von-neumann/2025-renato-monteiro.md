@@ -37,9 +37,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2025_renato_monteiro.pdf), [canonical PDF](https://www.optimization-online.org/DB_FILE/2009/03/2263.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2025_renato_monteiro.pdf), [canonical PDF](https://arxiv.org/pdf/1509.02255.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2025_renato_monteiro.pdf" title="On the Complexity of the Hybrid Proximal Extragradient Method (Monteiro & Svaiter, 2009)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2025_renato_monteiro.pdf" title="Regularized HPE-Type Methods for Solving Monotone Inclusions (Alves, Monteiro & Svaiter, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

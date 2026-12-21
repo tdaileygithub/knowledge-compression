@@ -38,15 +38,15 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2026_aharon_ben_tal.pdf), [canonical PDF](https://www2.isye.gatech.edu/~nemirovs/RobustConvexOptimization.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2026_aharon_ben_tal.pdf), [canonical PDF](https://arxiv.org/pdf/1402.6361.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2026_aharon_ben_tal.pdf" title="Robust Convex Optimization (Ben-Tal & Nemirovski, 1998)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2026_aharon_ben_tal.pdf" title="Oracle-Based Robust Optimization via Online Learning (Ben-Tal, Hazan, Koren & Mannor, arXiv)" aspect="17/22" >}}
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Ben-Tal and Nemirovski's lecture slides ([local slides PDF](/pdfs/von_neumann_2026_aharon_ben_tal_slides.pdf), [canonical slides PDF](https://www2.isye.gatech.edu/~nemirovs/Lectures_RO.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse the Stanford EE364b robust optimization lecture slides ([local slides PDF](/pdfs/von_neumann_2026_aharon_ben_tal_slides.pdf), [canonical slides PDF](https://web.stanford.edu/class/ee364b/lectures/robust_slides.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2026_aharon_ben_tal_slides.pdf" title="Selected Topics in Robust Convex Optimization (Ben-Tal & Nemirovski Lecture Slides)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2026_aharon_ben_tal_slides.pdf" title="Robust Optimization Lecture Slides (Stanford EE364b)" aspect="4/3" >}}
 
 ## Core Technical & Mathematical Contributions
 

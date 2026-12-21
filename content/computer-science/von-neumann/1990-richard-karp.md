@@ -40,15 +40,15 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1990_richard_karp.pdf), [canonical PDF](https://people.eecs.berkeley.edu/~luca/cs172/karp.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1990_richard_karp.pdf), [canonical PDF](https://web.stanford.edu/class/cs97si/02-karp.pdf)):
 
 {{< pdf-slides src="/pdfs/von_neumann_1990_richard_karp.pdf" title="Reducibility Among Combinatorial Problems (Karp, 1972)" aspect="17/22" >}}
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse the NP-completeness lecture slides ([local slides PDF](/pdfs/von_neumann_1990_richard_karp_slides.pdf), [canonical slides PDF](https://see.stanford.edu/materials/icspcs103/26-NP-Completeness.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse the NP-completeness lecture slides ([local slides PDF](/pdfs/von_neumann_1990_richard_karp_slides.pdf), [canonical slides PDF](https://www.cs.princeton.edu/courses/archive/spring20/cos226/lectures/84Intractability2.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1990_richard_karp_slides.pdf" title="NP-Completeness and Karp's 21 Problems Lecture Slides (Stanford CS 103)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1990_richard_karp_slides.pdf" title="Intractability & NP-Completeness Lecture Slides (Princeton COS 226)" aspect="4/3" >}}
 
 ## Core Technical & Mathematical Contributions
 

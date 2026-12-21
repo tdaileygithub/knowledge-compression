@@ -45,7 +45,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Ruth J. Williams's UCSD lecture slides ([local slides PDF](/pdfs/von_neumann_2016_reiman_williams_slides.pdf), [canonical slides PDF](https://www.math.ucsd.edu/~williams/sspn.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Ruth J. Williams's UCSD lecture slides ([local slides PDF](/pdfs/von_neumann_2016_reiman_williams_slides.pdf), [canonical slides PDF](https://mathweb.ucsd.edu/~williams/SPN_Melb_Lectures_06_1.pdf)):
 
 {{< pdf-slides src="/pdfs/von_neumann_2016_reiman_williams_slides.pdf" title="Stochastic Processing Networks: What, Why and How? (Ruth J. Williams, UCSD Slides)" aspect="4/3" >}}
 

@@ -37,9 +37,9 @@ flowchart TD
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Gérard Cornuéjols's Carnegie Mellon University lecture slides on multi-row cutting planes ([local slides PDF](/pdfs/von_neumann_2011_gerard_cornuejols_slides.pdf), [canonical slides PDF](https://www.andrew.cmu.edu/user/gc0v/LecCIRCP.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Gérard Cornuéjols's Carnegie Mellon University lecture slides on multi-row cutting planes ([local slides PDF](/pdfs/von_neumann_2011_gerard_cornuejols_slides.pdf), [canonical slides PDF](https://www.andrew.cmu.edu/user/gc0v/Cornuejols-multi-row.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2011_gerard_cornuejols_slides.pdf" title="Multi-Row Cutting Planes for Mixed Integer Linear Programs (Gérard Cornuéjols, CMU Slides)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2011_gerard_cornuejols_slides.pdf" title="Multi-Row Cutting Planes (Gérard Cornuéjols, CMU Slides)" aspect="4/3" >}}
 
 ## Core Technical & Mathematical Contributions
 

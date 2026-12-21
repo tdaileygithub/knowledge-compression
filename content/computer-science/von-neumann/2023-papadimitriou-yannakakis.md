@@ -41,9 +41,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2023_papadimitriou_yannakakis.pdf), [canonical PDF](https://eccc.weizmann.ac.il/report/2005/115/download/)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2023_papadimitriou_yannakakis.pdf), [canonical PDF](https://arxiv.org/pdf/1909.03210.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2023_papadimitriou_yannakakis.pdf" title="The Complexity of Computing a Nash Equilibrium (Daskalakis, Goldberg & Papadimitriou, ECCC)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2023_papadimitriou_yannakakis.pdf" title="Tarski's Theorem, Supermodular Games, and the Complexity of Equilibria (Etessami, Papadimitriou, Rubinstein & Yannakakis, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

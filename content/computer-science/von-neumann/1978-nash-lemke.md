@@ -39,9 +39,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1978_nash_lemke.pdf), [canonical PDF](https://www.rand.org/content/dam/rand/pubs/reports/2006/R1538.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1978_nash_lemke.pdf), [canonical PDF](https://pmc.ncbi.nlm.nih.gov/articles/PMC1063129/pdf/)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1978_nash_lemke.pdf" title="A Note on the Lemke–Howson Algorithm (RAND R-1538)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1978_nash_lemke.pdf" title="Equilibrium Points in N-Person Games (Nash, PNAS 1950)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

@@ -40,9 +40,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2015_chvatal_lasserre.pdf), [canonical PDF](https://www.laas.fr/~lasserre/siamjo.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2015_chvatal_lasserre.pdf), [canonical PDF](https://arxiv.org/pdf/1808.03446.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2015_chvatal_lasserre.pdf" title="Global Optimization with Polynomials and the Problem of Moments (Lasserre, 2001)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2015_chvatal_lasserre.pdf" title="The Moment-SOS Hierarchy (Lasserre, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

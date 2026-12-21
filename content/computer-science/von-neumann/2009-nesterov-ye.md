@@ -46,9 +46,9 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Yinyu Ye's Stanford MS&E 310 interior-point algorithms lecture slides ([local slides PDF](/pdfs/von_neumann_2009_nesterov_ye_slides.pdf), [canonical slides PDF](https://web.stanford.edu/~yyye/MS&E310-IPM1.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse the accelerated gradient descent lecture slides ([local slides PDF](/pdfs/von_neumann_2009_nesterov_ye_slides.pdf), [canonical slides PDF](https://pages.cs.wisc.edu/~yudongchen/courses/726-Spring2023/lectures/lec9-10.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2009_nesterov_ye_slides.pdf" title="Interior-Point Algorithms Lecture Slides (Yinyu Ye, Stanford MS&E 310)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2009_nesterov_ye_slides.pdf" title="Accelerated Gradient Descent Lecture Slides (Yudong Chen, UW–Madison CS 726)" aspect="4/3" >}}
 
 ## Core Technical & Mathematical Contributions
 

@@ -39,13 +39,13 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2020_adrian_lewis.pdf), [canonical PDF](https://people.orie.cornell.edu/aslewis/publications/icm.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2020_adrian_lewis.pdf), [canonical PDF](https://arxiv.org/pdf/1304.1198.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2020_adrian_lewis.pdf" title="Nonsmooth Optimization: Conditioning, Convergence and Semi-Algebraic Models (Lewis, ICM 2014)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2020_adrian_lewis.pdf" title="Orthogonal Invariance and Identifiability (Daniilidis, Drusvyatskiy & Lewis, arXiv)" aspect="17/22" >}}
 
 ## Lecture Slides (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Adrian S. Lewis's Pinhas Naor Lecture slides ([local slides PDF](/pdfs/von_neumann_2020_adrian_lewis_slides.pdf), [canonical slides PDF](https://people.orie.cornell.edu/aslewis/slides/beer-sheva18.pdf)):
+Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Adrian S. Lewis's Pinhas Naor Lecture slides ([local slides PDF](/pdfs/von_neumann_2020_adrian_lewis_slides.pdf), [canonical slides PDF](https://people.orie.cornell.edu/aslewis/talks/Beersheva18.pdf)):
 
 {{< pdf-slides src="/pdfs/von_neumann_2020_adrian_lewis_slides.pdf" title="How Nonsmooth Optimization Usually Is (Adrian S. Lewis, Pinhas Naor Lecture Slides)" aspect="4/3" >}}
 

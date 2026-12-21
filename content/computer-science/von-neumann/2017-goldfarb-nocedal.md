@@ -42,9 +42,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2017_goldfarb_nocedal.pdf), [canonical PDF](https://www.ams.org/journals/mcom/1980-35-151/S0025-5718-1980-0572855-7/S0025-5718-1980-0572855-7.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2017_goldfarb_nocedal.pdf), [canonical PDF](https://arxiv.org/pdf/1606.04838.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2017_goldfarb_nocedal.pdf" title="Updating Quasi-Newton Matrices with Limited Storage (Nocedal, 1980)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2017_goldfarb_nocedal.pdf" title="Optimization Methods for Large-Scale Machine Learning (Bottou, Curtis & Nocedal, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

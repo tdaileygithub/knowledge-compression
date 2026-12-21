@@ -39,9 +39,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1976_richard_bellman.pdf), [canonical PDF](https://projecteuclid.org/journals/bulletin-of-the-american-mathematical-society/volume-60/issue-6/The-theory-of-dynamic-programming/bams/1183519147.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1976_richard_bellman.pdf), [canonical PDF](https://pmc.ncbi.nlm.nih.gov/articles/PMC1063639/pdf/)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1976_richard_bellman.pdf" title="The Theory of Dynamic Programming (Bellman, 1954)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1976_richard_bellman.pdf" title="On the Theory of Dynamic Programming (Bellman, PNAS 1952)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

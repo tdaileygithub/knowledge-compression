@@ -85,7 +85,9 @@ where \(\phi\) and \(\Phi\) are the standard normal PDF and CDF, and expected wa
 Whitt (1983) developed **QNA** to approximate steady-state congestion in general open networks of \(GI/G/m\) queues with Markovian routing. Each arrival process is summarized by two parameters—its rate \(\lambda\) and squared coefficient of variation \(c_a^2 = \operatorname{Var}(U)/(\mathbb{E}[U])^2\)—which are propagated through three network operations:
 
 - **Superposition** of independent streams via a hybrid asymptotic/stationary-interval approximation.
+
 - **Splitting (thinning)** with probability \(p\): \(c_{\text{out}}^2 = p c_{\text{in}}^2 + (1 - p)\).
+
 - **Departure** from a queue with utilization \(\rho\) and service variability \(c_s^2\):
 
   $$

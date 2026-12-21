@@ -38,9 +38,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse J. Michael Harrison's landmark 2000 paper on Brownian models of open processing networks and canonical workload representation ([local PDF](/pdfs/von_neumann_2004_michael_harrison.pdf), [canonical PDF](https://projecteuclid.org/journals/annals-of-applied-probability/volume-10/issue-1/Brownian-models-of-open-processing-networks-canonical-representation-of-workload/aoap/1019737665.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse J. Michael Harrison's landmark paper on Brownian models of open processing networks and canonical workload representation ([local PDF](/pdfs/von_neumann_2004_michael_harrison.pdf), [canonical PDF](https://arxiv.org/pdf/math/0610352.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_2004_michael_harrison.pdf" title="Brownian Models of Open Processing Networks: Canonical Representation of Workload (Harrison, 2000)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_2004_michael_harrison.pdf" title="Brownian Models of Open Processing Networks: Canonical Representation of Workload (Harrison, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

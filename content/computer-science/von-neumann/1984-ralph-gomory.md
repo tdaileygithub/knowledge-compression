@@ -41,9 +41,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1984_ralph_gomory.pdf), [canonical PDF](https://www.ams.org/bull/1958-64-05/S0002-9904-1958-10224-4/S0002-9904-1958-10224-4.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1984_ralph_gomory.pdf), [canonical PDF](https://pmc.ncbi.nlm.nih.gov/articles/PMC529486/pdf/)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1984_ralph_gomory.pdf" title="Outline of an Algorithm for Integer Solutions to Linear Programs (Gomory, 1958)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1984_ralph_gomory.pdf" title="On the Relation Between Integer and Noninteger Solutions to Linear Programs (Gomory, PNAS 1965)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

@@ -37,11 +37,11 @@ flowchart TD
     SC --> BC["Modern Branch-and-Cut MILP Solvers"]
 ```
 
-## Lecture Slides (PDF)
+## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Egon Balas's EURO 2004 lecture slides on disjunctive programming and lift-and-project cuts ([local slides PDF](/pdfs/von_neumann_1995_egon_balas_slides.pdf), [canonical slides PDF](https://www.diism.unisi.it/~gianni/OR/EURO_2004_files/Lecture2.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the paper on disjunctive cuts ([local PDF](/pdfs/von_neumann_1995_egon_balas.pdf), [canonical PDF](https://hal.science/hal-00078877/document)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1995_egon_balas_slides.pdf" title="Disjunctive Programming and Lift-and-Project Cuts (EURO 2004 Lecture Slides)" aspect="4/3" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1995_egon_balas.pdf" title="A Convex-Analysis Perspective on Disjunctive Cuts (Cornuéjols & Lemaréchal, HAL)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

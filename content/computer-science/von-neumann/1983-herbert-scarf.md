@@ -40,7 +40,7 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1983_herbert_scarf.pdf), [canonical PDF](https://cowles.yale.edu/sites/default/files/files/pub/d02/d0216-r.pdf)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1983_herbert_scarf.pdf), [canonical PDF](https://elischolar.library.yale.edu/cgi/viewcontent.cgi?article=1448&context=cowles-discussion-paper-series)):
 
 {{< pdf-slides src="/pdfs/von_neumann_1983_herbert_scarf.pdf" title="The Approximation of Fixed Points of a Continuous Mapping (Scarf, 1967)" aspect="17/22" >}}
 
