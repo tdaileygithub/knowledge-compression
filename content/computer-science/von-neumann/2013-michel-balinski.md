@@ -34,12 +34,6 @@ flowchart TD
     MJ --> MED["Highest Median Grade & Tie-Breaking Gauge"]
 ```
 
-## Original Paper (PDF)
-
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_2013_michel_balinski.pdf), [canonical PDF](https://hal.science/hal-01304043v1/document)):
-
-{{< pdf-slides src="/pdfs/von_neumann_2013_michel_balinski.pdf" title="Majority Judgment vs Majority Rule (Balinski & Laraki, HAL)" aspect="17/22" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. Balinski's Theorem on Polytope Connectivity (1961)

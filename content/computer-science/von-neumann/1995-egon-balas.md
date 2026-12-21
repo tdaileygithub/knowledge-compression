@@ -39,9 +39,9 @@ flowchart TD
 
 ## Original Paper (PDF)
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the paper on disjunctive cuts ([local PDF](/pdfs/von_neumann_1995_egon_balas.pdf), [canonical PDF](https://hal.science/hal-00078877/document)):
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the paper on lift-and-project cuts ([local PDF](/pdfs/von_neumann_1995_egon_balas.pdf), [canonical PDF](https://arxiv.org/pdf/1809.05794.pdf)):
 
-{{< pdf-slides src="/pdfs/von_neumann_1995_egon_balas.pdf" title="A Convex-Analysis Perspective on Disjunctive Cuts (Cornuéjols & Lemaréchal, HAL)" aspect="17/22" >}}
+{{< pdf-slides src="/pdfs/von_neumann_1995_egon_balas.pdf" title="When Lift-and-Project Cuts are Different (Balas & Serra, arXiv)" aspect="17/22" >}}
 
 ## Core Technical & Mathematical Contributions
 

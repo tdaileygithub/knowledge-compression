@@ -44,12 +44,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/von_neumann_2009_nesterov_ye.pdf" title="A Homogeneous Interior-Point Algorithm for Nonsymmetric Convex Conic Optimization (Ye)" aspect="17/22" >}}
 
-## Lecture Slides (PDF)
-
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse the accelerated gradient descent lecture slides ([local slides PDF](/pdfs/von_neumann_2009_nesterov_ye_slides.pdf), [canonical slides PDF](https://pages.cs.wisc.edu/~yudongchen/courses/726-Spring2023/lectures/lec9-10.pdf)):
-
-{{< pdf-slides src="/pdfs/von_neumann_2009_nesterov_ye_slides.pdf" title="Accelerated Gradient Descent Lecture Slides (Yudong Chen, UW–Madison CS 726)" aspect="4/3" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. Nesterov's Accelerated Gradient Method (\(O(1/k^2)\))

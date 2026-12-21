@@ -39,12 +39,6 @@ flowchart TD
     ILP --> GH["Gomory-Hu Trees (All-Pairs Min-Cut in n-1 Max-Flows)"]
 ```
 
-## Original Paper (PDF)
-
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1984_ralph_gomory.pdf), [canonical PDF](https://pmc.ncbi.nlm.nih.gov/articles/PMC529486/pdf/)):
-
-{{< pdf-slides src="/pdfs/von_neumann_1984_ralph_gomory.pdf" title="On the Relation Between Integer and Noninteger Solutions to Linear Programs (Gomory, PNAS 1965)" aspect="17/22" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. Gomory Fractional Cutting Planes

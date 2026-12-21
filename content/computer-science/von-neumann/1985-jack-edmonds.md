@@ -45,12 +45,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/von_neumann_1985_jack_edmonds.pdf" title="Maximum Matching and a Polyhedron with 0,1-Vertices (Edmonds, 1965)" aspect="17/22" >}}
 
-## Lecture Slides (PDF)
-
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the lecture notes on nonbipartite matchings and Edmonds' blossom algorithm ([local slides PDF](/pdfs/von_neumann_1985_jack_edmonds_slides.pdf), [canonical slides PDF](https://math.mit.edu/~goemans/18433S09/matching-nonbip.pdf)):
-
-{{< pdf-slides src="/pdfs/von_neumann_1985_jack_edmonds_slides.pdf" title="Lectures on Nonbipartite Matchings — Edmonds' Blossom Algorithm (Goemans, MIT 18.433)" aspect="17/22" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. The Matching Polytope and the Blossom Algorithm

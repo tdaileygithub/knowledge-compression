@@ -43,12 +43,6 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 
 {{< pdf-slides src="/pdfs/von_neumann_2016_reiman_williams.pdf" title="An Invariance Principle for Semimartingale Reflecting Brownian Motions (Kang & Williams)" aspect="17/22" >}}
 
-## Lecture Slides (PDF)
-
-Use the arrows, click the left/right edges of a slide, or focus the viewer and press `←` / `→` to browse Ruth J. Williams's UCSD lecture slides ([local slides PDF](/pdfs/von_neumann_2016_reiman_williams_slides.pdf), [canonical slides PDF](https://mathweb.ucsd.edu/~williams/SPN_Melb_Lectures_06_1.pdf)):
-
-{{< pdf-slides src="/pdfs/von_neumann_2016_reiman_williams_slides.pdf" title="Stochastic Processing Networks: What, Why and How? (Ruth J. Williams, UCSD Slides)" aspect="4/3" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. Semimartingale Reflecting Brownian Motion (SRBM)

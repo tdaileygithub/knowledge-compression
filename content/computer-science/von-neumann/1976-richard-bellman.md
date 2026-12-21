@@ -37,12 +37,6 @@ flowchart TD
     BE --> COD["Curse of Dimensionality -> Approximate DP & Neural Value Nets"]
 ```
 
-## Original Paper (PDF)
-
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1976_richard_bellman.pdf), [canonical PDF](https://pmc.ncbi.nlm.nih.gov/articles/PMC1063639/pdf/)):
-
-{{< pdf-slides src="/pdfs/von_neumann_1976_richard_bellman.pdf" title="On the Theory of Dynamic Programming (Bellman, PNAS 1952)" aspect="17/22" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. The Principle of Optimality and Functional Equations

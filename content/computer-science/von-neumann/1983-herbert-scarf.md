@@ -38,12 +38,6 @@ flowchart TD
     KC --> SS["Optimality of (s, S) Reorder Policies"]
 ```
 
-## Original Paper (PDF)
-
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the original paper ([local PDF](/pdfs/von_neumann_1983_herbert_scarf.pdf), [canonical PDF](https://elischolar.library.yale.edu/cgi/viewcontent.cgi?article=1448&context=cowles-discussion-paper-series)):
-
-{{< pdf-slides src="/pdfs/von_neumann_1983_herbert_scarf.pdf" title="The Approximation of Fixed Points of a Continuous Mapping (Scarf, 1967)" aspect="17/22" >}}
-
 ## Core Technical & Mathematical Contributions
 
 ### 1. Scarf's Algorithm for Brouwer Fixed Points
