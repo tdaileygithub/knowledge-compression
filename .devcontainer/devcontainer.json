@@ -4,7 +4,7 @@
     "dockerfile": "Dockerfile",
     "context": "."
   },
-  "forwardPorts": [1313],
+  "appPort": ["127.0.0.1:1313:1313"],
   "portsAttributes": {
     "1313": {
       "label": "Hugo Dev Server",
