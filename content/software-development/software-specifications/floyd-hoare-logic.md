@@ -221,7 +221,7 @@ end
 
 ### Discharging the Four Verification Conditions
 
-1. **Initialization (Entry):** Pushing \( I \) backward through `q := 0; r := x` yields \( \big(I[x/r]\big)[0/q] \equiv (x = x + y \cdot 0) \land (x \ge 0) \land (y > 0) \), which is directly implied by the precondition \( P \equiv (x \ge 0 \land y > 0) \).
+1. **Initialization (Entry):** Pushing \( I \) backward through `q := 0; r := x` yields \( \big(I[x/r]\big) [0/q] \equiv (x = x + y \cdot 0) \land (x \ge 0) \land (y > 0) \), which is directly implied by the precondition \( P \equiv (x \ge 0 \land y > 0) \).
 2. **Inductive Preservation (Loop Body):** Pushing \( I \) backward through `r := r - y; q := q + 1` yields \( (x = (r - y) + y \cdot (q + 1)) \land (r - y \ge 0) \land (y > 0) \). Simplifying \( (r - y) + y(q + 1) = r + y \cdot q \) matches \( I \), and \( r \ge y \implies r - y \ge 0 \), so \( \{I \land r \ge y\}\; \text{body}\; \{I\} \) holds.
 3. **Termination (Variant Decrease):** Under \( I \land r \ge y \land r = v_0 \), we have \( r \ge 0 \) and \( y > 0 \), so after `r := r - y` the new variant satisfies \( 0 \le r - y < r = v_0 \). Hence the loop terminates in at most \( \lfloor x / y \rfloor \) steps.
 4. **Postcondition (Exit):** Upon termination, \( I \land \neg(r \ge y) \) simplifies to \( (x = r + y \cdot q) \land (r \ge 0) \land (r < y) \), establishing the exact Euclidean division specification \( Q \).
