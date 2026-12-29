@@ -1,0 +1,213 @@
+title: "Software Specifications Timeline"
+url: "/software-development/software-specifications/timeline/"
+milestones:
+  - id: "floyd-hoare-1969"
+    date: "1969-10"
+    display_date: "Oct 1969"
+    era: "Axiomatic Logic & Distributed Ordering (1969–1981)"
+    title: "Floyd–Hoare Axiomatic Logic"
+    summary: "C. A. R. Hoare formalizes preconditions, postconditions, and loop invariants ({P} C {Q}), establishing deductive program verification."
+    tags:
+      - "formal-methods"
+      - "verification"
+      - "logic"
+    builds_on: []
+
+  - id: "pnueli-temporal-logic-1977"
+    date: "1977-10"
+    display_date: "Oct 1977"
+    era: "Axiomatic Logic & Distributed Ordering (1969–1981)"
+    title: "Temporal Logic of Programs (Amir Pnueli)"
+    summary: "Amir Pnueli introduces temporal logic to reason about non-terminating reactive and concurrent systems, separating safety from liveness."
+    tags:
+      - "formal-methods"
+      - "temporal-logic"
+      - "concurrency"
+    builds_on:
+      - "floyd-hoare-1969"
+
+  - id: "lamport-time-clocks-1978"
+    date: "1978-07"
+    display_date: "Jul 1978"
+    era: "Axiomatic Logic & Distributed Ordering (1969–1981)"
+    title: "Time, Clocks, and the Ordering of Events in a Distributed System"
+    summary: "Leslie Lamport defines the happened-before causal partial order, logical clocks, total ordering, and replicated state machines."
+    tags:
+      - "distributed-systems"
+      - "formal-methods"
+      - "state-machines"
+    builds_on: []
+
+  - id: "hoare-csp-1978"
+    date: "1978-08"
+    display_date: "Aug 1978"
+    era: "Axiomatic Logic & Distributed Ordering (1969–1981)"
+    title: "Communicating Sequential Processes (CSP)"
+    summary: "C. A. R. Hoare introduces process algebra for specifying concurrent message-passing systems and compositional reasoning."
+    tags:
+      - "concurrency"
+      - "formal-methods"
+    builds_on:
+      - "floyd-hoare-1969"
+
+  - id: "model-checking-1981"
+    date: "1981"
+    display_date: "1981"
+    era: "Axiomatic Logic & Distributed Ordering (1969–1981)"
+    title: "Algorithmic Temporal Model Checking"
+    summary: "Clarke & Emerson and Queille & Sifakis independently introduce automated state-space exploration for temporal logic specifications."
+    tags:
+      - "model-checking"
+      - "temporal-logic"
+    builds_on:
+      - "pnueli-temporal-logic-1977"
+
+  - id: "tla-1994"
+    date: "1994-05"
+    display_date: "May 1994"
+    era: "Temporal & Relational Specification Languages (1994–2009)"
+    title: "The Temporal Logic of Actions (TLA)"
+    summary: "Leslie Lamport unifies state machines, actions, refinement mappings, and stuttering invariance in a single temporal logic."
+    tags:
+      - "tla-plus"
+      - "temporal-logic"
+      - "formal-methods"
+    builds_on:
+      - "pnueli-temporal-logic-1977"
+      - "lamport-time-clocks-1978"
+
+  - id: "alloy-1999"
+    date: "1999"
+    display_date: "1999"
+    era: "Temporal & Relational Specification Languages (1994–2009)"
+    title: "Alloy Relational Modeling & SAT-Based Analysis"
+    summary: "Daniel Jackson introduces Alloy, using first-order relational logic and SAT solvers for lightweight bounded design verification."
+    tags:
+      - "formal-methods"
+      - "model-checking"
+      - "relational-logic"
+    builds_on:
+      - "model-checking-1981"
+
+  - id: "tla-plus-1999"
+    date: "1999"
+    display_date: "1999"
+    era: "Temporal & Relational Specification Languages (1994–2009)"
+    title: "TLA+ & Specifying Systems"
+    summary: "Leslie Lamport pairs TLA with untyped ZF set theory and the TLC model checker for specifying concurrent and distributed systems."
+    tags:
+      - "tla-plus"
+      - "formal-methods"
+      - "model-checking"
+    builds_on:
+      - "lamport-time-clocks-1978"
+      - "pnueli-temporal-logic-1977"
+      - "tla-1994"
+
+  - id: "pluscal-2009"
+    date: "2009"
+    display_date: "2009"
+    era: "Temporal & Relational Specification Languages (1994–2009)"
+    title: "PlusCal Algorithm Language"
+    summary: "Lamport introduces an imperative pseudocode language that translates deterministically into TLA+ for model checking and proof."
+    tags:
+      - "tla-plus"
+      - "formal-methods"
+    builds_on:
+      - "tla-plus-1999"
+
+  - id: "aws-tla-plus-2015"
+    date: "2015-04"
+    display_date: "Apr 2015"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "How Amazon Web Services Uses Formal Methods"
+    summary: "Newcombe et al. publish AWS's experience using TLA+ and PlusCal to uncover deep concurrency bugs in S3, DynamoDB, and EBS before coding."
+    tags:
+      - "tla-plus"
+      - "distributed-systems"
+      - "industrial-use"
+    builds_on:
+      - "tla-plus-1999"
+      - "pluscal-2009"
+
+  - id: "ivy-2016"
+    date: "2016-06"
+    display_date: "Jun 2016"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Ivy: Safety Verification by Interactive Generalization (PLDI 2016)"
+    summary: "Padon, McMillan, Panda, Sagiv & Shoham introduce Ivy for predictable, decidable EPR verification of distributed protocols via interactive counterexamples."
+    tags:
+      - "ivy"
+      - "smt"
+      - "formal-methods"
+    builds_on:
+      - "floyd-hoare-1969"
+      - "tla-plus-1999"
+
+  - id: "paxos-made-epr-2017"
+    date: "2017-10"
+    display_date: "Oct 2017"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Paxos Made EPR (OOPSLA 2017)"
+    summary: "Padon, Losa, Sagiv & Shoham demonstrate that Paxos and its variants can be modeled and verified inside the decidable EPR fragment using Ivy."
+    tags:
+      - "ivy"
+      - "consensus"
+      - "smt"
+    builds_on:
+      - "ivy-2016"
+
+  - id: "ivy-modularity-liveness-2018"
+    date: "2018-06"
+    display_date: "Jun 2018"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Modular Decidable Verification & Liveness-to-Safety in Ivy"
+    summary: "PLDI 2018 and POPL 2018 extend Ivy with isolate-based assume–guarantee modularity and first-order liveness-to-safety reductions."
+    tags:
+      - "ivy"
+      - "verification"
+      - "distributed-systems"
+    builds_on:
+      - "ivy-2016"
+      - "paxos-made-epr-2017"
+
+  - id: "ivy-quic-2019"
+    date: "2019-08"
+    display_date: "Aug 2019"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Formal Specification and Testing of QUIC (SIGCOMM 2019)"
+    summary: "McMillan & Zuck use Ivy for compositional specification-based testing of IETF QUIC implementations, uncovering critical security and DoS bugs."
+    tags:
+      - "ivy"
+      - "testing"
+      - "networking"
+    builds_on:
+      - "ivy-modularity-liveness-2018"
+
+  - id: "apalache-2019"
+    date: "2019-10"
+    display_date: "Oct 2019"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Apalache Symbolic Model Checker for TLA+"
+    summary: "Konnov, Kukovec & Tran introduce an SMT-backed symbolic model checker for TLA+ that handles larger state spaces than explicit enumeration."
+    tags:
+      - "tla-plus"
+      - "smt"
+      - "model-checking"
+    builds_on:
+      - "tla-plus-1999"
+      - "aws-tla-plus-2015"
+
+  - id: "ivy-multimodal-2020"
+    date: "2020-07"
+    display_date: "Jul 2020"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Ivy: A Multi-modal Verification Tool (CAV 2020)"
+    summary: "McMillan & Padon unify deductive verification, bounded model checking, compositional testing, and C++ code extraction in Ivy."
+    tags:
+      - "ivy"
+      - "formal-methods"
+      - "verification"
+    builds_on:
+      - "ivy-modularity-liveness-2018"
+      - "ivy-quic-2019"
