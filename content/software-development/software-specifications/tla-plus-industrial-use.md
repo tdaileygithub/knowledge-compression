@@ -84,7 +84,7 @@ Hardware architects were the very first industrial users of TLA+. Unlike softwar
 
 ### Digital / Compaq / HP: The Birth of TLC
 
-As documented in Brannon Batson and Leslie Lamport's *High-Level Specifications: Lessons from Industry* (FMCO 2002 / Springer 2003, [`high-level.pdf`](https://lamport.azurewebsites.net/pubs/high-level.pdf)), TLA+ and TLC originated inside the Digital (later Compaq) Systems Research Center:
+As documented in Brannon Batson and Leslie Lamport's *High-Level Specifications: Lessons from Industry* (FMCO 2002 / Springer 2003, [local PDF](/pdfs/tla_2002_high_level_specs.pdf), [`high-level.pdf`](https://lamport.azurewebsites.net/pubs/high-level.pdf)), TLA+ and TLC originated inside the Digital (later Compaq) Systems Research Center:
 
 - **Alpha EV6 ("Wildfire", AlphaServer GS320):** The first serious industrial TLA+ deployment involved specifying and writing part of a hand proof for the Wildfire multiprocessor cache-coherence protocol (Gharachorloo et al., ASPLOS IX, 2000). The sheer effort of checking that specification manually directly inspired **Yuan Yu** to build the **TLC model checker** in 1999.
 - **Alpha EV7 (21364):** Verification engineers modeled the EV7 cache-coherence protocol in TLA+—first treating each chip as a single component, then lowering abstraction to on-chip component interactions. TLC uncovered several design bugs, and the team also used TLC alongside the EV7 specification to monitor and improve test coverage in hardware simulation (Tasiran et al., 2002).
@@ -108,6 +108,12 @@ In 2008, Intel's **Robert Beers** published [*Pre-RTL Formal Verification: An In
 - According to a design lead quoted in the paper, the pre-RTL team *"found hundreds of bugs before RTL and played an important role in creating a stable microarchitecture."*
 - The resulting unit achieved the **lowest ratio of bugs per line of RTL** despite being a brand-new design, with **zero coherence-protocol or architecture-feature bugs** on RTL and silicon (the sole silicon microarchitecture bug in covered areas resulted from accepting an unverified verbal assumption that certain logic would never interact with the modeled protocols).
 
+#### Primary Paper: *High-Level Specifications: Lessons from Industry* (PDF)
+
+Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse Batson & Lamport's FMCO 2002 / 2003 paper ([local PDF](/pdfs/tla_2002_high_level_specs.pdf), [author PDF](https://lamport.azurewebsites.net/pubs/high-level.pdf)):
+
+{{< pdf-slides src="/pdfs/tla_2002_high_level_specs.pdf" title="High-Level Specifications: Lessons from Industry (Batson & Lamport, 2002/2003)" aspect="17/22" >}}
+
 ---
 
 ## 2. Aerospace, Real-Time Operating Systems & Consumer Hardware (2004–2011)
@@ -128,7 +134,7 @@ According to group head **Eric Verhulst**, modeling the kernel's packet-switchin
 
 ### Amazon Web Services (AWS)
 
-AWS began applying TLA+ in **2011** and catalyzed modern software-industry interest with Newcombe et al.'s April 2015 *Communications of the ACM* paper (see our full deep dive in [How Amazon Web Services Uses Formal Methods](/software-development/software-specifications/aws-formal-methods/) and Lamport's [`amazon-excerpt.html`](https://lamport.azurewebsites.net/tla/amazon-excerpt.html)):
+AWS began applying TLA+ in **2011** and catalyzed modern software-industry interest with Newcombe et al.'s April 2015 *Communications of the ACM* paper (see our full deep dive in [How Amazon Web Services Uses Formal Methods](/software-development/software-specifications/aws-formal-methods/), [local PDF](/pdfs/aws_2015_formal_methods.pdf), and Lamport's [`amazon-excerpt.html`](https://lamport.azurewebsites.net/tla/amazon-excerpt.html)):
 
 - **Rapid organizational spread:** Usage grew from **10 large systems across 7 teams** at manuscript draft time to **14 systems** by April 2015 publication, and continued across **15+ years** of cloud engineering (Marc Brooker, TLA+ Conf 2024).
 - **Signature results:** Tim Rath's DynamoDB replication specification caught a **35-step data-loss bug** that had survived reviews, stress tests, and fault injection; S3, EBS, and internal coordination services saw similar multi-bug discoveries from 100–900-line TLA+ and PlusCal specs.
@@ -157,9 +163,25 @@ Oracle Cloud Infrastructure has used TLA+ continuously since **2015** across sto
 
 MongoDB represents one of the deepest sustained database-engineering investments in TLA+ (2015–2025), documented across multiple top-tier systems conferences:
 
-- **Extreme Modeling & Trace Checking (VLDB 2020):** In [*Extreme Modeling in Practice*](https://dl.acm.org/doi/10.14778/3397230.3397233) (A. Jesse Jiryu Davis, Max Hirschorn, and Judah Schvimer), MongoDB showed how to integrate lightweight TLA+ modeling directly into agile database development and verify that production server execution traces conform to the formal model.
-- **Pull-Based Consensus & Logless Reconfiguration (NSDI 2021):** Siyuan Zhou and Shuai Mu (*Fault-Tolerant Replication with Pull-Based Consensus in MongoDB*, [NSDI 2021](https://www.usenix.org/conference/nsdi21/presentation/zhou)) and MongoDB's engineering blog on [rapidly prototyping a safe logless dynamic reconfiguration protocol](https://www.mongodb.com/company/blog/technical/rapid-prototyping-safe-logless-reconfiguration-protocol-mongodb-tla-plus) demonstrated how TLA+ enabled rapid "what-if" exploration and aggressive protocol optimizations without sacrificing safety.
-- **Modular Verification of Distributed Transactions (VLDB 2025):** William Schultz and Murat Demirbas ([*Design and Modular Verification of Distributed Transactions in MongoDB*](https://www.vldb.org/pvldb/vol18/p5045-schultz.pdf)) extended TLA+ verification to multi-shard distributed transaction protocols.
+- **Extreme Modeling & Trace Checking (VLDB 2020):** In [*eXtreme Modelling in Practice*](https://dl.acm.org/doi/10.14778/3397230.3397233) (A. Jesse Jiryu Davis, Max Hirschhorn, and Judah Schvimer; [local PDF](/pdfs/mongodb_2020_extreme_modeling.pdf)), MongoDB showed how to integrate lightweight TLA+ modeling directly into agile database development and evaluated both model-based trace-checking (MBTC) and model-based test-case generation (MBTCG) against production implementations.
+- **Pull-Based Consensus & Logless Reconfiguration (NSDI 2021):** Siyuan Zhou and Shuai Mu (*Fault-Tolerant Replication with Pull-Based Consensus in MongoDB*, [NSDI 2021](https://www.usenix.org/conference/nsdi21/presentation/zhou), [local PDF](/pdfs/mongodb_2021_pull_consensus.pdf)) and MongoDB's engineering blog on [rapidly prototyping a safe logless dynamic reconfiguration protocol](https://www.mongodb.com/company/blog/technical/rapid-prototyping-safe-logless-reconfiguration-protocol-mongodb-tla-plus) demonstrated how TLA+ enabled rapid "what-if" exploration and aggressive protocol optimizations without sacrificing safety.
+- **Modular Verification of Distributed Transactions (VLDB 2025):** William Schultz and Murat Demirbas ([*Design and Modular Verification of Distributed Transactions in MongoDB*](https://www.vldb.org/pvldb/vol18/p5045-schultz.pdf), [local PDF](/pdfs/mongodb_2025_distributed_transactions.pdf)) extended TLA+ verification to multi-shard distributed transaction protocols and automated conformance testing of the WiredTiger storage interface.
+
+#### MongoDB Papers (PDF)
+
+Browse the three MongoDB TLA+ engineering papers directly below:
+
+- ***eXtreme Modelling in Practice* (VLDB 2020)** ([local PDF](/pdfs/mongodb_2020_extreme_modeling.pdf)):
+
+{{< pdf-slides src="/pdfs/mongodb_2020_extreme_modeling.pdf" title="eXtreme Modelling in Practice (Davis, Hirschhorn & Schvimer, VLDB 2020)" aspect="17/22" >}}
+
+- ***Fault-Tolerant Replication with Pull-Based Consensus in MongoDB* (NSDI 2021)** ([local PDF](/pdfs/mongodb_2021_pull_consensus.pdf)):
+
+{{< pdf-slides src="/pdfs/mongodb_2021_pull_consensus.pdf" title="Fault-Tolerant Replication with Pull-Based Consensus in MongoDB (Zhou & Mu, NSDI 2021)" aspect="17/22" >}}
+
+- ***Design and Modular Verification of Distributed Transactions in MongoDB* (VLDB 2025)** ([local PDF](/pdfs/mongodb_2025_distributed_transactions.pdf)):
+
+{{< pdf-slides src="/pdfs/mongodb_2025_distributed_transactions.pdf" title="Design and Modular Verification of Distributed Transactions in MongoDB (Schultz & Demirbas, VLDB 2025)" aspect="17/22" >}}
 
 ### Dropbox: PlusCal for 2PC & Distributed Deadlock Detection (2016)
 
@@ -219,11 +241,11 @@ Synthesizing across hardware, embedded, cloud, and database teams reveals five r
 | :--- | :--- | :--- |
 | Official Registry (Current) | TLA+ Foundation, *Industrial Use of TLA+* (supersedes Lamport's page) | [foundation.tlapl.us/industry](https://foundation.tlapl.us/industry/index.html) |
 | Historical Archive | Leslie Lamport, *Industrial Use of TLA+* (last modified Oct 2025) | [industrial-use.html](https://lamport.azurewebsites.net/tla/industrial-use.html) |
-| Hardware (Compaq & Intel, 2002) | Brannon Batson & Leslie Lamport, *High-Level Specifications: Lessons from Industry*, FMCO 2002 / LNCS 2852 | [intel-excerpt.html](https://lamport.azurewebsites.net/tla/intel-excerpt.html) · [high-level.pdf](https://lamport.azurewebsites.net/pubs/high-level.pdf) |
+| Hardware (Compaq & Intel, 2002) | Brannon Batson & Leslie Lamport, *High-Level Specifications: Lessons from Industry*, FMCO 2002 / LNCS 2852 | [intel-excerpt.html](https://lamport.azurewebsites.net/tla/intel-excerpt.html) · [high-level.pdf](https://lamport.azurewebsites.net/pubs/high-level.pdf) · [Local PDF](/pdfs/tla_2002_high_level_specs.pdf) |
 | Hardware (Intel, 2008) | Robert Beers, *Pre-RTL Formal Verification: An Intel Experience*, DAC '08, pp. 806–822 | [ACM Digital Library](https://dl.acm.org/citation.cfm?id=1391675) |
 | Aerospace / RTOS (2011) | Eric Verhulst et al., *Formal Development of a Network-Centric RTOS* (OpenComRTOS), Springer | [Springer Book](https://www.springer.com/gp/book/9781441997357) |
-| Cloud (AWS, 2014–2015) | Chris Newcombe et al., *Why Amazon Chose TLA+* (ABZ 2014) & *How AWS Uses Formal Methods* (CACM 2015) | [amazon-excerpt.html](https://lamport.azurewebsites.net/tla/amazon-excerpt.html) · [AWS Deep Dive](/software-development/software-specifications/aws-formal-methods/) |
+| Cloud (AWS, 2014–2015) | Chris Newcombe et al., *Why Amazon Chose TLA+* (ABZ 2014) & *How AWS Uses Formal Methods* (CACM 2015) | [amazon-excerpt.html](https://lamport.azurewebsites.net/tla/amazon-excerpt.html) · [AWS Deep Dive](/software-development/software-specifications/aws-formal-methods/) · [Local PDF](/pdfs/aws_2015_formal_methods.pdf) |
 | Cloud (Oracle OCI, 2022–2024) | Oracle Cloud Infrastructure, *Sleeping Soundly with the Help of TLA+* & TLA+ Conf 2024 | [OCI Blog](https://blogs.oracle.com/cloud-infrastructure/post/sleeping-soundly-with-the-help-of-tla) · [TLA+ Conf 2024](https://conf.tlapl.us/2024/) |
-| Databases (MongoDB, 2020–2025) | Davis et al. (VLDB '20), Zhou & Mu (NSDI '21), Schultz & Demirbas (VLDB '25) | [VLDB 2020](https://dl.acm.org/doi/10.14778/3397230.3397233) · [NSDI 2021](https://www.usenix.org/conference/nsdi21/presentation/zhou) · [VLDB 2025 PDF](https://www.vldb.org/pvldb/vol18/p5045-schultz.pdf) |
+| Databases (MongoDB, 2020–2025) | Davis et al. (VLDB '20), Zhou & Mu (NSDI '21), Schultz & Demirbas (VLDB '25) | [VLDB 2020](https://dl.acm.org/doi/10.14778/3397230.3397233) ([Local PDF](/pdfs/mongodb_2020_extreme_modeling.pdf)) · [NSDI 2021](https://www.usenix.org/conference/nsdi21/presentation/zhou) ([Local PDF](/pdfs/mongodb_2021_pull_consensus.pdf)) · [VLDB 2025](https://www.vldb.org/pvldb/vol18/p5045-schultz.pdf) ([Local PDF](/pdfs/mongodb_2025_distributed_transactions.pdf)) |
 | Search & Streaming (2018) | Elasticsearch Issue #31976 & Jason Gustafson, *Hardening Kafka Replication* (Kafka Summit 2018) | [Elasticsearch #31976](https://github.com/elastic/elasticsearch/issues/31976#ISSUECOMMENT-404722753) · [Kafka Summit 2018](https://kafka-summit.org/sessions/hardening-kafka-replication/) |
 | Unbounded Proofs (Google, 2024) | Google Graph Mining Library (`asynchronous_union_find.h`) & TLAPS POPL '24 Proofs | [Google Graph Mining](https://github.com/google/graph-mining/blob/main/in_memory/connected_components/asynchronous_union_find.h) · [POPL24 Proof](https://github.com/uguryavuz/machine-certified-linearizability/blob/main/proofs/POPL24_JayantiTarjanUF.tla) |

@@ -12,18 +12,36 @@ This is my personal wiki. I am an engineer.
 
 ## Why "Knowledge Compression"?
 
-Software development after 2025 is largely dependent on LLM-based tools. LLMs are nothing more than *really* fancy next-token predictors that have compressed the entire internet — i.e., the majority of recent human printed knowledge.
+LLMs are nothing more than *really* fancy next word predictors that have compressed the entire set of human knowledge into a set of numbers that can be used to predict the next word/token in a stream of text very efficiently [based on their corpus].
 
-> You are not "growing a plant" from a pile of floats.
+## LLMs in software/engineering
 
-From a philosophical perspective, I don't think LLMs are anything like a "living organism." I subscribe to the [Judea Pearl view of reasoning](/ai/foundations/pearl-seven-tools-of-causal-inference/), but I also believe that what will be unlocked by having access to the "sum of human knowledge" will far exceed even the greatest minds of antiquity (there is simply too much to learn!). How LLM tools are described to the market is just marketing jargon.
+Software development [post 2026] is largely reliant on LLM-based generation tools. Mathematics and other verifiable fields are quickly changing too.
 
-LLM technology after 2025 became truly remarkable in two areas:
+LLM technology >=2026 made truly remarkable strides in two areas:
 
-- **General knowledge search**
-- **General software coding**
+- **Agents - i.e. looping**
+- **Software creation**
 
-Agentic coding capabilities then enable these tools to potentially shake up which tasks humans are efficient at performing. It is still unclear when these models will enable economically viable automated replacements for all knowledge work, but it is reasonable to assume that they eventually will.
+It is still unclear when these models will enable economically viable automated replacements for ALL knowledge work, but it is reasonable to assume that they eventually will.
+
+## How does anything "learn"?
+
+If the biological process of "recall/memory" is also a generative process and learning in the brain occurs by tuning neural link pathways chemically then LLMs are a proxy for human intelligence.
+
+However, from a philosophical perspective, I don't think LLMs are exactly like a "living organism."
+
+I subscribe to the [Judea Pearl view of reasoning](/ai/foundations/pearl-seven-tools-of-causal-inference/)."
+
+We still don’t fully understand how learning works—or how some fungi can solve mazes more efficiently than depth-first search — and we can’t even agree on the dates in our own historical record.
+
+## LLMs as "oracles/gods"
+
+If you visited the temple in Delphi 2500 years ago to get an answer to one of your problems you are doing something remarkable similar when you ask "chatgpt"
+
+> Give me an answer, O giver of truth!
+
+Trusting an LLM’s answer is arguably more reasonable than trusting an old woman in a cave — unless you believe in gods and prophets.
 
 ---
 
