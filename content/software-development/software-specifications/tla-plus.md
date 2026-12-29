@@ -207,13 +207,15 @@ flowchart LR
 
 For engineers who prefer imperative control flow over raw next-state relations, Lamport created **PlusCal**—a pseudocode-like algorithm language with explicit atomic step labels, loops, and multi-process concurrency. The PlusCal translator compiles algorithms deterministically into standard TLA+, allowing the full TLC/TLAPS toolchain to check them without hand-writing program counters.
 
-### Industrial Use ([`industrial-use.html`](https://lamport.azurewebsites.net/tla/industrial-use.html))
+### Industrial Use ([`industrial-use.html`](https://lamport.azurewebsites.net/tla/industrial-use.html), [TLA+ Foundation Registry](https://foundation.tlapl.us/industry/index.html))
 
-As documented in Newcombe et al.'s influential 2015 *Communications of the ACM* report (*How Amazon Web Services Uses Formal Methods*), TLA+ has been adopted across major cloud and hardware engineering teams:
+Over twenty-five years of commercial deployments—cataloged in our dedicated [Industrial Use of TLA+](/software-development/software-specifications/tla-plus-industrial-use/) deep dive and [AWS Formal Methods](/software-development/software-specifications/aws-formal-methods/) analysis—demonstrate TLA+ across five major domains:
 
-- **Amazon Web Services (AWS):** Engineers modeled S3, DynamoDB replication, EBS volume management, and internal distributed lock managers in TLA+ and PlusCal—catching subtle 35-step concurrency and failover bugs prior to production deployment.
-- **Microsoft:** Used to specify and verify Azure Cosmos DB consistency models, Xbox memory-system protocols, and internal distributed storage services.
-- **Hardware & Aerospace:** Used at Intel, Compaq/DEC (Alpha EV6/EV7 cache coherence), and the European Space Agency (Rosetta Philae lander real-time operating system).
+- **Hardware & Pre-RTL Verification:** Compaq/Digital (Alpha EV6/EV7/EV8, where EV6's hand proof inspired Yuan Yu to build TLC) and Intel (catching hundreds of pre-RTL cache-coherence bugs with zero silicon coherence-protocol flaws), plus Microsoft's Xbox 360 memory-coherence deadlock fix.
+- **Aerospace & Real-Time Operating Systems:** Formal development of **OpenComRTOS** (successor to the Virtuoso RTOS flown on ESA's *Rosetta* spacecraft), achieving roughly 10× smaller code size than its predecessor.
+- **Hyperscale Cloud Infrastructure:** **AWS** (DynamoDB's 35-step failover bug, S3, EBS, and 14+ core services), **Microsoft Azure** (Azure DNS, RingMaster, Cosmos DB's five consistency models & multi-location writes, and Azure Storage lock-free Paxos rings), and **Oracle OCI** (hundreds of specs across dozens of cloud services and an automated Drive Manager with zero data loss).
+- **Distributed Databases, Streaming & Search:** **MongoDB** (pull-based consensus, logless dynamic reconfiguration, trace checking, and distributed transactions), **Elasticsearch** (preemptively fixing a concurrency bug in ES 6.3 before a customer hit it on 6.2.4), **Apache Kafka** (uncovering four replication data-loss edge cases), and **Dropbox** (PlusCal specs for 2PC and distributed deadlock detection).
+- **Unbounded Production Proofs:** **Google** deployed a **TLAPS**-verified Jayanti–Tarjan concurrent Union-Find algorithm for clustering tens of billions of data points.
 
 ### Learning Resources ([`learning.html`](https://lamport.azurewebsites.net/tla/learning.html), [`book.html`](https://lamport.azurewebsites.net/tla/book.html))
 
@@ -238,6 +240,6 @@ As documented in Newcombe et al.'s influential 2015 *Communications of the ACM* 
 | Core Logic Paper (1994) | Leslie Lamport, *The Temporal Logic of Actions*, ACM TOPLAS 16(3) | [Author PDF](https://lamport.azurewebsites.net/pubs/lamport-actions.pdf) · [Local PDF](/pdfs/tla_1994_lamport.pdf) |
 | Reference Book (2002) | Leslie Lamport, *Specifying Systems: The TLA+ Language and Tools* | [book.html](https://lamport.azurewebsites.net/tla/book.html) · [TLA+ Summary PDF](https://lamport.azurewebsites.net/tla/summary-C.pdf) |
 | Toolchain & PlusCal | TLA+ Tools (SANY, TLC, TLAPS, Apalache) & PlusCal | [tools.html](https://lamport.azurewebsites.net/tla/tools.html) · [pluscal.html](https://lamport.azurewebsites.net/tla/pluscal.html) |
-| Learning & Industrial Use | TLA+ Learning Resources & Industrial Case Studies | [learning.html](https://lamport.azurewebsites.net/tla/learning.html) · [industrial-use.html](https://lamport.azurewebsites.net/tla/industrial-use.html) |
-| Industry Paper (2015) | Chris Newcombe et al., *How Amazon Web Services Uses Formal Methods*, CACM 58(4) | [ACM Digital Library](https://dl.acm.org/doi/10.1145/2699417) |
+| Learning & Industrial Use | TLA+ Learning Resources & Industrial Case Studies | [learning.html](https://lamport.azurewebsites.net/tla/learning.html) · [industrial-use.html](https://lamport.azurewebsites.net/tla/industrial-use.html) · [TLA+ Foundation Industry](https://foundation.tlapl.us/industry/index.html) · [Industrial Use Deep Dive](/software-development/software-specifications/tla-plus-industrial-use/) |
+| Industry Paper (2015) | Chris Newcombe et al., *How Amazon Web Services Uses Formal Methods*, CACM 58(4) | [AWS Deep Dive](/software-development/software-specifications/aws-formal-methods/) · [ACM Digital Library](https://dl.acm.org/doi/10.1145/2699417) |
 | Related Site Note | Leslie Lamport — 2013 ACM A.M. Turing Award | [2013-leslie-lamport.md](/computer-science/turing/2013-leslie-lamport/) |

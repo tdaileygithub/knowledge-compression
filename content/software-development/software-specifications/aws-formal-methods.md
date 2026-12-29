@@ -64,7 +64,7 @@ When message duplication, reordering, timeouts, and replica restarts are added, 
 
 ## 2. Concrete AWS Case Studies: S3, DynamoDB, EBS & Lock Management
 
-Starting in 2011, AWS engineers applied TLA+ and PlusCal to core subsystems across multiple flagship services. The 2015 CACM report summarized representative early projects, demonstrating that **concise models of 100 to 1,000 lines** (excluding comments) consistently exposed deep design flaws before deployment:
+Starting in 2011, AWS engineers applied TLA+ and PlusCal to core subsystems across multiple flagship services—growing from **10 large systems across 7 teams** at draft time to **14 systems** by the April 2015 CACM publication (as noted in Lamport's [`amazon-excerpt.html`](https://lamport.azurewebsites.net/tla/amazon-excerpt.html), alongside Chris Newcombe's 2014 ABZ paper [*Why Amazon Chose TLA+*](https://link.springer.com/chapter/10.1007%2F978-3-662-43652-3_3)), and continuing across more than fifteen years of cloud engineering. The 2015 CACM report summarized representative early projects, demonstrating that **concise models of 100 to 1,000 lines** (excluding comments) consistently exposed deep design flaws before deployment:
 
 | AWS Service / Component | Subsystem Modeled | Spec Size (LoC) | Language | Key Verification Outcomes |
 | :--- | :--- | :--- | :--- | :--- |
@@ -200,6 +200,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 - **Foundational Languages:** Built directly on Leslie Lamport's [TLA+](/software-development/software-specifications/tla-plus/) (1999) and [PlusCal](/software-development/software-specifications/pluscal/) (2009), as well as the explicit-state verification heritage of [Algorithmic Model Checking](/software-development/software-specifications/algorithmic-model-checking/).
 - **Related Specification Paradigms:** Shares the small-scope, counterexample-driven engineering ethos of [Alloy Relational Modeling](/software-development/software-specifications/alloy-relational-modeling/).
 - **Next-Generation Verification:** AWS's industrial success catalyzed both symbolic SMT checking for TLA+ in [Apalache](/software-development/software-specifications/apalache-symbolic-model-checking/) and decidable, unbounded verification plus implementation testing in [Ivy](/software-development/software-specifications/ivy/).
+- **Broader Industrial Adoption:** Explore 25 years of cross-industry TLA+ deployments—including Compaq/Intel hardware, Xbox 360, ESA OpenComRTOS, Microsoft Azure, Oracle OCI, MongoDB, Elasticsearch, Kafka, Dropbox, and Google—in [Industrial Use of TLA+](/software-development/software-specifications/tla-plus-industrial-use/).
 - **Broader Context:** Explore the full chronological arc in the [Software Specifications Timeline](/software-development/software-specifications/timeline/) and our [Leslie Lamport 2013 Turing Award overview](/computer-science/turing/2013-leslie-lamport/).
 
 ## Primary References
@@ -207,6 +208,7 @@ Use the arrows, click the left/right edges of a page, or focus the viewer and pr
 | Type | Source | Link |
 | :--- | :--- | :--- |
 | Primary Paper (CACM 2015) | Chris Newcombe, Tim Rath, Fan Zhang, Bogdan Munteanu, Marc Brooker, Michael Deardeuff, *How Amazon Web Services Uses Formal Methods*, CACM 58(4), pp. 66–73 | [ACM Digital Library](https://dl.acm.org/doi/10.1145/2699417) · [Canonical PDF](https://lamport.azurewebsites.net/tla/formal-methods-amazon.pdf) · [Local PDF](/pdfs/aws_2015_formal_methods.pdf) |
+| Companion Paper (ABZ 2014) | Chris Newcombe, *Why Amazon Chose TLA+*, LNCS Vol. 8477, pp. 25–39 | [Springer](https://link.springer.com/chapter/10.1007%2F978-3-662-43652-3_3) · [amazon-excerpt.html](https://lamport.azurewebsites.net/tla/amazon-excerpt.html) |
 | Amazon Science Portal | AWS Publication Entry, *How Amazon Web Services Uses Formal Methods* | [Amazon Science](https://www.amazon.science/publications/how-amazon-web-services-uses-formal-methods) |
-| Industrial TLA+ Archive | Leslie Lamport, *Industrial Use of TLA+* | [industrial-use.html](https://lamport.azurewebsites.net/tla/industrial-use.html) |
+| Industrial TLA+ Archive | Leslie Lamport, *Industrial Use of TLA+* & TLA+ Foundation Registry | [industrial-use.html](https://lamport.azurewebsites.net/tla/industrial-use.html) · [foundation.tlapl.us/industry](https://foundation.tlapl.us/industry/index.html) |
 | Language Reference | Leslie Lamport, *Specifying Systems: The TLA+ Language and Tools* (2002) | [book.html](https://lamport.azurewebsites.net/tla/book.html) |

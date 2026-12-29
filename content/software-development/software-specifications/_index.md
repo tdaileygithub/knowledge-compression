@@ -13,7 +13,7 @@ tags:
 
 Formal software specifications replace ambiguous prose design documents with mathematically precise models of what a system must (and must never) do. By modeling concurrency, state transitions, and protocol invariants above the code level, engineers can exhaustively check designs, construct machine-checked proofs, generate adversarial conformance tests, and even extract verified implementations.
 
-Browse the [Software Specifications Timeline](/software-development/software-specifications/timeline/) for a chronological lineage from Floyd–Hoare logic and Leslie Lamport's 1978 *Time, Clocks* paper through TLA+ and Microsoft Research's Ivy.
+Browse the [Software Specifications Timeline](/software-development/software-specifications/timeline/) for a chronological lineage from Floyd–Hoare logic and Leslie Lamport's 1978 *Time, Clocks* paper through TLA+ and Microsoft Research's Ivy, or read our survey of [Industrial Use of TLA+](/software-development/software-specifications/tla-plus-industrial-use/) covering 25 years of commercial deployments across Compaq/Intel hardware, ESA OpenComRTOS, AWS, Microsoft Azure, Oracle OCI, MongoDB, and Google.
 
 ```mermaid
 flowchart LR

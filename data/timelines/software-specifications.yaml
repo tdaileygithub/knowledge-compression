@@ -104,6 +104,20 @@ milestones:
       - "pnueli-temporal-logic-1977"
       - "tla-1994"
 
+  - id: "compaq-intel-tla-2002"
+    date: "2002"
+    display_date: "2000–2008"
+    era: "Temporal & Relational Specification Languages (1994–2009)"
+    title: "Compaq & Intel Pre-RTL Cache-Coherence Verification"
+    summary: "Hardware engineers at Digital/Compaq (Alpha EV6/EV7/EV8) and Intel (Batson & Lamport 2002; Beers DAC 2008) pioneer industrial TLA+ and TLC verification, catching hundreds of pre-RTL bugs with zero silicon coherence-protocol flaws."
+    tags:
+      - "tla-plus"
+      - "industrial-use"
+      - "hardware"
+      - "model-checking"
+    builds_on:
+      - "tla-plus-1999"
+
   - id: "pluscal-2009"
     date: "2009"
     display_date: "2009"
@@ -112,6 +126,20 @@ milestones:
     summary: "Lamport introduces an imperative pseudocode language that translates deterministically into TLA+ for model checking and proof."
     tags:
       - "tla-plus"
+      - "formal-methods"
+    builds_on:
+      - "tla-plus-1999"
+
+  - id: "opencomrtos-tla-2011"
+    date: "2011"
+    display_date: "2011"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Formal Development of OpenComRTOS (ESA / Virtuoso Successor)"
+    summary: "Verhulst et al. formally develop OpenComRTOS—successor to the Virtuoso RTOS flown on ESA's Rosetta spacecraft—using TLA+, achieving a cleaner architecture and roughly 10x code-size reduction."
+    tags:
+      - "tla-plus"
+      - "industrial-use"
+      - "embedded"
       - "formal-methods"
     builds_on:
       - "tla-plus-1999"
@@ -211,3 +239,38 @@ milestones:
     builds_on:
       - "ivy-modularity-liveness-2018"
       - "ivy-quic-2019"
+
+  - id: "mongodb-extreme-modeling-2020"
+    date: "2020-08"
+    display_date: "2020–2025"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "MongoDB Extreme Modeling, Logless Reconfiguration & Distributed Transactions"
+    summary: "MongoDB engineers integrate TLA+ model checking and execution trace validation into agile database engineering across consensus replication, logless reconfiguration, and distributed transactions (VLDB 2020, NSDI 2021, VLDB 2025)."
+    tags:
+      - "tla-plus"
+      - "industrial-use"
+      - "distributed-systems"
+      - "databases"
+    builds_on:
+      - "tla-plus-1999"
+      - "aws-tla-plus-2015"
+
+  - id: "tla-plus-industrial-use-2025"
+    date: "2025-10"
+    display_date: "2000–2025"
+    era: "Industrial Adoption & Decidable SMT Verification (2015–Present)"
+    title: "Industrial Use of TLA+ Across Hardware, Cloud & Databases"
+    summary: "Quarter-century survey of industrial TLA+ deployments—from Compaq/Intel pre-RTL verification, Xbox 360, and ESA OpenComRTOS to AWS, Azure, Oracle OCI, MongoDB, Elasticsearch, Kafka, Dropbox, and Google's TLAPS proofs."
+    tags:
+      - "tla-plus"
+      - "industrial-use"
+      - "formal-methods"
+      - "distributed-systems"
+    builds_on:
+      - "tla-plus-1999"
+      - "compaq-intel-tla-2002"
+      - "pluscal-2009"
+      - "opencomrtos-tla-2011"
+      - "aws-tla-plus-2015"
+      - "apalache-2019"
+      - "mongodb-extreme-modeling-2020"

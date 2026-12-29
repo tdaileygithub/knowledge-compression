@@ -98,7 +98,7 @@ He also defined **sequential consistency** (1979)—the foundational memory mode
 
 ### 4. TLA+ (Temporal Logic of Actions)
 
-To specify and verify concurrent algorithms rigorously, Lamport created **TLA+**—a mathematical specification language combining set theory with temporal logic—alongside the **TLC model checker**. Engineers at Amazon Web Services, Microsoft, and MongoDB use TLA+ to uncover subtle distributed protocol bugs before writing production code.
+To specify and verify concurrent algorithms rigorously, Lamport created [**TLA+**](/software-development/software-specifications/tla-plus/)—a mathematical specification language combining set theory with temporal logic—alongside the **TLC model checker** and **PlusCal**. Over the past 25 years, engineers across hardware (Compaq/Intel, Xbox 360), aerospace (ESA's OpenComRTOS), hyperscale cloud (Amazon Web Services, Microsoft Azure, Oracle OCI), distributed databases (MongoDB, Elasticsearch, Apache Kafka), and large-scale algorithms (Google's TLAPS-verified Union-Find) have used TLA+ to uncover subtle protocol bugs before writing production code (see [Industrial Use of TLA+](/software-development/software-specifications/tla-plus-industrial-use/)).
 
 ## Lasting Impact
 
