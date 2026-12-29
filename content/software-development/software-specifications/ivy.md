@@ -79,11 +79,9 @@ Finding an inductive invariant is the hardest step in deductive verification bec
 3. The user inspects why \(s\) is unreachable, highlights the relevant relational pattern, and generalizes it into a candidate universal conjunct (e.g., "no two nodes can hold a lock token simultaneously with an in-flight grant message").
 4. Ivy immediately verifies whether the strengthened invariant is inductive—and if not, presents the next CTI—until all obligations discharge cleanly.
 
-### Foundational Ivy Paper (PDF)
+### Foundational Ivy Paper
 
-Use the arrows, click the left/right edges of a page, or focus the viewer and press `←` / `→` to browse the PLDI 2016 Ivy paper ([local PDF](/pdfs/ivy_2016_pldi.pdf), [canonical PDF](https://www.cs.utexas.edu/~kenmcmil/papers/pldi16.pdf)):
-
-{{< pdf-slides src="/pdfs/ivy_2016_pldi.pdf" title="Ivy: Safety Verification by Interactive Generalization (Padon et al., PLDI 2016)" aspect="17/22" >}}
+Read Padon, McMillan, Panda, Sagiv, and Shoham's foundational PLDI 2016 paper, *Ivy: Safety Verification by Interactive Generalization*, via the [ACM Digital Library](https://dl.acm.org/doi/10.1145/2908080.2908118) or [Microsoft Research Project Ivy](https://www.microsoft.com/en-us/research/project/ivy/).
 
 ## 3. Modularity, Assume–Guarantee `isolate`s & Liveness (2018)
 
@@ -188,7 +186,7 @@ Notice that every formula above is quantifier-free (implicitly universally quant
 | :--- | :--- | :--- |
 | Project Hub | Microsoft Research — *Project Ivy* | [microsoft.com/en-us/research/project/ivy](https://www.microsoft.com/en-us/research/project/ivy/) |
 | Source Code & Docs | Ivy Open-Source Repositories & Tutorials | [microsoft/ivy](https://github.com/microsoft/ivy) · [kenmcmil/ivy](https://github.com/kenmcmil/ivy) |
-| Foundational Paper (PLDI 2016) | O. Padon, K. L. McMillan, A. Panda, M. Sagiv, S. Shoham, *Ivy: Safety Verification by Interactive Generalization* | [NYU PDF](https://www.cs.utexas.edu/~kenmcmil/papers/pldi16.pdf) · [Local PDF](/pdfs/ivy_2016_pldi.pdf) · [ACM DL](https://dl.acm.org/doi/10.1145/2908080.2908118) |
+| Foundational Paper (PLDI 2016) | O. Padon, K. L. McMillan, A. Panda, M. Sagiv, S. Shoham, *Ivy: Safety Verification by Interactive Generalization* | [ACM DL](https://dl.acm.org/doi/10.1145/2908080.2908118) · [Project Ivy](https://www.microsoft.com/en-us/research/project/ivy/) |
 | Consensus in EPR (OOPSLA 2017) | O. Padon, G. Losa, M. Sagiv, S. Shoham, *Paxos Made EPR: Decidable Reasoning about Distributed Protocols* | [ACM DL](https://dl.acm.org/doi/10.1145/3140568) |
 | Modularity (PLDI 2018) | M. Taube, G. Losa, K. L. McMillan, O. Padon, M. Sagiv, S. Shoham, J. R. Wilcox, D. Woos, *Modularity for Decidability of Deductive Verification with Applications to Distributed Systems* | [ACM DL](https://dl.acm.org/doi/10.1145/3192366.3192414) |
 | Liveness (POPL 2018) | O. Padon, J. Hoenicke, G. Losa, A. Podelski, M. Sagiv, S. Shoham, *Reducing Liveness to Safety in First-Order Logic* | [ACM DL](https://dl.acm.org/doi/10.1145/3158114) |
