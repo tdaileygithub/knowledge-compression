@@ -1,4 +1,4 @@
-{{- $raw := site.Data.nvidia_gpus.gpus | default (slice) -}}
+{{- $raw := hugo.Data.nvidia_gpus.gpus | default (slice) -}}
 {{- $id := printf "kc-gpu-chart-%d" .Ordinal -}}
 {{- $defaultX := .Get "x" | default "year" -}}
 {{- $defaultY := .Get "y" | default "memory_bandwidth_gbs" -}}

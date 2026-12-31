@@ -1,6 +1,6 @@
 baseURL = "https://knowledge-compression.pages.dev/"
 title = "Knowledge Compression"
-languageCode = "en-us"
+locale = "en-us"
 enableRobotsTXT = true
 enableGitInfo = true
 capitalizeListTitles = false
@@ -10,8 +10,17 @@ cacheDir = ".cache/hugo"
 minifyOutput = true
 
 [imaging]
-quality = 80
 resampleFilter = "Lanczos"
+
+[imaging.jpeg]
+quality = 80
+
+[imaging.webp]
+quality = 80
+hint = "photo"
+
+[imaging.avif]
+quality = 80
 hint = "photo"
 
 [imaging.exif]
@@ -23,7 +32,7 @@ proxy = "direct"
 
 [module.hugoVersion]
 extended = true
-min = "0.160.1"
+min = "0.173.1"
 
 [[module.imports]]
 path = "github.com/docsy/docsy/theme"

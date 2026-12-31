@@ -1,7 +1,7 @@
 <div class="td-content">
 	<h1>{{ .Title }}</h1>
 	{{ partial "article-meta.html" . -}}
-	{{ with .Params.description }}<div class="lead">{{ . | markdownify }}</div>{{ end }}
+	{{ with .Description }}<div class="lead">{{ . | markdownify }}</div>{{ end }}
 	{{ .Render "_td-content-after-header" -}}
 	{{ .Content }}
 	{{ partial "feedback.html" . -}}

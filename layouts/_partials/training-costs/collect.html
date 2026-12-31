@@ -11,7 +11,7 @@
 {{- $s.Set "entries" (dict) -}}
 
 {{- /* 1. Load baseline entries from data/training_costs.yaml */ -}}
-{{- with $site.Data.training_costs -}}
+{{- with hugo.Data.training_costs -}}
   {{- range .models -}}
     {{- $id := .id -}}
     {{- if $id -}}

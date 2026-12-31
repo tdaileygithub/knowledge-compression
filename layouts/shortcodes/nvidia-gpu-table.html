@@ -1,4 +1,4 @@
-{{- $all := site.Data.nvidia_gpus.gpus | default (slice) -}}
+{{- $all := hugo.Data.nvidia_gpus.gpus | default (slice) -}}
 {{- $segFilter := lower (.Get "segment" | default "all") -}}
 {{- $items := slice -}}
 {{- range $all -}}

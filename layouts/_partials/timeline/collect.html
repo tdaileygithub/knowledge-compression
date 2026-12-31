@@ -1,7 +1,7 @@
 {{- $site := .site -}}
 {{- $name := .name -}}
 
-{{- $dataFile := index $site.Data.timelines $name -}}
+{{- $dataFile := index hugo.Data.timelines $name -}}
 {{- $title := printf "%s Timeline" ($name | humanize | title) -}}
 {{- $url := "" -}}
 {{- with $dataFile -}}
@@ -86,7 +86,7 @@
         "era" $era
         "title" ($tl.milestone | default $page.LinkTitle | default $page.Title)
         "page_title" $page.Title
-        "summary" ($tl.summary | default $page.Params.description | default "")
+        "summary" ($tl.summary | default $page.Description | default "")
         "tags" ($page.Params.tags | default (slice))
         "builds_on" ($buildsOn | default (slice))
         "has_page" true
